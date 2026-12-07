@@ -30,10 +30,20 @@ jobs:
           java-version: "21"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+
+      - name: Restore debug keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
+            tr -d '\n\r ' < debug.keystore.base64 | base64 --decode > debug.keystore
+          fi
 
       - name: Decode Release Keystore & Export Signing Environment
         shell: bash
@@ -64,14 +74,16 @@ jobs:
 
       - name: Build Signed Release APK
         shell: bash
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.daemon=false"
         run: |
           set -euo pipefail
-          chmod +x ./gradlew
-          ./gradlew assembleRelease \
+          gradle :app:assembleRelease \
             -Pandroid.injected.signing.store.file="${KEYSTORE_PATH}" \
             -Pandroid.injected.signing.store.password="${KEYSTORE_PASSWORD}" \
             -Pandroid.injected.signing.key.alias="${KEY_ALIAS}" \
-            -Pandroid.injected.signing.key.password="${KEY_PASSWORD}"
+            -Pandroid.injected.signing.key.password="${KEY_PASSWORD}" \
+            --stacktrace
 
       - name: Verify & Rename Signed APK
         id: package_apk

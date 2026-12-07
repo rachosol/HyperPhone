@@ -31,17 +31,28 @@ jobs:
           java-version: "21"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
 
-      - name: Record Roborazzi screenshots
+      - name: Restore debug keystore
         shell: bash
         run: |
           set -euo pipefail
-          chmod +x ./gradlew
-          ./gradlew recordRoborazziDebug --tests "com.rachosol.hyperphone.ScreenshotGeneratorTest"
+          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
+            tr -d '\n\r ' < debug.keystore.base64 | base64 --decode > debug.keystore
+          fi
+
+      - name: Record Roborazzi screenshots
+        shell: bash
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+        run: |
+          set -euo pipefail
+          gradle :app:recordRoborazziDebug --tests "com.rachosol.hyperphone.ScreenshotGeneratorTest" --stacktrace
 
       - name: Auto-commit updated screenshots
         uses: stefanzweifel/git-auto-commit-action@v5
