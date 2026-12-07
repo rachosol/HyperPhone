@@ -1,14 +1,14 @@
 <div align="center">
-  <img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" alt="HyperContacts 로고" width="112" />
-  <h1>HyperContacts</h1>
+  <img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" alt="HyperPhone 로고" width="112" />
+  <h1>HyperPhone</h1>
   <p><strong>Android 및 Xiaomi HyperOS를 위해 설계된 개인정보 보호 중심 전화 앱, HyperShield 스팸 차단기 및 비공개 통화 녹음 보관함.</strong></p>
 
   <p>
     <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white" alt="플랫폼: Android" />
     <img src="https://img.shields.io/badge/Kotlin-2.4-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin" />
     <img src="https://img.shields.io/badge/Min%20SDK-24%20(Android%207.0)-0A84FF?style=flat-square" alt="Min SDK 24" />
-    <a href="https://github.com/rachosol/HyperContacts/blob/main/LICENSE"><img src="https://img.shields.io/github/license/rachosol/HyperContacts?style=flat-square&color=10B981" alt="라이선스" /></a>
-    <a href="https://github.com/rachosol/HyperContacts/releases"><img src="https://img.shields.io/github/v/release/rachosol/HyperContacts?style=flat-square&color=6366F1" alt="최신 릴리스" /></a>
+    <a href="https://github.com/rachosol/HyperPhone/blob/main/LICENSE"><img src="https://img.shields.io/github/license/rachosol/HyperPhone?style=flat-square&color=10B981" alt="라이선스" /></a>
+    <a href="https://github.com/rachosol/HyperPhone/releases"><img src="https://img.shields.io/github/v/release/rachosol/HyperPhone?style=flat-square&color=6366F1" alt="최신 릴리스" /></a>
   </p>
 
   <p>
@@ -68,7 +68,7 @@
 
 ## 권한 및 개인정보 보호
 
-HyperContacts는 **100% 로컬 우선(Local-First) 아키텍처**로 설계되었습니다. 연락처, 통화 기록, 차단 규칙, 평판 목록, 통화 녹음 파일은 모두 기기에만 저장되며 추적기나 클라우드 백업을 사용하지 않습니다.
+HyperPhone은 **100% 로컬 우선(Local-First) 아키텍처**로 설계되었습니다. 연락처, 통화 기록, 차단 규칙, 평판 목록, 통화 녹음 파일은 모두 기기에만 저장되며 추적기나 클라우드 백업을 사용하지 않습니다.
 
 | 권한 | 용도 | 필수 / 선택 |
 | :--- | :--- | :--- |
@@ -83,7 +83,7 @@ HyperContacts는 **100% 로컬 우선(Local-First) 아키텍처**로 설계되�
 | `BIND_ACCESSIBILITY_SERVICE` | Xiaomi/HyperOS 통화 중 오디오 캡처에 필요. **화면 내용이나 UI 데이터는 읽지 않습니다.** | 선택 (HyperOS 녹음) |
 | `INTERNET` | 사용자가 선택적 위험 진단을 직접 실행할 때만 사용되며 기본 필터링은 100% 오프라인 동작. | 선택 |
 
-> **광범위한 저장소 권한 없음:** HyperContacts는 연락처 아바타 선택에 Android 사진 선택기(`PickVisualMedia`)를 사용하며 `READ_EXTERNAL_STORAGE` 또는 `READ_MEDIA_IMAGES`를 요청하지 않습니다.
+> **광범위한 저장소 권한 없음:** HyperPhone은 연락처 아바타 선택에 Android 사진 선택기(`PickVisualMedia`)를 사용하며 `READ_EXTERNAL_STORAGE` 또는 `READ_MEDIA_IMAGES`를 요청하지 않습니다.
 
 ---
 
@@ -91,11 +91,11 @@ HyperContacts는 **100% 로컬 우선(Local-First) 아키텍처**로 설계되�
 
 - **최소 OS:** Android 7.0 (API 24)
 - **권장 OS:** Android 13 – Android 16 및 **Xiaomi HyperOS 4**
-- **APK 다운로드:** [**GitHub Releases**](https://github.com/rachosol/HyperContacts/releases)에서 최신 서명 버전을 다운로드하세요.
+- **APK 다운로드:** [**GitHub Releases**](https://github.com/rachosol/HyperPhone/releases)에서 최신 서명 버전을 다운로드하세요.
 
 ### 초기 설정 (Android 및 Xiaomi HyperOS 4)
-1. **HyperContacts → 설정 (방패 탭)**을 열고 **기본 전화 앱**과 **발신자 표시 및 스팸 앱** 역할을 부여하세요.
-2. *(Xiaomi / HyperOS 4 통화 녹음)* **HyperContacts 통화 녹음** 접근성 서비스를 켜기 전에 **설정 → 앱 → 앱 관리 → HyperContacts → 오른쪽 상단 ⋮ → 제한된 설정 허용**을 먼저 활성화한 뒤 **접근성 → 다운로드한 앱**에서 서비스를 켜세요.
+1. **HyperPhone → 설정 (방패 탭)**을 열고 **기본 전화 앱**과 **발신자 표시 및 스팸 앱** 역할을 부여하세요.
+2. *(Xiaomi / HyperOS 4 통화 녹음)* **HyperPhone 통화 녹음** 접근성 서비스를 켜기 전에 **설정 → 앱 → 앱 관리 → HyperPhone → 오른쪽 상단 ⋮ → 제한된 설정 허용**을 먼저 활성화한 뒤 **접근성 → 다운로드한 앱**에서 서비스를 켜세요.
 3. *(선택)* HyperOS에서 배터리 절약을 *제한 없음*으로 설정하고 *자동 실행*을 켜면 안정적으로 작동합니다.
 
 ### 소스에서 빌드
@@ -118,8 +118,8 @@ gradle :app:testDebugUnitTest
 - **테스트:** JUnit 4, Robolectric, Coroutines Test
 
 ```text
-app/src/main/java/com/example/
-├── HyperContactsApp.kt              # 앱 컨테이너, 알림 채널 및 실시간 언어 갱신
+app/src/main/java/com/rachosol/hyperphone/
+├── HyperPhoneApp.kt              # 앱 컨테이너, 알림 채널 및 실시간 언어 갱신
 ├── MainActivity.kt                  # Edge-to-edge M3 스캐폴드, 다이얼 인텐트 및 적응형 내비게이션
 ├── InCallActivity.kt                # 잠금 화면 지원 전체 화면 통화 액티비티
 ├── ai/                              # 선택적 위험 분류기 및 현지화 지역 추론
@@ -135,6 +135,6 @@ app/src/main/java/com/example/
 
 제작: **Ramiro Choperena** — [github.com/rachosol](https://github.com/rachosol)
 
-저장소: [github.com/rachosol/HyperContacts](https://github.com/rachosol/HyperContacts)
+저장소: [github.com/rachosol/HyperPhone](https://github.com/rachosol/HyperPhone)
 
-**MIT 라이선스**에 따라 배포됩니다. 자세한 내용은 [LICENSE](https://github.com/rachosol/HyperContacts/blob/main/LICENSE)를 참조하세요.
+**MIT 라이선스**에 따라 배포됩니다. 자세한 내용은 [LICENSE](https://github.com/rachosol/HyperPhone/blob/main/LICENSE)를 참조하세요.

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HyperContacts</string>
+    <string name="app_name">HyperPhone</string>
     <string name="nav_recents">Recentes</string>
     <string name="nav_contacts">Contatos</string>
     <string name="nav_recordings">Gravações</string>
@@ -36,7 +36,7 @@
     <string name="recents_clear_logs">Limpar histórico</string>
     <string name="recents_open_dialpad">Abrir teclado</string>
     <string name="recents_banner_title">Filtro Inteligente Pré-Toque</string>
-    <string name="recents_banner_desc">Antes de o telefone tocar, o HyperContacts pergunta quem está ligando e o motivo para você atender, recusar ou enviar à caixa postal.</string>
+    <string name="recents_banner_desc">Antes de o telefone tocar, o HyperPhone pergunta quem está ligando e o motivo para você atender, recusar ou enviar à caixa postal.</string>
     <string name="recents_banner_cta">Testar filtro agora</string>
     <string name="recents_empty_title">Sem atividade recente</string>
     <string name="recents_empty_desc">Use o teclado para ligar. Suas chamadas recebidas, filtradas e bloqueadas aparecerão aqui.</string>
@@ -179,15 +179,15 @@
     <string name="privacy_banner_cd">Escudo HyperShield</string>
     <string name="privacy_role_active">Filtro do sistema ativo</string>
     <string name="privacy_role_ready">Filtro do sistema pronto</string>
-    <string name="privacy_role_active_desc">O HyperContacts intercepta chamadas desconhecidas antes de tocar via CallScreeningService e STIR/SHAKEN.</string>
-    <string name="privacy_role_ready_desc">Defina o HyperContacts como app de identificador e spam para filtrar todas as chamadas recebidas.</string>
+    <string name="privacy_role_active_desc">O HyperPhone intercepta chamadas desconhecidas antes de tocar via CallScreeningService e STIR/SHAKEN.</string>
+    <string name="privacy_role_ready_desc">Defina o HyperPhone como app de identificador e spam para filtrar todas as chamadas recebidas.</string>
     <string name="privacy_role_activate_btn">Ativar como filtro do sistema</string>
     <string name="privacy_dialer_active">App Telefone padrão ativo</string>
     <string name="privacy_dialer_activate_btn">Definir como app para discar</string>
     <string name="privacy_test_prering_btn">Testar filtro pré-toque</string>
     <string name="channel_incoming_call_name">Chamadas recebidas</string>
     <string name="notif_incoming_call_title">Chamada recebida</string>
-    <string name="notif_incoming_call_body">Abra o HyperContacts para gerenciar a chamada</string>
+    <string name="notif_incoming_call_body">Abra o HyperPhone para gerenciar a chamada</string>
     <string name="privacy_ios_section">Filtro Pré-Toque (estilo iOS)</string>
     <string name="privacy_ask_before_ring">Perguntar quem liga antes de tocar</string>
     <string name="privacy_ask_before_ring_desc">Solicita identidade e motivo ao vivo antes do toque</string>
@@ -390,7 +390,7 @@
     <string name="confirm_delete_reputation_msg">Tem certeza de que deseja remover %1$s da lista branca/negra? Esta ação não pode ser desfeita.</string>
 
     <string name="default_apps_section_title">Aplicativos padrão</string>
-    <string name="default_apps_section_desc">Defina o HyperContacts como seu app de telefone e filtro antispam do sistema.</string>
+    <string name="default_apps_section_desc">Defina o HyperPhone como seu app de telefone e filtro antispam do sistema.</string>
     <string name="default_app_dialer_title">App de telefone (Discador)</string>
     <string name="default_app_screening_title">Identificação de chamadas e antispam</string>
     <string name="default_app_status_default">Padrão</string>
@@ -425,14 +425,14 @@
     <string name="notif_recording_title">Gravando chamada</string>
     <string name="notif_recording_body">Gravação de áudio ativa com %1$s</string>
     <string name="msg_record_wait_active">A gravação só pode começar quando a chamada estiver conectada</string>
-    <string name="accessibility_service_label">Gravação de chamadas HyperContacts</string>
+    <string name="accessibility_service_label">Gravação de chamadas HyperPhone</string>
     <string name="accessibility_service_summary">Permite gravar áudio de chamadas no Xiaomi/HyperOS sem ler o conteúdo da tela</string>
-    <string name="accessibility_service_description">Permite ao HyperContacts capturar o áudio de chamadas ativas em segundo plano no HyperOS e Android sem ler o conteúdo das janelas.</string>
+    <string name="accessibility_service_description">Permite ao HyperPhone capturar o áudio de chamadas ativas em segundo plano no HyperOS e Android sem ler o conteúdo das janelas.</string>
     <string name="accessibility_recording_title">Permissão de Acessibilidade para Gravação</string>
     <string name="accessibility_recording_status_active">Ativo</string>
     <string name="accessibility_recording_status_inactive">Inativo • Obrigatório no HyperOS</string>
-    <string name="accessibility_recording_desc">Ative «Gravação de chamadas HyperContacts» em Acessibilidade para que o HyperOS permita gravar chamadas ativas.</string>
-    <string name="hyperos_restricted_settings_guide">Nota importante do HyperOS 4: Vá em Configurações &gt; Apps &gt; Gerenciar apps &gt; HyperContacts &gt; Três pontos no canto superior direito (⋮) &gt; «Permitir configurações restritas» antes de ativar a Acessibilidade.</string>
+    <string name="accessibility_recording_desc">Ative «Gravação de chamadas HyperPhone» em Acessibilidade para que o HyperOS permita gravar chamadas ativas.</string>
+    <string name="hyperos_restricted_settings_guide">Nota importante do HyperOS 4: Vá em Configurações &gt; Apps &gt; Gerenciar apps &gt; HyperPhone &gt; Três pontos no canto superior direito (⋮) &gt; «Permitir configurações restritas» antes de ativar a Acessibilidade.</string>
     <string name="accessibility_recording_enable_btn">Abrir Acessibilidade</string>
     <string name="accessibility_recording_manage_btn">Ajustes de Acessibilidade</string>
     <string name="accessibility_open_app_info_btn">Detalhes do app</string>
@@ -444,7 +444,7 @@
     <string name="playback_voice_boost_on">Reforço +18 dB</string>
     <string name="playback_voice_boost_cd">Ativar ou desativar reforço extra de voz (+18 dB)</string>
     <string name="credits_created_by">Criado por Ramiro Choperena</string>
-    <string name="credits_open_github_cd">Abrir repositório do HyperContacts no GitHub</string>
+    <string name="credits_open_github_cd">Abrir repositório do HyperPhone no GitHub</string>
 
     <!-- Ongoing Call Notifications -->
     <string name="channel_ongoing_call_name">Chamadas em andamento</string>
@@ -527,9 +527,9 @@
     <string name="contacts_sources_apply_sync">Sincronizar selecionadas</string>
     <string name="contacts_sources_empty">Nenhuma conta do dispositivo detectada ainda. Conceda permissão de Contatos ou toque em Sincronizar.</string>
     <string name="detail_source_account">Conta / Fonte</string>
-    <string name="msg_contact_deleted_system">Contato excluído do HyperContacts e do dispositivo Android</string>
+    <string name="msg_contact_deleted_system">Contato excluído do HyperPhone e do dispositivo Android</string>
     <string name="msg_contact_deleted_local_only">Contato excluído localmente (conceda permissão de escrita em Contatos para excluir também do Android)</string>
-    <string name="confirm_delete_contact_system_msg">Tem certeza de que deseja excluir %1$s? Ele será removido do HyperContacts e dos contatos do sistema Android para não reaparecer ao sincronizar.</string>
+    <string name="confirm_delete_contact_system_msg">Tem certeza de que deseja excluir %1$s? Ele será removido do HyperPhone e dos contatos do sistema Android para não reaparecer ao sincronizar.</string>
 
     <string name="sim_dialog_title">Simulador de filtro de chamadas</string>
     <string name="sim_dialog_desc">Simule uma chamada recebida passando pela cadeia real do HyperShield, analise cada regra avaliada e o veredicto da Gemini IA, e salve no histórico Filtrado se desejar.</string>

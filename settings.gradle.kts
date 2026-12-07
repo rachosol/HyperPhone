@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "HyperContacts"
+rootProject.name = "HyperPhone"
 
 include(":app")

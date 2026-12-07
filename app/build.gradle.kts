@@ -10,11 +10,11 @@ plugins {
 }
 
 android {
-  namespace = "com.example"
+  namespace = "com.rachosol.hyperphone"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.rachosol.hypercontacts"
+    applicationId = "com.rachosol.hyperphone"
     minSdk = 24
     targetSdk = 36
     versionCode = 1

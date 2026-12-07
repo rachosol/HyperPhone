@@ -1,14 +1,14 @@
 <div align="center">
-  <img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" alt="Logo de HyperContacts" width="112" />
-  <h1>HyperContacts</h1>
+  <img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" alt="Logo de HyperPhone" width="112" />
+  <h1>HyperPhone</h1>
   <p><strong>Marcador telefónico Android orientado a la privacidad, filtro antispam HyperShield y bóveda privada de grabación de llamadas diseñados para Android y Xiaomi HyperOS.</strong></p>
 
   <p>
     <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Plataforma: Android" />
     <img src="https://img.shields.io/badge/Kotlin-2.4-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin" />
     <img src="https://img.shields.io/badge/Min%20SDK-24%20(Android%207.0)-0A84FF?style=flat-square" alt="Min SDK 24" />
-    <a href="https://github.com/rachosol/HyperContacts/blob/main/LICENSE"><img src="https://img.shields.io/github/license/rachosol/HyperContacts?style=flat-square&color=10B981" alt="Licencia" /></a>
-    <a href="https://github.com/rachosol/HyperContacts/releases"><img src="https://img.shields.io/github/v/release/rachosol/HyperContacts?style=flat-square&color=6366F1" alt="Último Release" /></a>
+    <a href="https://github.com/rachosol/HyperPhone/blob/main/LICENSE"><img src="https://img.shields.io/github/license/rachosol/HyperPhone?style=flat-square&color=10B981" alt="Licencia" /></a>
+    <a href="https://github.com/rachosol/HyperPhone/releases"><img src="https://img.shields.io/github/v/release/rachosol/HyperPhone?style=flat-square&color=6366F1" alt="Último Release" /></a>
   </p>
 
   <p>
@@ -68,7 +68,7 @@
 
 ## Permisos y Privacidad
 
-HyperContacts está diseñada bajo una arquitectura **100 % local-first**. Tus contactos, historial de llamadas, reglas de bloqueo, listas de reputación y grabaciones permanecen estrictamente en tu dispositivo, sin rastreadores ni copias en la nube.
+HyperPhone está diseñada bajo una arquitectura **100 % local-first**. Tus contactos, historial de llamadas, reglas de bloqueo, listas de reputación y grabaciones permanecen estrictamente en tu dispositivo, sin rastreadores ni copias en la nube.
 
 | Permiso | Finalidad | Obligatorio / Opcional |
 | :--- | :--- | :--- |
@@ -83,7 +83,7 @@ HyperContacts está diseñada bajo una arquitectura **100 % local-first**. Tus c
 | `BIND_ACCESSIBILITY_SERVICE` | Necesario en Xiaomi/HyperOS para capturar audio durante llamadas activas. **No lee el contenido de la pantalla ni datos de la interfaz.** | Opcional (Grabación en HyperOS) |
 | `INTERNET` | Solo se utiliza si ejecutas voluntariamente el diagnóstico de riesgo asistido; el filtrado principal funciona 100 % sin conexión. | Opcional |
 
-> **Cero permisos amplios de almacenamiento:** HyperContacts utiliza Android Photo Picker (`PickVisualMedia`) para las fotos de contacto y nunca solicita `READ_EXTERNAL_STORAGE` ni `READ_MEDIA_IMAGES`.
+> **Cero permisos amplios de almacenamiento:** HyperPhone utiliza Android Photo Picker (`PickVisualMedia`) para las fotos de contacto y nunca solicita `READ_EXTERNAL_STORAGE` ni `READ_MEDIA_IMAGES`.
 
 ---
 
@@ -91,11 +91,11 @@ HyperContacts está diseñada bajo una arquitectura **100 % local-first**. Tus c
 
 - **Sistema mínimo:** Android 7.0 (API 24)
 - **Sistema recomendado:** Android 13 – Android 16 y **Xiaomi HyperOS 4**
-- **Descargar APK:** Obtén la última versión firmada en [**GitHub Releases**](https://github.com/rachosol/HyperContacts/releases).
+- **Descargar APK:** Obtén la última versión firmada en [**GitHub Releases**](https://github.com/rachosol/HyperPhone/releases).
 
 ### Configuración inicial (Android y Xiaomi HyperOS 4)
-1. Abre **HyperContacts → Ajustes (pestaña Escudo)** y otorga los roles de **App de Teléfono predeterminada** y **App de Identificador y Spam**.
-2. *(Grabación en Xiaomi / HyperOS 4)* Antes de activar el servicio de accesibilidad **Grabación de llamadas HyperContacts**, ve a **Ajustes → Aplicaciones → Administrar aplicaciones → HyperContacts → ⋮ (arriba derecha) → Permitir ajustes restringidos**, y luego actívalo en **Accesibilidad → Aplicaciones descargadas**.
+1. Abre **HyperPhone → Ajustes (pestaña Escudo)** y otorga los roles de **App de Teléfono predeterminada** y **App de Identificador y Spam**.
+2. *(Grabación en Xiaomi / HyperOS 4)* Antes de activar el servicio de accesibilidad **Grabación de llamadas HyperPhone**, ve a **Ajustes → Aplicaciones → Administrar aplicaciones → HyperPhone → ⋮ (arriba derecha) → Permitir ajustes restringidos**, y luego actívalo en **Accesibilidad → Aplicaciones descargadas**.
 3. *(Opcional)* Configura el ahorro de batería en *Sin restricciones* y habilita *Inicio automático* en HyperOS para evitar que el sistema cierre el filtro o la grabación.
 
 ### Compilar desde el código fuente
@@ -118,8 +118,8 @@ gradle :app:testDebugUnitTest
 - **Pruebas:** JUnit 4, Robolectric, Coroutines Test
 
 ```text
-app/src/main/java/com/example/
-├── HyperContactsApp.kt              # Contenedor de app, canales de notificación y recarga de idioma
+app/src/main/java/com/rachosol/hyperphone/
+├── HyperPhoneApp.kt              # Contenedor de app, canales de notificación y recarga de idioma
 ├── MainActivity.kt                  # Scaffold M3 edge-to-edge, intents de marcación y navegación adaptable
 ├── InCallActivity.kt                # Pantalla completa de llamada activa sobre pantalla de bloqueo
 ├── ai/                              # Clasificador de riesgo opcional e inferencia regional localizada
@@ -135,6 +135,6 @@ app/src/main/java/com/example/
 
 Creado por **Ramiro Choperena** — [github.com/rachosol](https://github.com/rachosol)
 
-Repositorio: [github.com/rachosol/HyperContacts](https://github.com/rachosol/HyperContacts)
+Repositorio: [github.com/rachosol/HyperPhone](https://github.com/rachosol/HyperPhone)
 
-Distribuido bajo la **Licencia MIT**. Consulta [LICENSE](https://github.com/rachosol/HyperContacts/blob/main/LICENSE) para más detalles.
+Distribuido bajo la **Licencia MIT**. Consulta [LICENSE](https://github.com/rachosol/HyperPhone/blob/main/LICENSE) para más detalles.

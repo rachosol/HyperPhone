@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HyperContacts</string>
+    <string name="app_name">HyperPhone</string>
     <string name="nav_recents">السجل</string>
     <string name="nav_contacts">جهات الاتصال</string>
     <string name="nav_recordings">التسجيلات</string>
@@ -36,7 +36,7 @@
     <string name="recents_clear_logs">مسح السجل</string>
     <string name="recents_open_dialpad">فتح لوحة الاتصال</string>
     <string name="recents_banner_title">فلتر ما قبل الرنين الذكي</string>
-    <string name="recents_banner_desc">قبل أن يرن هاتفك، يسأل HyperContacts المتصل عن اسمه وسبب اتصاله لتقرر الرد أو الرفض أو التحويل للبريد الصوتي.</string>
+    <string name="recents_banner_desc">قبل أن يرن هاتفك، يسأل HyperPhone المتصل عن اسمه وسبب اتصاله لتقرر الرد أو الرفض أو التحويل للبريد الصوتي.</string>
     <string name="recents_banner_cta">اختبار الفلتر الآن</string>
     <string name="recents_empty_title">لا يوجد نشاط حديث</string>
     <string name="recents_empty_desc">استخدم لوحة الاتصال لإجراء مكالمة. ستظهر هنا جميع المكالمات الواردة والمفلترة والمحظورة.</string>
@@ -179,15 +179,15 @@
     <string name="privacy_banner_cd">درع خصوصية HyperShield</string>
     <string name="privacy_role_active">فلتر النظام نشط</string>
     <string name="privacy_role_ready">فلتر النظام جاهز</string>
-    <string name="privacy_role_active_desc">يعترض HyperContacts المكالمات المجهولة قبل الرنين عبر CallScreeningService وSTIR/SHAKEN.</string>
-    <string name="privacy_role_ready_desc">عيّن HyperContacts كتطبيق معرف المتصل والاحتيال لفحص جميع المكالمات الواردة.</string>
+    <string name="privacy_role_active_desc">يعترض HyperPhone المكالمات المجهولة قبل الرنين عبر CallScreeningService وSTIR/SHAKEN.</string>
+    <string name="privacy_role_ready_desc">عيّن HyperPhone كتطبيق معرف المتصل والاحتيال لفحص جميع المكالمات الواردة.</string>
     <string name="privacy_role_activate_btn">تعيين كفلتر للنظام</string>
     <string name="privacy_dialer_active">تطبيق الهاتف الافتراضي مفعّل</string>
     <string name="privacy_dialer_activate_btn">تعيين كتطبيق افتراضي للاتصال</string>
     <string name="privacy_test_prering_btn">اختبار الفلتر قبل الرنين</string>
     <string name="channel_incoming_call_name">المكالمات الواردة</string>
     <string name="notif_incoming_call_title">مكالمة واردة</string>
-    <string name="notif_incoming_call_body">افتح HyperContacts لإدارة المكالمة</string>
+    <string name="notif_incoming_call_body">افتح HyperPhone لإدارة المكالمة</string>
     <string name="privacy_ios_section">فلتر ما قبل الرنين (بأسلوب iOS)</string>
     <string name="privacy_ask_before_ring">سؤال المتصل قبل الرنين</string>
     <string name="privacy_ask_before_ring_desc">يطلب الاسم والسبب مباشرة قبل رنين الهاتف</string>
@@ -390,7 +390,7 @@
     <string name="confirm_delete_reputation_msg">هل أنت متأكد من إزالة %1$s من القائمة البيضاء/السوداء؟ لا يمكن التراجع عن هذا الإجراء.</string>
 
     <string name="default_apps_section_title">التطبيقات الافتراضية</string>
-    <string name="default_apps_section_desc">عيّن HyperContacts كتطبيق الهاتف الافتراضي وفلتر حظر المكالمات المزعجة.</string>
+    <string name="default_apps_section_desc">عيّن HyperPhone كتطبيق الهاتف الافتراضي وفلتر حظر المكالمات المزعجة.</string>
     <string name="default_app_dialer_title">تطبيق الهاتف (الاتصال)</string>
     <string name="default_app_screening_title">معرف المتصل وفلتر البريد العشوائي</string>
     <string name="default_app_status_default">افتراضي</string>
@@ -425,14 +425,14 @@
     <string name="notif_recording_title">جارٍ تسجيل المكالمة</string>
     <string name="notif_recording_body">تسجيل صوتي نشط للمكالمة مع %1$s</string>
     <string name="msg_record_wait_active">لا يمكن بدء التسجيل إلا بعد توصيل المكالمة</string>
-    <string name="accessibility_service_label">تسجيل مكالمات HyperContacts</string>
+    <string name="accessibility_service_label">تسجيل مكالمات HyperPhone</string>
     <string name="accessibility_service_summary">يتيح تسجيل صوت المكالمات على Xiaomi/HyperOS دون قراءة محتوى الشاشة</string>
-    <string name="accessibility_service_description">يسمح لتطبيق HyperContacts بتسجيل صوت المكالمات النشطة في الخلفية على أجهزة HyperOS وAndroid دون قراءة محتوى النوافذ.</string>
+    <string name="accessibility_service_description">يسمح لتطبيق HyperPhone بتسجيل صوت المكالمات النشطة في الخلفية على أجهزة HyperOS وAndroid دون قراءة محتوى النوافذ.</string>
     <string name="accessibility_recording_title">إذن إمكانية الوصول للتسجيل</string>
     <string name="accessibility_recording_status_active">نشط</string>
     <string name="accessibility_recording_status_inactive">غير نشط • مطلوب في HyperOS</string>
-    <string name="accessibility_recording_desc">فعّل «تسجيل مكالمات HyperContacts» في إمكانية الوصول للسماح لنظام HyperOS بالتقاط الصوت أثناء المكالمة.</string>
-    <string name="hyperos_restricted_settings_guide">ملاحظة مهمة لنظام HyperOS 4: قبل تفعيل مفتاح إمكانية الوصول، انتقل إلى الإعدادات &gt; التطبيقات &gt; إدارة التطبيقات &gt; HyperContacts &gt; النقاط الثلاث أعلى اليمين (⋮) &gt; «السماح بالإعدادات المقيدة».</string>
+    <string name="accessibility_recording_desc">فعّل «تسجيل مكالمات HyperPhone» في إمكانية الوصول للسماح لنظام HyperOS بالتقاط الصوت أثناء المكالمة.</string>
+    <string name="hyperos_restricted_settings_guide">ملاحظة مهمة لنظام HyperOS 4: قبل تفعيل مفتاح إمكانية الوصول، انتقل إلى الإعدادات &gt; التطبيقات &gt; إدارة التطبيقات &gt; HyperPhone &gt; النقاط الثلاث أعلى اليمين (⋮) &gt; «السماح بالإعدادات المقيدة».</string>
     <string name="accessibility_recording_enable_btn">فتح إمكانية الوصول</string>
     <string name="accessibility_recording_manage_btn">إعدادات إمكانية الوصول</string>
     <string name="accessibility_open_app_info_btn">معلومات التطبيق</string>
@@ -444,5 +444,5 @@
     <string name="playback_voice_boost_on">تعزيز +18 dB</string>
     <string name="playback_voice_boost_cd">تبديل تعزيز الصوت الإضافي (+18 dB)</string>
     <string name="credits_created_by">تم التطوير بواسطة Ramiro Choperena</string>
-    <string name="credits_open_github_cd">فتح مستودع HyperContacts على GitHub</string>
+    <string name="credits_open_github_cd">فتح مستودع HyperPhone على GitHub</string>
 </resources>

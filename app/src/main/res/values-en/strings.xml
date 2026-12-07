@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HyperContacts</string>
+    <string name="app_name">HyperPhone</string>
     <string name="nav_recents">Recents</string>
     <string name="nav_contacts">Contacts</string>
     <string name="nav_recordings">Recordings</string>
@@ -10,7 +10,7 @@
     <string name="recents_shield_paused">HyperShield inactive • Filter disabled</string>
     <string name="privacy_title">Privacy &amp; Blocking</string>
     <string name="credits_created_by">Created by Ramiro Choperena</string>
-    <string name="credits_open_github_cd">Open HyperContacts repository on GitHub</string>
+    <string name="credits_open_github_cd">Open HyperPhone repository on GitHub</string>
     <string name="rule_type_prefix">Prefix</string>
     <string name="rule_type_exact">Exact</string>
     <string name="rule_type_international">International</string>

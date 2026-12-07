@@ -41,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x ./gradlew
-          ./gradlew recordRoborazziDebug --tests "com.example.ScreenshotGeneratorTest"
+          ./gradlew recordRoborazziDebug --tests "com.rachosol.hyperphone.ScreenshotGeneratorTest"
 
       - name: Auto-commit updated screenshots
         uses: stefanzweifel/git-auto-commit-action@v5

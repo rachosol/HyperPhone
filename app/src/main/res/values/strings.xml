@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HyperContacts</string>
+    <string name="app_name">HyperPhone</string>
 
     <!-- Navigation -->
     <string name="nav_recents">Recents</string>
@@ -41,7 +41,7 @@
     <string name="recents_clear_logs">Clear history</string>
     <string name="recents_open_dialpad">Open dialpad</string>
     <string name="recents_banner_title">Smart Spam Filter</string>
-    <string name="recents_banner_desc">Before your phone rings, HyperContacts evaluates unknown numbers with AI and smart rules to block spam automatically.</string>
+    <string name="recents_banner_desc">Before your phone rings, HyperPhone evaluates unknown numbers with AI and smart rules to block spam automatically.</string>
     <string name="recents_banner_cta">Screen / Test call now</string>
     <string name="recents_empty_title">No recent activity</string>
     <string name="recents_empty_desc">Use the dialpad to place a call. All incoming, screened, and blocked calls will appear here.</string>
@@ -193,8 +193,8 @@
     <string name="privacy_banner_cd">HyperShield privacy shield</string>
     <string name="privacy_role_active">System call screener active</string>
     <string name="privacy_role_ready">System call screener ready</string>
-    <string name="privacy_role_active_desc">HyperContacts intercepts unknown calls before ringing using CallScreeningService and STIR/SHAKEN.</string>
-    <string name="privacy_role_ready_desc">Set HyperContacts as your Caller ID &amp; spam app to screen all incoming system calls.</string>
+    <string name="privacy_role_active_desc">HyperPhone intercepts unknown calls before ringing using CallScreeningService and STIR/SHAKEN.</string>
+    <string name="privacy_role_ready_desc">Set HyperPhone as your Caller ID &amp; spam app to screen all incoming system calls.</string>
     <string name="privacy_role_activate_btn">Set as system screener</string>
     <string name="privacy_dialer_active">Default Phone app active</string>
     <string name="privacy_dialer_activate_btn">Set as default phone app</string>
@@ -203,7 +203,7 @@
     <string name="channel_ongoing_call_name">Ongoing Calls</string>
     <string name="channel_ongoing_call_desc">Silent notification for outgoing and active calls</string>
     <string name="notif_incoming_call_title">Incoming call</string>
-    <string name="notif_incoming_call_body">Open HyperContacts to manage the active call</string>
+    <string name="notif_incoming_call_body">Open HyperPhone to manage the active call</string>
     <string name="notif_call_outgoing_title">Outgoing call</string>
     <string name="notif_call_dialing_title">Dialing…</string>
     <string name="notif_call_active_title">Ongoing call</string>
@@ -421,7 +421,7 @@
 
     <!-- Default Apps & InCallService -->
     <string name="default_apps_section_title">Default apps</string>
-    <string name="default_apps_section_desc">Set HyperContacts as your default Phone app and system spam call filter.</string>
+    <string name="default_apps_section_desc">Set HyperPhone as your default Phone app and system spam call filter.</string>
     <string name="default_app_dialer_title">Phone app (Dialer)</string>
     <string name="default_app_screening_title">Caller ID and spam filter</string>
     <string name="default_app_status_default">Default</string>
@@ -456,14 +456,14 @@
     <string name="notif_recording_title">Recording call</string>
     <string name="notif_recording_body">Active call audio recording with %1$s</string>
     <string name="msg_record_wait_active">Recording can only start once the call is connected</string>
-    <string name="accessibility_service_label">HyperContacts Call Recording</string>
+    <string name="accessibility_service_label">HyperPhone Call Recording</string>
     <string name="accessibility_service_summary">Enables call audio recording on Xiaomi/HyperOS without reading screen content</string>
-    <string name="accessibility_service_description">Allows HyperContacts to capture voice call audio in the background on HyperOS and Android devices. This service does not read screen content or personal UI data.</string>
+    <string name="accessibility_service_description">Allows HyperPhone to capture voice call audio in the background on HyperOS and Android devices. This service does not read screen content or personal UI data.</string>
     <string name="accessibility_recording_title">Accessibility Permission for Recording</string>
     <string name="accessibility_recording_status_active">Active</string>
     <string name="accessibility_recording_status_inactive">Inactive • Required on HyperOS</string>
-    <string name="accessibility_recording_desc">Enable \"HyperContacts Call Recording\" in Downloaded apps / Accessibility so Xiaomi/HyperOS allows capturing audio during an active call.</string>
-    <string name="hyperos_restricted_settings_guide">Important HyperOS 4 note: Before you can turn on the Accessibility switch, go to Settings &gt; Apps &gt; Manage apps &gt; HyperContacts &gt; three dots at top right (⋮) &gt; \"Allow restricted settings\".</string>
+    <string name="accessibility_recording_desc">Enable \"HyperPhone Call Recording\" in Downloaded apps / Accessibility so Xiaomi/HyperOS allows capturing audio during an active call.</string>
+    <string name="hyperos_restricted_settings_guide">Important HyperOS 4 note: Before you can turn on the Accessibility switch, go to Settings &gt; Apps &gt; Manage apps &gt; HyperPhone &gt; three dots at top right (⋮) &gt; \"Allow restricted settings\".</string>
     <string name="accessibility_recording_enable_btn">Open Accessibility</string>
     <string name="accessibility_recording_manage_btn">Accessibility settings</string>
     <string name="accessibility_open_app_info_btn">App info (HyperOS)</string>
@@ -475,10 +475,10 @@
     <string name="playback_voice_boost_on">Boost +18 dB</string>
     <string name="playback_voice_boost_cd">Toggle extra voice boost (+18 dB)</string>
     <string name="credits_created_by">Created by Ramiro Choperena</string>
-    <string name="credits_github_label" translatable="false">github.com/rachosol/HyperContacts</string>
-    <string name="credits_github_url" translatable="false">https://github.com/rachosol/HyperContacts</string>
+    <string name="credits_github_label" translatable="false">github.com/rachosol/HyperPhone</string>
+    <string name="credits_github_url" translatable="false">https://github.com/rachosol/HyperPhone</string>
     <string name="credits_app_version_format" translatable="false">%1$s · v%2$s</string>
-    <string name="credits_open_github_cd">Open HyperContacts repository on GitHub</string>
+    <string name="credits_open_github_cd">Open HyperPhone repository on GitHub</string>
 
     <!-- Rule Types, Regions & Dynamic Format Templates -->
     <string name="rule_type_prefix">Prefix</string>
@@ -555,9 +555,9 @@
     <string name="contacts_sources_empty">No device accounts detected yet. Grant Contacts permission or tap Sync.</string>
     <string name="contacts_source_badge_format" translatable="false">%1$s · %2$s</string>
     <string name="detail_source_account">Account / Source</string>
-    <string name="msg_contact_deleted_system">Contact deleted from HyperContacts and your Android device</string>
+    <string name="msg_contact_deleted_system">Contact deleted from HyperPhone and your Android device</string>
     <string name="msg_contact_deleted_local_only">Contact deleted locally (grant Write Contacts permission to delete from Android too)</string>
-    <string name="confirm_delete_contact_system_msg">Are you sure you want to delete %1$s? It will be removed from both HyperContacts and your Android system contacts so it does not reappear on sync.</string>
+    <string name="confirm_delete_contact_system_msg">Are you sure you want to delete %1$s? It will be removed from both HyperPhone and your Android system contacts so it does not reappear on sync.</string>
 
     <string name="sim_dialog_title">Incoming call filter simulator</string>
     <string name="sim_dialog_desc">Simulate an incoming call through the exact HyperShield screening chain, inspect every evaluated rule and Gemini AI verdict, and optionally save it to Filtered history.</string>

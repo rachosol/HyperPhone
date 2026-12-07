@@ -1,14 +1,14 @@
 <div align="center">
-  <img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" alt="HyperContacts 图标" width="112" />
-  <h1>HyperContacts</h1>
+  <img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" alt="HyperPhone 图标" width="112" />
+  <h1>HyperPhone</h1>
   <p><strong>专为 Android 与小米澎湃 OS (HyperOS) 打造的隐私优先拨号器、HyperShield 智能拦截与私密通话录音保险库。</strong></p>
 
   <p>
     <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white" alt="平台: Android" />
     <img src="https://img.shields.io/badge/Kotlin-2.4-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin" />
     <img src="https://img.shields.io/badge/Min%20SDK-24%20(Android%207.0)-0A84FF?style=flat-square" alt="Min SDK 24" />
-    <a href="https://github.com/rachosol/HyperContacts/blob/main/LICENSE"><img src="https://img.shields.io/github/license/rachosol/HyperContacts?style=flat-square&color=10B981" alt="许可证" /></a>
-    <a href="https://github.com/rachosol/HyperContacts/releases"><img src="https://img.shields.io/github/v/release/rachosol/HyperContacts?style=flat-square&color=6366F1" alt="最新版本" /></a>
+    <a href="https://github.com/rachosol/HyperPhone/blob/main/LICENSE"><img src="https://img.shields.io/github/license/rachosol/HyperPhone?style=flat-square&color=10B981" alt="许可证" /></a>
+    <a href="https://github.com/rachosol/HyperPhone/releases"><img src="https://img.shields.io/github/v/release/rachosol/HyperPhone?style=flat-square&color=6366F1" alt="最新版本" /></a>
   </p>
 
   <p>
@@ -68,7 +68,7 @@
 
 ## 权限与隐私说明
 
-HyperContacts 采用 **100% 本地优先架构**。您的联系人、通话记录、自定义拦截规则、信誉名单与通话录音全部保存在本地设备，无任何数据分析追踪器或云端录音上传。
+HyperPhone 采用 **100% 本地优先架构**。您的联系人、通话记录、自定义拦截规则、信誉名单与通话录音全部保存在本地设备，无任何数据分析追踪器或云端录音上传。
 
 | 权限 | 用途说明 | 必需 / 可选 |
 | :--- | :--- | :--- |
@@ -83,7 +83,7 @@ HyperContacts 采用 **100% 本地优先架构**。您的联系人、通话记�
 | `BIND_ACCESSIBILITY_SERVICE` | 在小米/澎湃 OS 通话期间采集音频所需。**绝不读取屏幕内容或任何界面数据。** | 可选（HyperOS 录音） |
 | `INTERNET` | 仅在您主动触发可选风险诊断时使用；核心拦截功能 100% 离线运行。 | 可选 |
 
-> **零宽泛存储权限：** HyperContacts 使用 Android 系统照片选择器（`PickVisualMedia`）设置联系人头像，从不申请 `READ_EXTERNAL_STORAGE` 或 `READ_MEDIA_IMAGES`。
+> **零宽泛存储权限：** HyperPhone 使用 Android 系统照片选择器（`PickVisualMedia`）设置联系人头像，从不申请 `READ_EXTERNAL_STORAGE` 或 `READ_MEDIA_IMAGES`。
 
 ---
 
@@ -91,11 +91,11 @@ HyperContacts 采用 **100% 本地优先架构**。您的联系人、通话记�
 
 - **最低系统要求：** Android 7.0 (API 24)
 - **推荐系统：** Android 13 – Android 16 及 **小米澎湃 OS (HyperOS 4)**
-- **下载安装包：** 前往 [**GitHub Releases**](https://github.com/rachosol/HyperContacts/releases) 获取最新签名 APK。
+- **下载安装包：** 前往 [**GitHub Releases**](https://github.com/rachosol/HyperPhone/releases) 获取最新签名 APK。
 
 ### 首次配置指南（Android 与小米 HyperOS 4）
-1. 打开 **HyperContacts → 设置（护盾标签页）**，依次授予 **默认电话应用** 与 **来电显示和骚扰电话应用** 角色。
-2. *（小米 / HyperOS 4 通话录音）* 在开启 **HyperContacts 通话录音** 无障碍服务前，请先进入 **设置 → 应用设置 → 应用管理 → HyperContacts → 右上角 ⋮ → 允许受限设置**，再前往 **无障碍 → 已下载的应用** 中开启。
+1. 打开 **HyperPhone → 设置（护盾标签页）**，依次授予 **默认电话应用** 与 **来电显示和骚扰电话应用** 角色。
+2. *（小米 / HyperOS 4 通话录音）* 在开启 **HyperPhone 通话录音** 无障碍服务前，请先进入 **设置 → 应用设置 → 应用管理 → HyperPhone → 右上角 ⋮ → 允许受限设置**，再前往 **无障碍 → 已下载的应用** 中开启。
 3. *（可选）* 在 HyperOS 中将省电策略设为 *无限制* 并开启 *自启动*，确保拦截与录音服务不被系统终止。
 
 ### 从源码构建
@@ -118,8 +118,8 @@ gradle :app:testDebugUnitTest
 - **测试框架：** JUnit 4、Robolectric、Coroutines Test
 
 ```text
-app/src/main/java/com/example/
-├── HyperContactsApp.kt              # 应用容器、通知渠道与实时语言刷新
+app/src/main/java/com/rachosol/hyperphone/
+├── HyperPhoneApp.kt              # 应用容器、通知渠道与实时语言刷新
 ├── MainActivity.kt                  # 沉浸式 M3 主界面、拨号 Intent 与自适应导航
 ├── InCallActivity.kt                # 锁屏全屏通话界面
 ├── ai/                              # 可选风险分类器与本地化归属地识别
@@ -135,6 +135,6 @@ app/src/main/java/com/example/
 
 作者：**Ramiro Choperena** — [github.com/rachosol](https://github.com/rachosol)
 
-项目地址：[github.com/rachosol/HyperContacts](https://github.com/rachosol/HyperContacts)
+项目地址：[github.com/rachosol/HyperPhone](https://github.com/rachosol/HyperPhone)
 
-本项目采用 **MIT 许可证** 开源，详情请查阅 [LICENSE](https://github.com/rachosol/HyperContacts/blob/main/LICENSE)。
+本项目采用 **MIT 许可证** 开源，详情请查阅 [LICENSE](https://github.com/rachosol/HyperPhone/blob/main/LICENSE)。

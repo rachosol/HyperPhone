@@ -1,14 +1,14 @@
 <div align="center">
-  <img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" alt="HyperContacts ロゴ" width="112" />
-  <h1>HyperContacts</h1>
+  <img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" alt="HyperPhone ロゴ" width="112" />
+  <h1>HyperPhone</h1>
   <p><strong>Android および Xiaomi HyperOS 向けに設計された、プライバシー重視の電話アプリ・HyperShield 迷惑電話対策・プライベート通話録音保管庫。</strong></p>
 
   <p>
     <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white" alt="プラットフォーム: Android" />
     <img src="https://img.shields.io/badge/Kotlin-2.4-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin" />
     <img src="https://img.shields.io/badge/Min%20SDK-24%20(Android%207.0)-0A84FF?style=flat-square" alt="Min SDK 24" />
-    <a href="https://github.com/rachosol/HyperContacts/blob/main/LICENSE"><img src="https://img.shields.io/github/license/rachosol/HyperContacts?style=flat-square&color=10B981" alt="ライセンス" /></a>
-    <a href="https://github.com/rachosol/HyperContacts/releases"><img src="https://img.shields.io/github/v/release/rachosol/HyperContacts?style=flat-square&color=6366F1" alt="最新リリース" /></a>
+    <a href="https://github.com/rachosol/HyperPhone/blob/main/LICENSE"><img src="https://img.shields.io/github/license/rachosol/HyperPhone?style=flat-square&color=10B981" alt="ライセンス" /></a>
+    <a href="https://github.com/rachosol/HyperPhone/releases"><img src="https://img.shields.io/github/v/release/rachosol/HyperPhone?style=flat-square&color=6366F1" alt="最新リリース" /></a>
   </p>
 
   <p>
@@ -68,7 +68,7 @@
 
 ## 権限とプライバシー
 
-HyperContacts は **100% ローカルファースト設計** です。連絡先、通話履歴、ブロックルール、評価リスト、通話録音はすべて端末内にのみ保存され、トラッカーやクラウド送信は一切行いません。
+HyperPhone は **100% ローカルファースト設計** です。連絡先、通話履歴、ブロックルール、評価リスト、通話録音はすべて端末内にのみ保存され、トラッカーやクラウド送信は一切行いません。
 
 | 権限 | 用途 | 必須 / オプション |
 | :--- | :--- | :--- |
@@ -91,11 +91,11 @@ HyperContacts は **100% ローカルファースト設計** です。連絡先�
 
 - **最小 OS:** Android 7.0 (API 24)
 - **推奨 OS:** Android 13 – Android 16 および **Xiaomi HyperOS 4**
-- **APK ダウンロード:** 最新の署名済みリリースを [**GitHub Releases**](https://github.com/rachosol/HyperContacts/releases) から入手してください。
+- **APK ダウンロード:** 最新の署名済みリリースを [**GitHub Releases**](https://github.com/rachosol/HyperPhone/releases) から入手してください。
 
 ### 初期セットアップ（Android / Xiaomi HyperOS 4）
-1. **HyperContacts → 設定（シールドタブ）** を開き、**デフォルトの電話アプリ** と **発信者番号・迷惑電話アプリ** のロールを許可します。
-2. *（Xiaomi / HyperOS 4 での通話録音）* ユーザー補助サービス **HyperContacts 通話録音** を有効化する前に、**設定 → アプリ → アプリを管理 → HyperContacts → 右上の ⋮ → 制限付き設定を許可** を実行し、その後 **ユーザー補助 → ダウンロードしたアプリ** から有効化してください。
+1. **HyperPhone → 設定（シールドタブ）** を開き、**デフォルトの電話アプリ** と **発信者番号・迷惑電話アプリ** のロールを許可します。
+2. *（Xiaomi / HyperOS 4 での通話録音）* ユーザー補助サービス **HyperPhone 通話録音** を有効化する前に、**設定 → アプリ → アプリを管理 → HyperPhone → 右上の ⋮ → 制限付き設定を許可** を実行し、その後 **ユーザー補助 → ダウンロードしたアプリ** から有効化してください。
 3. *（任意）* HyperOS でバッテリーセーバーを *制限なし* に設定し、*自動起動* を有効にすると安定動作します。
 
 ### ソースからビルド
@@ -118,8 +118,8 @@ gradle :app:testDebugUnitTest
 - **テスト:** JUnit 4、Robolectric、Coroutines Test
 
 ```text
-app/src/main/java/com/example/
-├── HyperContactsApp.kt              # アプリコンテナ、通知チャンネル、ライブ言語更新
+app/src/main/java/com/rachosol/hyperphone/
+├── HyperPhoneApp.kt              # アプリコンテナ、通知チャンネル、ライブ言語更新
 ├── MainActivity.kt                  # Edge-to-edge M3 UI、発信インテント、アダプティブナビゲーション
 ├── InCallActivity.kt                # ロック画面対応フルスクリーン通話画面
 ├── ai/                              # 任意のリスク分類器およびローカライズ地域判定
@@ -135,6 +135,6 @@ app/src/main/java/com/example/
 
 作成者: **Ramiro Choperena** — [github.com/rachosol](https://github.com/rachosol)
 
-リポジトリ: [github.com/rachosol/HyperContacts](https://github.com/rachosol/HyperContacts)
+リポジトリ: [github.com/rachosol/HyperPhone](https://github.com/rachosol/HyperPhone)
 
-**MIT ライセンス** の下で公開されています。詳細は [LICENSE](https://github.com/rachosol/HyperContacts/blob/main/LICENSE) をご覧ください。
+**MIT ライセンス** の下で公開されています。詳細は [LICENSE](https://github.com/rachosol/HyperPhone/blob/main/LICENSE) をご覧ください。

@@ -1,14 +1,14 @@
 <div align="center">
-  <img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" alt="Логотип HyperContacts" width="112" />
-  <h1>HyperContacts</h1>
+  <img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" alt="Логотип HyperPhone" width="112" />
+  <h1>HyperPhone</h1>
   <p><strong>Приватная звонилка для Android, интеллектуальный антиспам-фильтр HyperShield и защищённое хранилище записей разговоров для Android и Xiaomi HyperOS.</strong></p>
 
   <p>
     <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Платформа: Android" />
     <img src="https://img.shields.io/badge/Kotlin-2.4-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin" />
     <img src="https://img.shields.io/badge/Min%20SDK-24%20(Android%207.0)-0A84FF?style=flat-square" alt="Min SDK 24" />
-    <a href="https://github.com/rachosol/HyperContacts/blob/main/LICENSE"><img src="https://img.shields.io/github/license/rachosol/HyperContacts?style=flat-square&color=10B981" alt="Лицензия" /></a>
-    <a href="https://github.com/rachosol/HyperContacts/releases"><img src="https://img.shields.io/github/v/release/rachosol/HyperContacts?style=flat-square&color=6366F1" alt="Последний релиз" /></a>
+    <a href="https://github.com/rachosol/HyperPhone/blob/main/LICENSE"><img src="https://img.shields.io/github/license/rachosol/HyperPhone?style=flat-square&color=10B981" alt="Лицензия" /></a>
+    <a href="https://github.com/rachosol/HyperPhone/releases"><img src="https://img.shields.io/github/v/release/rachosol/HyperPhone?style=flat-square&color=6366F1" alt="Последний релиз" /></a>
   </p>
 
   <p>
@@ -68,7 +68,7 @@
 
 ## Разрешения и конфиденциальность
 
-HyperContacts построен по принципу **100 % локальной обработки**. Ваши контакты, журнал вызовов, правила блокировки, списки репутации и записи разговоров остаются исключительно на вашем устройстве — без трекеров и облачной выгрузки записей.
+HyperPhone построен по принципу **100 % локальной обработки**. Ваши контакты, журнал вызовов, правила блокировки, списки репутации и записи разговоров остаются исключительно на вашем устройстве — без трекеров и облачной выгрузки записей.
 
 | Разрешение | Назначение | Обязательно / Опционально |
 | :--- | :--- | :--- |
@@ -91,11 +91,11 @@ HyperContacts построен по принципу **100 % локальной 
 
 - **Минимальная ОС:** Android 7.0 (API 24)
 - **Рекомендуемая ОС:** Android 13 – Android 16 и **Xiaomi HyperOS 4**
-- **Скачать APK:** Загрузите последний подписанный релиз в разделе [**GitHub Releases**](https://github.com/rachosol/HyperContacts/releases).
+- **Скачать APK:** Загрузите последний подписанный релиз в разделе [**GitHub Releases**](https://github.com/rachosol/HyperPhone/releases).
 
 ### Первоначальная настройка (Android и Xiaomi HyperOS 4)
-1. Откройте **HyperContacts → Настройки (вкладка «Щит»)** и назначьте роли **Приложение телефона по умолчанию** и **Определитель номера и спама**.
-2. *(Запись звонков на Xiaomi / HyperOS 4)* Перед включением службы спецвозможностей **Запись вызовов HyperContacts** перейдите в **Настройки → Приложения → Все приложения → HyperContacts → ⋮ (справа сверху) → Разрешить настройки с ограниченным доступом**, затем включите службу в разделе **Спецвозможности → Скачанные приложения**.
+1. Откройте **HyperPhone → Настройки (вкладка «Щит»)** и назначьте роли **Приложение телефона по умолчанию** и **Определитель номера и спама**.
+2. *(Запись звонков на Xiaomi / HyperOS 4)* Перед включением службы спецвозможностей **Запись вызовов HyperPhone** перейдите в **Настройки → Приложения → Все приложения → HyperPhone → ⋮ (справа сверху) → Разрешить настройки с ограниченным доступом**, затем включите службу в разделе **Спецвозможности → Скачанные приложения**.
 3. *(Опционально)* В настройках батареи HyperOS выберите *Нет ограничений* и включите *Автозапуск* для бесперебойной фильтрации и записи.
 
 ### Сборка из исходного кода
@@ -118,8 +118,8 @@ gradle :app:testDebugUnitTest
 - **Тестирование:** JUnit 4, Robolectric, Coroutines Test
 
 ```text
-app/src/main/java/com/example/
-├── HyperContactsApp.kt              # Контейнер приложения, каналы уведомлений и смена языка на лету
+app/src/main/java/com/rachosol/hyperphone/
+├── HyperPhoneApp.kt              # Контейнер приложения, каналы уведомлений и смена языка на лету
 ├── MainActivity.kt                  # Edge-to-edge M3 Scaffold, интенты набора и адаптивная навигация
 ├── InCallActivity.kt                # Полноэкранный экран вызова поверх экрана блокировки
 ├── ai/                              # Опциональный классификатор рисков и локализованное определение региона
@@ -135,6 +135,6 @@ app/src/main/java/com/example/
 
 Создано **Ramiro Choperena** — [github.com/rachosol](https://github.com/rachosol)
 
-Репозиторий: [github.com/rachosol/HyperContacts](https://github.com/rachosol/HyperContacts)
+Репозиторий: [github.com/rachosol/HyperPhone](https://github.com/rachosol/HyperPhone)
 
-Распространяется под **лицензией MIT**. Подробнее см. в файле [LICENSE](https://github.com/rachosol/HyperContacts/blob/main/LICENSE).
+Распространяется под **лицензией MIT**. Подробнее см. в файле [LICENSE](https://github.com/rachosol/HyperPhone/blob/main/LICENSE).
