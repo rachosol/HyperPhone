@@ -4,7 +4,6 @@ Place the standardized PNG screenshots in this directory so all 10 localized REA
 
 | Filename | Recommended Screen Content |
 | :--- | :--- |
-| `01_home.png` | **Recents / Phone** screen showing the HyperShield status header, call filter chips, recent calls list, and dialpad FAB. |
-| `02_incall.png` | **Full-Screen Active Call (`InCallActivity`)** showing caller name/number, live call timer (`00:00`), active recording indicator, and action grid (Mute, Keypad, Audio, Hold, Record, Hang up). |
-| `03_recordings.png` | **Private Recording Vault (`RecordingsScreen`)** showing recorded calls with file size & duration diagnostics, active playback bar, Speaker/Earpiece toggle, and `+18 dB` Voice Boost button. |
-| `04_settings.png` | **HyperShield & Settings (`PrivacyScreen`)** showing Default Phone/Spam role status, HyperOS Accessibility Recording card, Custom Rules, and the developer credits footer. |
+| `01_filtering.png` | **Filtering (`FilteringScreen`)** main tab showing the active HyperShield status pill, real-time Blocked & Suspicious counter cards, filter chips, and grouped screened calls ordered by most recent timestamp. |
+| `02_rules.png` | **Rules & Lists (`RulesAndListsScreen`)** showing Smart Blocking toggles (Hidden numbers, STIR/SHAKEN Anti-Spoofing, Unknown International), Quiet Hours, Blacklist/Whitelist management, and Custom Prefix Rules. |
+| `03_settings.png` | **Settings (`SettingsScreen`)** showing the `ROLE_CALL_SCREENING` Caller ID & Spam role banner, optional Gemini AI & local API key panel, Call Simulator launcher, HyperOS Autostart/Battery quick guide, and Developer Credits footer. |

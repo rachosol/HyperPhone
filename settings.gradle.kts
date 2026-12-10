@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "HyperPhone"
+rootProject.name = "HyperShield"
 
 include(":app")

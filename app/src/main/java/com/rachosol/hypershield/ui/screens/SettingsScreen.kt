@@ -1,0 +1,620 @@
+package com.rachosol.hypershield.ui.screens
+
+import android.app.role.RoleManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BatteryChargingFull
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.RocketLaunch
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.rachosol.hypershield.R
+import com.rachosol.hypershield.data.local.StirShakenStatus
+import com.rachosol.hypershield.data.preferences.PrivacySettings
+import com.rachosol.hypershield.ui.AiDiagnosticUiState
+import com.rachosol.hypershield.ui.components.AiDiagnosticTestDialog
+import com.rachosol.hypershield.ui.components.DeveloperCreditsFooterCard
+import com.rachosol.hypershield.ui.components.HyperCard
+import com.rachosol.hypershield.ui.components.SettingToggleRow
+import com.rachosol.hypershield.ui.theme.HyperAmber
+import com.rachosol.hypershield.ui.theme.HyperBlue
+import com.rachosol.hypershield.ui.theme.HyperEmerald
+import com.rachosol.hypershield.ui.theme.JetBrainsMono
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SettingsScreen(
+  privacySettings: PrivacySettings,
+  aiDiagnosticState: AiDiagnosticUiState,
+  onUpdatePrivacy: ((PrivacySettings) -> PrivacySettings) -> Unit,
+  onTestAiScreening: (String, String?, StirShakenStatus) -> Unit,
+  onClearAiDiagnostic: () -> Unit,
+  onOpenFilteringTab: () -> Unit,
+  onSaveSimulatedCall: () -> Unit = {},
+  initialRoleHeldOverride: Boolean? = null,
+) {
+  val context = LocalContext.current
+  val lifecycleOwner = LocalLifecycleOwner.current
+  var showAiTestDialog by remember { mutableStateOf(false) }
+  var geminiKeyDraft by remember(privacySettings.geminiApiKey) {
+    mutableStateOf(privacySettings.geminiApiKey)
+  }
+  var showGeminiKeyPlain by remember { mutableStateOf(false) }
+
+  var isScreeningRoleHeld by remember {
+    mutableStateOf(initialRoleHeldOverride ?: isCallScreeningRoleHeld(context))
+  }
+
+  fun refreshRoleStatus() {
+    if (initialRoleHeldOverride == null) {
+      isScreeningRoleHeld = isCallScreeningRoleHeld(context)
+    }
+  }
+
+  DisposableEffect(lifecycleOwner) {
+    val observer = LifecycleEventObserver { _, event ->
+      if (event == Lifecycle.Event.ON_RESUME) {
+        refreshRoleStatus()
+      }
+    }
+    lifecycleOwner.lifecycle.addObserver(observer)
+    onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+  }
+
+  val roleLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+      refreshRoleStatus()
+    }
+
+  LaunchedEffect(Unit) { refreshRoleStatus() }
+
+  Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    LazyColumn(
+      modifier = Modifier.fillMaxSize().widthIn(max = 680.dp).testTag("settings_screen_list"),
+      contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      item {
+        Column {
+          Text(
+            text = stringResource(R.string.settings_screen_title),
+            style = MaterialTheme.typography.headlineMedium,
+          )
+          Text(
+            text = stringResource(R.string.settings_screen_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
+
+      // Hero Shield Banner + Direct ROLE_CALL_SCREENING Activation Card
+      item {
+        Box(
+          modifier =
+            Modifier.fillMaxWidth()
+              .clip(RoundedCornerShape(28.dp))
+              .testTag("settings_role_banner_card")
+        ) {
+          Image(
+            painter = painterResource(R.drawable.img_hyper_shield_banner),
+            contentDescription = stringResource(R.string.privacy_banner_cd),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.matchParentSize(),
+          )
+          Box(
+            modifier =
+              Modifier.matchParentSize()
+                .background(
+                  Brush.verticalGradient(
+                    listOf(Color(0xD80A1838), Color(0xF00F2557))
+                  )
+                )
+          )
+          Column(
+            modifier = Modifier.fillMaxWidth().padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+          ) {
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              Icon(
+                imageVector = if (isScreeningRoleHeld) Icons.Filled.VerifiedUser else Icons.Filled.Shield,
+                contentDescription = null,
+                tint = if (isScreeningRoleHeld) HyperEmerald else Color.White,
+                modifier = Modifier.size(24.dp),
+              )
+              Text(
+                text =
+                  if (isScreeningRoleHeld) stringResource(R.string.privacy_role_active)
+                  else stringResource(R.string.privacy_role_ready),
+                style = MaterialTheme.typography.titleLarge,
+                color = Color.White,
+              )
+            }
+
+            Surface(
+              shape = RoundedCornerShape(10.dp),
+              color = (if (isScreeningRoleHeld) HyperEmerald else HyperAmber).copy(alpha = 0.22f),
+              modifier = Modifier.testTag("screening_role_status_badge"),
+            ) {
+              Text(
+                text =
+                  if (isScreeningRoleHeld) stringResource(R.string.default_app_status_default)
+                  else stringResource(R.string.default_app_status_not_default),
+                style = MaterialTheme.typography.labelMedium,
+                color = if (isScreeningRoleHeld) Color(0xFF9BF5D0) else Color(0xFFFFD8A8),
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+              )
+            }
+
+            Text(
+              text =
+                if (isScreeningRoleHeld) stringResource(R.string.privacy_role_active_desc)
+                else stringResource(R.string.privacy_role_ready_desc),
+              style = MaterialTheme.typography.bodyMedium,
+              color = Color.White.copy(alpha = 0.88f),
+            )
+
+            FlowRow(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+              verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              Button(
+                onClick = {
+                  requestCallScreeningRoleOrSettings(
+                    context = context,
+                    onLaunchIntent = { intent -> roleLauncher.launch(intent) },
+                  )
+                },
+                colors =
+                  ButtonDefaults.buttonColors(
+                    containerColor = if (isScreeningRoleHeld) HyperEmerald else HyperBlue,
+                    contentColor = Color.White,
+                  ),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.testTag("activate_call_screening_role_button"),
+              ) {
+                Icon(
+                  imageVector = if (isScreeningRoleHeld) Icons.Filled.CheckCircle else Icons.Filled.Shield,
+                  contentDescription = null,
+                  modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.privacy_role_activate_btn))
+              }
+
+              OutlinedButton(
+                onClick = onOpenFilteringTab,
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.45f)),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.testTag("settings_open_filtering_button"),
+              ) {
+                Icon(Icons.Filled.History, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.privacy_open_history_btn))
+              }
+            }
+          }
+        }
+      }
+
+      // Optional Gemini AI Engine & Call Screening Simulator
+      item {
+        HyperCard(modifier = Modifier.testTag("ai_engine_settings_card")) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Icon(Icons.Filled.Psychology, contentDescription = null, tint = HyperBlue)
+            Text(
+              text = stringResource(R.string.privacy_ai_section_title),
+              style = MaterialTheme.typography.titleMedium,
+            )
+          }
+
+          SettingToggleRow(
+            title = stringResource(R.string.privacy_ai_toggle),
+            subtitle = stringResource(R.string.privacy_ai_toggle_desc),
+            checked = privacySettings.aiScreeningEnabled,
+            testTag = "toggle_ai_screening",
+            onCheckedChange = { enabled ->
+              onUpdatePrivacy { it.copy(aiScreeningEnabled = enabled) }
+            },
+          )
+          HorizontalDivider()
+          SettingToggleRow(
+            title = stringResource(R.string.privacy_autoblock_high),
+            subtitle = stringResource(R.string.privacy_autoblock_high_desc),
+            checked = privacySettings.autoBlockHighRisk,
+            testTag = "toggle_autoblock_high",
+            onCheckedChange = { enabled ->
+              onUpdatePrivacy { it.copy(autoBlockHighRisk = enabled) }
+            },
+          )
+          HorizontalDivider()
+          SettingToggleRow(
+            title = stringResource(R.string.privacy_warn_medium),
+            subtitle = stringResource(R.string.privacy_warn_medium_desc),
+            checked = privacySettings.warnMediumRisk,
+            testTag = "toggle_warn_medium",
+            onCheckedChange = { enabled ->
+              onUpdatePrivacy { it.copy(warnMediumRisk = enabled) }
+            },
+          )
+
+          GeminiApiKeySettingsPanel(
+            savedApiKey = privacySettings.geminiApiKey,
+            draftApiKey = geminiKeyDraft,
+            showPlain = showGeminiKeyPlain,
+            onDraftChange = { geminiKeyDraft = it },
+            onTogglePlain = { showGeminiKeyPlain = !showGeminiKeyPlain },
+            onSave = { onUpdatePrivacy { it.copy(geminiApiKey = geminiKeyDraft.trim()) } },
+            onClear = {
+              geminiKeyDraft = ""
+              onUpdatePrivacy { it.copy(geminiApiKey = "") }
+            },
+          )
+
+          Button(
+            onClick = {
+              onClearAiDiagnostic()
+              showAiTestDialog = true
+            },
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth().testTag("test_ai_filter_button"),
+          ) {
+            Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.privacy_test_ai_btn))
+          }
+        }
+      }
+
+      // HyperOS / MIUI Background Protection Quick Guide
+      item {
+        HyperCard(modifier = Modifier.testTag("hyperos_guide_card")) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Icon(Icons.Filled.RocketLaunch, contentDescription = null, tint = HyperAmber)
+            Text(
+              text = stringResource(R.string.hyperos_guide_title),
+              style = MaterialTheme.typography.titleMedium,
+            )
+          }
+          Text(
+            text = stringResource(R.string.hyperos_guide_desc),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            FilledTonalButton(
+              onClick = { openHyperOsAutostartSettings(context) },
+              shape = RoundedCornerShape(14.dp),
+              modifier = Modifier.testTag("hyperos_autostart_button"),
+            ) {
+              Icon(Icons.Filled.RocketLaunch, contentDescription = null, modifier = Modifier.size(16.dp))
+              Spacer(Modifier.width(6.dp))
+              Text(stringResource(R.string.hyperos_autostart_btn))
+            }
+            OutlinedButton(
+              onClick = { openHyperOsBatterySettings(context) },
+              shape = RoundedCornerShape(14.dp),
+              modifier = Modifier.testTag("hyperos_battery_button"),
+            ) {
+              Icon(
+                Icons.Filled.BatteryChargingFull,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+              )
+              Spacer(Modifier.width(6.dp))
+              Text(stringResource(R.string.hyperos_battery_btn))
+            }
+          }
+        }
+      }
+
+      // Developer Credits Footer Card
+      item { DeveloperCreditsFooterCard() }
+
+      item { Spacer(Modifier.height(24.dp)) }
+    }
+  }
+
+  if (showAiTestDialog) {
+    AiDiagnosticTestDialog(
+      diagnosticState = aiDiagnosticState,
+      onDismiss = {
+        showAiTestDialog = false
+        onClearAiDiagnostic()
+      },
+      onRunEvaluation = onTestAiScreening,
+      onSaveToHistory = onSaveSimulatedCall,
+      onResetDiagnostic = onClearAiDiagnostic,
+    )
+  }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GeminiApiKeySettingsPanel(
+  savedApiKey: String,
+  draftApiKey: String,
+  showPlain: Boolean,
+  onDraftChange: (String) -> Unit,
+  onTogglePlain: () -> Unit,
+  onSave: () -> Unit,
+  onClear: () -> Unit,
+) {
+  val hasSavedKey = savedApiKey.isNotBlank()
+  val isDirty = draftApiKey.trim() != savedApiKey.trim()
+  val statusColor = if (hasSavedKey) HyperBlue else HyperEmerald
+  val statusText =
+    if (hasSavedKey) stringResource(R.string.privacy_gemini_api_key_status_configured)
+    else stringResource(R.string.privacy_gemini_api_key_status_offline)
+
+  Surface(
+    shape = RoundedCornerShape(16.dp),
+    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+    border = BorderStroke(1.dp, statusColor.copy(alpha = 0.35f)),
+    modifier = Modifier.fillMaxWidth().testTag("gemini_api_key_section"),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(12.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Filled.Key,
+          contentDescription = null,
+          tint = statusColor,
+          modifier = Modifier.size(18.dp),
+        )
+        Text(
+          text = stringResource(R.string.privacy_gemini_api_key_title),
+          style = MaterialTheme.typography.titleSmall,
+          fontWeight = FontWeight.SemiBold,
+        )
+      }
+
+      Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = statusColor.copy(alpha = 0.14f),
+        modifier = Modifier.testTag("gemini_api_key_status_badge"),
+      ) {
+        Text(
+          text = statusText,
+          style = MaterialTheme.typography.labelSmall,
+          color = statusColor,
+          fontWeight = FontWeight.SemiBold,
+          modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        )
+      }
+
+      OutlinedTextField(
+        value = draftApiKey,
+        onValueChange = onDraftChange,
+        label = { Text(stringResource(R.string.privacy_gemini_api_key_hint)) },
+        singleLine = true,
+        visualTransformation =
+          if (showPlain) VisualTransformation.None else PasswordVisualTransformation(),
+        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = JetBrainsMono),
+        trailingIcon = {
+          IconButton(
+            onClick = onTogglePlain,
+            modifier = Modifier.testTag("gemini_api_key_toggle_visibility"),
+          ) {
+            Icon(
+              imageVector = if (showPlain) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+              contentDescription = stringResource(R.string.cd_toggle_api_key_visibility),
+            )
+          }
+        },
+        modifier = Modifier.fillMaxWidth().testTag("gemini_api_key_input"),
+      )
+
+      Text(
+        text = stringResource(R.string.privacy_gemini_api_key_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.testTag("gemini_api_key_offline_note"),
+      )
+
+      FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        Button(
+          onClick = onSave,
+          enabled = isDirty,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier.testTag("gemini_api_key_save_button"),
+        ) {
+          Text(stringResource(R.string.action_save))
+        }
+        if (hasSavedKey || draftApiKey.isNotBlank()) {
+          OutlinedButton(
+            onClick = onClear,
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.testTag("gemini_api_key_clear_button"),
+          ) {
+            Text(stringResource(R.string.privacy_gemini_api_key_clear_btn))
+          }
+        }
+      }
+    }
+  }
+}
+
+internal fun isCallScreeningRoleHeld(context: Context): Boolean {
+  return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+    val rm = context.getSystemService(RoleManager::class.java)
+    rm?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == true
+  } else {
+    false
+  }
+}
+
+internal fun requestCallScreeningRoleOrSettings(
+  context: Context,
+  onLaunchIntent: (Intent) -> Unit,
+) {
+  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+    val rm = context.getSystemService(RoleManager::class.java)
+    if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) {
+      val roleIntent = rm.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)
+      runCatching {
+          onLaunchIntent(roleIntent)
+          return
+        }
+    }
+  }
+  openDefaultAppsSettings(context)
+}
+
+internal fun openDefaultAppsSettings(context: Context) {
+  val candidates =
+    listOf(
+      Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS),
+      Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+        data = Uri.fromParts("package", context.packageName, null)
+      },
+    )
+  for (intent in candidates) {
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    if (runCatching { context.startActivity(intent) }.isSuccess) return
+  }
+}
+
+internal fun openHyperOsAutostartSettings(context: Context) {
+  val candidates =
+    listOf(
+      Intent().apply {
+        component =
+          ComponentName(
+            "com.miui.securitycenter",
+            "com.miui.permcenter.autostart.AutoStartManagementActivity",
+          )
+      },
+      Intent().apply {
+        component =
+          ComponentName(
+            "com.miui.securitycenter",
+            "com.miui.permcenter.autostart.AutoStartActivity",
+          )
+      },
+      Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+        data = Uri.fromParts("package", context.packageName, null)
+      },
+    )
+  for (intent in candidates) {
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    if (runCatching { context.startActivity(intent) }.isSuccess) return
+  }
+}
+
+internal fun openHyperOsBatterySettings(context: Context) {
+  val candidates =
+    listOf(
+      Intent().apply {
+        component =
+          ComponentName(
+            "com.miui.powerkeeper",
+            "com.miui.powerkeeper.ui.HiddenAppsConfigActivity",
+          )
+        putExtra("package_name", context.packageName)
+        putExtra("package_label", context.getString(R.string.app_name))
+      },
+      Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+      Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+        data = Uri.fromParts("package", context.packageName, null)
+      },
+    )
+  for (intent in candidates) {
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    if (runCatching { context.startActivity(intent) }.isSuccess) return
+  }
+}

@@ -1,0 +1,1130 @@
+package com.rachosol.hypershield.data.repository
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.ContactsContract
+import android.util.Log
+import androidx.core.content.ContextCompat
+import com.rachosol.hypershield.R
+import com.rachosol.hypershield.ai.GeminiCallRiskClassifier
+import com.rachosol.hypershield.ai.IncomingCallMetadata
+import com.rachosol.hypershield.ai.NoGeminiApiKeyException
+import com.rachosol.hypershield.data.local.CallDirection
+import com.rachosol.hypershield.data.local.CallLogDao
+import com.rachosol.hypershield.data.local.CallLogEntity
+import com.rachosol.hypershield.data.local.ReputationStatus
+import com.rachosol.hypershield.data.local.RiskLevel
+import com.rachosol.hypershield.data.local.RuleAction
+import com.rachosol.hypershield.data.local.RuleType
+import com.rachosol.hypershield.data.local.SmartBlockRuleDao
+import com.rachosol.hypershield.data.local.SmartBlockRuleEntity
+import com.rachosol.hypershield.data.local.SpamReputationDao
+import com.rachosol.hypershield.data.local.SpamReputationEntity
+import com.rachosol.hypershield.data.local.StirShakenStatus
+import com.rachosol.hypershield.data.preferences.PrivacyPreferences
+import com.rachosol.hypershield.data.preferences.PrivacySettings
+import java.util.Calendar
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
+
+class HyperShieldRepository(
+  private val context: Context,
+  private val callLogDao: CallLogDao,
+  private val ruleDao: SmartBlockRuleDao,
+  private val reputationDao: SpamReputationDao,
+  private val privacyPreferences: PrivacyPreferences,
+  private val aiClassifier: GeminiCallRiskClassifier? = null,
+) {
+  val callLogs: Flow<List<CallLogEntity>> = callLogDao.observeAllLogs()
+  val blockRules: Flow<List<SmartBlockRuleEntity>> = ruleDao.observeAllRules()
+  val spamReputations: Flow<List<SpamReputationEntity>> = reputationDao.observeAllReputation()
+  val privacySettings: Flow<PrivacySettings> = privacyPreferences.settingsFlow
+
+  suspend fun updatePrivacySettings(transform: (PrivacySettings) -> PrivacySettings) {
+    privacyPreferences.updateSettings(transform)
+  }
+
+  suspend fun addSmartRule(
+    label: String,
+    pattern: String,
+    ruleType: RuleType,
+    action: RuleAction,
+  ): Long =
+    withContext(Dispatchers.IO) {
+      ruleDao.insertRule(
+        SmartBlockRuleEntity(
+          label = label.trim(),
+          pattern = pattern.trim(),
+          ruleType = ruleType,
+          action = action,
+        )
+      )
+    }
+
+  suspend fun toggleRuleEnabled(rule: SmartBlockRuleEntity) =
+    withContext(Dispatchers.IO) { ruleDao.updateRule(rule.copy(isEnabled = !rule.isEnabled)) }
+
+  suspend fun deleteRule(id: Long) = withContext(Dispatchers.IO) { ruleDao.deleteRuleById(id) }
+
+  suspend fun deleteCallLog(id: Long) = withContext(Dispatchers.IO) { callLogDao.deleteLogById(id) }
+
+  suspend fun deleteCallLogs(ids: List<Long>) =
+    withContext(Dispatchers.IO) {
+      if (ids.isNotEmpty()) callLogDao.deleteLogsByIds(ids)
+    }
+
+  suspend fun clearAllLogs() = withContext(Dispatchers.IO) { callLogDao.clearAllLogs() }
+
+  suspend fun markNumberAsSafe(phoneNumber: String, note: String? = null) =
+    withContext(Dispatchers.IO) {
+      val clean = phoneNumber.trim()
+      if (clean.isBlank()) return@withContext
+      val normalized = normalizePhone(clean).ifEmpty { clean.lowercase() }
+      val effectiveReason =
+        note?.trim()?.takeIf { it.isNotEmpty() } ?: context.getString(R.string.reputation_marked_safe)
+      reputationDao.upsert(
+        SpamReputationEntity(
+          normalizedNumber = normalized,
+          phoneNumber = clean,
+          status = ReputationStatus.WHITELISTED,
+          reason = effectiveReason,
+          reportCount = 1,
+          updatedAt = System.currentTimeMillis(),
+        )
+      )
+      callLogDao.updateReputationForNumber(
+        number = clean,
+        newDirection = CallDirection.SCREENED_ALLOWED,
+        newRisk = RiskLevel.SAFE,
+        reason = effectiveReason,
+      )
+    }
+
+  suspend fun reportNumberAsSpam(phoneNumber: String, reason: String? = null) =
+    withContext(Dispatchers.IO) {
+      val clean = phoneNumber.trim()
+      if (clean.isBlank()) return@withContext
+      val normalized = normalizePhone(clean).ifEmpty { clean.lowercase() }
+      val existing = reputationDao.findByNormalized(normalized)
+      val effectiveReason =
+        reason?.trim()?.takeIf { it.isNotEmpty() }
+          ?: context.getString(R.string.reputation_reported_spam)
+      reputationDao.upsert(
+        SpamReputationEntity(
+          normalizedNumber = normalized,
+          phoneNumber = clean,
+          status = ReputationStatus.SPAM_REPORTED,
+          reason = effectiveReason,
+          reportCount = (existing?.reportCount ?: 0) + 1,
+          updatedAt = System.currentTimeMillis(),
+        )
+      )
+      callLogDao.updateReputationForNumber(
+        number = clean,
+        newDirection = CallDirection.BLOCKED,
+        newRisk = RiskLevel.HIGH,
+        reason = effectiveReason,
+      )
+    }
+
+  suspend fun deleteReputation(normalizedNumber: String) =
+    withContext(Dispatchers.IO) { reputationDao.deleteByNormalized(normalizedNumber) }
+
+  /**
+   * Lightweight, read-only in-memory lookup against Android's ContactsProvider (`PhoneLookup`) to
+   * recognize saved contacts and let them ring normally. Never writes or caches contact records.
+   */
+  internal fun lookupSystemContactByNumber(phoneNumber: String): KnownContact? {
+    val clean = phoneNumber.trim()
+    if (clean.isEmpty() || isHiddenPhoneNumber(clean)) return null
+    val hasPermission =
+      ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) ==
+        PackageManager.PERMISSION_GRANTED
+    if (!hasPermission) return null
+
+    return try {
+      val lookupUri =
+        Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(clean))
+      val projection =
+        arrayOf(
+          ContactsContract.PhoneLookup.DISPLAY_NAME,
+          ContactsContract.PhoneLookup.STARRED,
+        )
+      context.contentResolver.query(lookupUri, projection, null, null, null)?.use { cursor ->
+        if (cursor.moveToFirst()) {
+          val nameIdx = cursor.getColumnIndex(ContactsContract.PhoneLookup.DISPLAY_NAME)
+          val starredIdx = cursor.getColumnIndex(ContactsContract.PhoneLookup.STARRED)
+          val displayName = if (nameIdx >= 0) cursor.getString(nameIdx)?.trim().orEmpty() else ""
+          val isStarred = if (starredIdx >= 0) cursor.getInt(starredIdx) == 1 else false
+          KnownContact(
+            displayName = displayName.ifEmpty { clean },
+            isStarred = isStarred,
+          )
+        } else {
+          null
+        }
+      }
+    } catch (e: SecurityException) {
+      Log.w(TAG, "READ_CONTACTS permission unavailable during PhoneLookup", e)
+      null
+    } catch (e: Exception) {
+      Log.w(TAG, "System contact PhoneLookup failed", e)
+      null
+    }
+  }
+
+  /**
+   * Pre-ring screening engine executed inside [com.rachosol.hypershield.service.HyperCallScreeningService].
+   * Always returns a deterministic verdict within Android's 5-second budget.
+   */
+  suspend fun evaluateIncomingCall(
+    phoneNumber: String,
+    stirShakenStatus: StirShakenStatus,
+    cnapDisplayName: String? = null,
+    currentHourOfDay: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
+  ): ScreeningVerdict =
+    withContext(Dispatchers.IO) {
+      val settings = privacyPreferences.getCurrentSettings()
+      val cleanNumber = phoneNumber.trim()
+      val normalized = normalizePhone(cleanNumber)
+      val countryRegion = GeminiCallRiskClassifier.inferCountryRegion(cleanNumber, context)
+
+      // 1. Manual Whitelist / Blacklist reputation takes absolute priority
+      val reputation = findMatchingReputation(cleanNumber, normalized)
+      if (reputation?.status == ReputationStatus.WHITELISTED) {
+        return@withContext ScreeningVerdict.Allow(
+          matchedContact = lookupSystemContactByNumber(cleanNumber),
+          reason = context.getString(R.string.verdict_contact_allowed),
+          riskLevel = RiskLevel.SAFE,
+          source = "WHITELIST",
+          countryRegion = countryRegion,
+          cnapLabel = cnapDisplayName,
+        )
+      }
+      if (reputation?.status == ReputationStatus.SPAM_REPORTED) {
+        return@withContext ScreeningVerdict.Block(
+          reason = reputation.reason.ifBlank { context.getString(R.string.reputation_reported_spam) },
+          riskLevel = RiskLevel.HIGH,
+          source = "BLACKLIST",
+          countryRegion = countryRegion,
+          cnapLabel = cnapDisplayName,
+        )
+      }
+
+      // 2. Lightweight read-only system contacts lookup (saved contacts are allowed)
+      val matchedContact = lookupSystemContactByNumber(cleanNumber)
+      if (matchedContact != null) {
+        return@withContext ScreeningVerdict.Allow(
+          matchedContact = matchedContact,
+          reason = context.getString(R.string.verdict_contact_allowed),
+          riskLevel = RiskLevel.SAFE,
+          source = "CONTACTS",
+          countryRegion = countryRegion,
+          cnapLabel = cnapDisplayName,
+        )
+      }
+
+      // 3. Hidden / Private / Unknown caller ID
+      if (settings.blockHiddenNumbers && isHiddenPhoneNumber(cleanNumber)) {
+        return@withContext ScreeningVerdict.Block(
+          reason = context.getString(R.string.verdict_hidden_block),
+          riskLevel = RiskLevel.HIGH,
+          source = "HIDDEN_SHIELD",
+          countryRegion = countryRegion,
+          cnapLabel = cnapDisplayName,
+        )
+      }
+
+      // 4. STIR/SHAKEN Anti-Spoofing check
+      if (settings.blockFailedStirShaken && stirShakenStatus == StirShakenStatus.FAILED) {
+        return@withContext ScreeningVerdict.Block(
+          reason = context.getString(R.string.verdict_stir_block),
+          riskLevel = RiskLevel.HIGH,
+          source = "STIR_SHAKEN",
+          countryRegion = countryRegion,
+          cnapLabel = cnapDisplayName,
+        )
+      }
+
+      // 5. Custom Smart Rules (Exact, Prefix, International)
+      val matchedRule = findMatchingRule(cleanNumber, normalized)
+      if (matchedRule != null) {
+        ruleDao.incrementHitCount(matchedRule.id)
+        return@withContext when (matchedRule.action) {
+          RuleAction.REJECT ->
+            ScreeningVerdict.Block(
+              reason = context.getString(R.string.verdict_rule_block, matchedRule.label),
+              riskLevel = RiskLevel.HIGH,
+              source = "SMART_RULE",
+              countryRegion = countryRegion,
+              cnapLabel = cnapDisplayName,
+            )
+          RuleAction.SCREEN_CAUTION ->
+            ScreeningVerdict.WarnMedium(
+              reason = context.getString(R.string.verdict_rule_caution, matchedRule.label),
+              riskLevel = RiskLevel.CAUTION,
+              source = "SMART_RULE",
+              countryRegion = countryRegion,
+              cnapLabel = cnapDisplayName,
+            )
+          RuleAction.ALLOW ->
+            ScreeningVerdict.Allow(
+              matchedContact = null,
+              reason = context.getString(R.string.verdict_rule_allow, matchedRule.label),
+              riskLevel = RiskLevel.SAFE,
+              source = "SMART_RULE",
+              countryRegion = countryRegion,
+              cnapLabel = cnapDisplayName,
+            )
+        }
+      }
+
+      // 6. Smart Quiet Hours (non-contact unknown callers)
+      if (
+        settings.quietHoursEnabled &&
+          isWithinQuietHours(
+            currentHourOfDay,
+            settings.quietHoursStartHour,
+            settings.quietHoursEndHour,
+          )
+      ) {
+        return@withContext ScreeningVerdict.Block(
+          reason = context.getString(R.string.verdict_quiet_hours),
+          riskLevel = RiskLevel.CAUTION,
+          source = "QUIET_HOURS",
+          countryRegion = countryRegion,
+          cnapLabel = cnapDisplayName,
+        )
+      }
+
+      // 7. Unknown International Prefixes
+      if (settings.blockInternationalUnknown && isUnknownInternationalNumber(cleanNumber)) {
+        return@withContext ScreeningVerdict.Block(
+          reason = context.getString(R.string.verdict_intl_unknown),
+          riskLevel = RiskLevel.HIGH,
+          source = "INTERNATIONAL_SHIELD",
+          countryRegion = countryRegion,
+          cnapLabel = cnapDisplayName,
+        )
+      }
+
+      val recent24hCount =
+        callLogDao.countRecentCallsSince(cleanNumber, System.currentTimeMillis() - 24L * 3600_000L)
+      val metadata =
+        IncomingCallMetadata(
+          phoneNumber = cleanNumber,
+          countryRegion = countryRegion,
+          hourOfDay = currentHourOfDay,
+          recentCallCount24h = recent24hCount,
+          cnapDisplayName = cnapDisplayName,
+          stirShakenStatus = stirShakenStatus,
+        )
+
+      // 8. Optional Gemini AI risk classifier (1.5s timeout; skipped offline if API key is blank)
+      if (settings.aiScreeningEnabled && aiClassifier != null && settings.geminiApiKey.isNotBlank()) {
+        val aiResult =
+          try {
+            aiClassifier.classifyForCallScreening(metadata, settings.geminiApiKey)
+          } catch (e: Exception) {
+            Log.w(TAG, "Gemini classification error; using local heuristic fallback", e)
+            null
+          }
+        if (aiResult != null) {
+          return@withContext mapClassificationToVerdict(
+            riskLevel = aiResult.riskLevel,
+            reason = "${aiResult.category}: ${aiResult.reason}",
+            source = "GEMINI_AI",
+            countryRegion = countryRegion,
+            cnapDisplayName = cnapDisplayName,
+            settings = settings,
+          )
+        }
+      }
+
+      // 9. Deterministic 100% free & offline heuristic engine
+      evaluateHeuristicFallback(metadata, settings)
+    }
+
+  /**
+   * Persists a screening verdict into the local Filtering history database on [Dispatchers.IO].
+   */
+  suspend fun persistScreeningVerdict(
+    phoneNumber: String,
+    stirShakenStatus: StirShakenStatus,
+    verdict: ScreeningVerdict,
+    timestamp: Long = System.currentTimeMillis(),
+  ): Long =
+    withContext(Dispatchers.IO) {
+      val cleanNumber =
+        phoneNumber.trim().ifEmpty { context.getString(R.string.hidden_number_label) }
+      val log =
+        when (verdict) {
+          is ScreeningVerdict.Block ->
+            CallLogEntity(
+              phoneNumber = cleanNumber,
+              contactName = null,
+              direction = CallDirection.BLOCKED,
+              timestamp = timestamp,
+              cnapLabel = verdict.cnapLabel,
+              countryRegion = verdict.countryRegion.ifBlank { null },
+              classificationSource = verdict.source,
+              screeningReason = verdict.reason,
+              stirShakenStatus = stirShakenStatus,
+              riskLevel = verdict.riskLevel,
+              blockReason = verdict.reason,
+            )
+          is ScreeningVerdict.WarnMedium ->
+            CallLogEntity(
+              phoneNumber = cleanNumber,
+              contactName = null,
+              direction = CallDirection.SCREENED_CAUTION,
+              timestamp = timestamp,
+              cnapLabel = verdict.cnapLabel,
+              countryRegion = verdict.countryRegion.ifBlank { null },
+              classificationSource = verdict.source,
+              screeningReason = verdict.reason,
+              stirShakenStatus = stirShakenStatus,
+              riskLevel = RiskLevel.CAUTION,
+              blockReason = verdict.reason,
+            )
+          is ScreeningVerdict.Allow ->
+            CallLogEntity(
+              phoneNumber = cleanNumber,
+              contactName = verdict.matchedContact?.displayName,
+              direction = CallDirection.SCREENED_ALLOWED,
+              timestamp = timestamp,
+              cnapLabel = verdict.cnapLabel,
+              countryRegion = verdict.countryRegion.ifBlank { null },
+              classificationSource = verdict.source,
+              screeningReason = verdict.reason,
+              stirShakenStatus = stirShakenStatus,
+              riskLevel = verdict.riskLevel,
+              blockReason = null,
+            )
+        }
+      callLogDao.insertLog(log)
+    }
+
+  /**
+   * Executes the full real screening chain for the interactive Call Screening Simulator with a
+   * step-by-step trace. Never throws: wraps Gemini in try/catch (1.5s timeout) and falls back
+   * cleanly to the local heuristic engine when offline or without an API key.
+   */
+  suspend fun simulateIncomingCallEvaluation(
+    phoneNumber: String,
+    stirShakenStatus: StirShakenStatus,
+    cnapDisplayName: String? = null,
+    currentHourOfDay: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
+  ): ScreeningSimulationResult =
+    withContext(Dispatchers.IO) {
+      val settings = privacyPreferences.getCurrentSettings()
+      val cleanNumber = phoneNumber.trim()
+      val normalized = normalizePhone(cleanNumber)
+      val countryRegion = GeminiCallRiskClassifier.inferCountryRegion(cleanNumber, context)
+      val steps = mutableListOf<ScreeningTraceStep>()
+
+      fun finish(
+        verdict: ScreeningVerdict,
+        geminiSummary: String? = null,
+      ): ScreeningSimulationResult =
+        ScreeningSimulationResult(
+          phoneNumber = cleanNumber.ifBlank { context.getString(R.string.hidden_number_label) },
+          cnapDisplayName = cnapDisplayName?.trim()?.takeIf { it.isNotEmpty() },
+          stirShakenStatus = stirShakenStatus,
+          countryRegion = countryRegion,
+          steps = steps.toList(),
+          geminiSummary = geminiSummary,
+          verdict = verdict,
+        )
+
+      // Step 1: Whitelist & Contacts
+      val reputation = findMatchingReputation(cleanNumber, normalized)
+      val matchedContact = lookupSystemContactByNumber(cleanNumber)
+      if (reputation?.status == ReputationStatus.WHITELISTED) {
+        val verdict =
+          ScreeningVerdict.Allow(
+            matchedContact = matchedContact,
+            reason = context.getString(R.string.verdict_contact_allowed),
+            riskLevel = RiskLevel.SAFE,
+            source = "WHITELIST",
+            countryRegion = countryRegion,
+            cnapLabel = cnapDisplayName,
+          )
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "WHITELIST",
+            title = context.getString(R.string.sim_stage_whitelist),
+            detail = verdict.reason,
+            outcome = ScreeningStepOutcome.MATCHED_ALLOW,
+          )
+        )
+        return@withContext finish(verdict)
+      } else if (reputation?.status == ReputationStatus.SPAM_REPORTED) {
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "WHITELIST",
+            title = context.getString(R.string.sim_stage_whitelist),
+            detail = context.getString(R.string.sim_detail_not_matched),
+            outcome = ScreeningStepOutcome.PASSED,
+          )
+        )
+        val verdict =
+          ScreeningVerdict.Block(
+            reason = reputation.reason.ifBlank { context.getString(R.string.reputation_reported_spam) },
+            riskLevel = RiskLevel.HIGH,
+            source = "BLACKLIST",
+            countryRegion = countryRegion,
+            cnapLabel = cnapDisplayName,
+          )
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "BLACKLIST",
+            title = context.getString(R.string.sim_stage_blacklist),
+            detail = verdict.reason,
+            outcome = ScreeningStepOutcome.MATCHED_BLOCK,
+          )
+        )
+        return@withContext finish(verdict)
+      } else if (matchedContact != null) {
+        val verdict =
+          ScreeningVerdict.Allow(
+            matchedContact = matchedContact,
+            reason = context.getString(R.string.verdict_contact_allowed),
+            riskLevel = RiskLevel.SAFE,
+            source = "CONTACTS",
+            countryRegion = countryRegion,
+            cnapLabel = cnapDisplayName,
+          )
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "WHITELIST",
+            title = context.getString(R.string.sim_stage_whitelist),
+            detail = "${matchedContact.displayName} • ${verdict.reason}",
+            outcome = ScreeningStepOutcome.MATCHED_ALLOW,
+          )
+        )
+        return@withContext finish(verdict)
+      } else {
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "WHITELIST",
+            title = context.getString(R.string.sim_stage_whitelist),
+            detail = context.getString(R.string.sim_detail_not_matched),
+            outcome = ScreeningStepOutcome.PASSED,
+          )
+        )
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "BLACKLIST",
+            title = context.getString(R.string.sim_stage_blacklist),
+            detail = context.getString(R.string.sim_detail_not_matched),
+            outcome = ScreeningStepOutcome.PASSED,
+          )
+        )
+      }
+
+      // Step 2: Hidden number check
+      if (settings.blockHiddenNumbers && isHiddenPhoneNumber(cleanNumber)) {
+        val verdict =
+          ScreeningVerdict.Block(
+            reason = context.getString(R.string.verdict_hidden_block),
+            riskLevel = RiskLevel.HIGH,
+            source = "HIDDEN_SHIELD",
+            countryRegion = countryRegion,
+            cnapLabel = cnapDisplayName,
+          )
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "HIDDEN",
+            title = context.getString(R.string.sim_stage_hidden),
+            detail = verdict.reason,
+            outcome = ScreeningStepOutcome.MATCHED_BLOCK,
+          )
+        )
+        return@withContext finish(verdict)
+      } else {
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "HIDDEN",
+            title = context.getString(R.string.sim_stage_hidden),
+            detail =
+              if (settings.blockHiddenNumbers) context.getString(R.string.sim_detail_not_matched)
+              else context.getString(R.string.sim_detail_disabled),
+            outcome =
+              if (settings.blockHiddenNumbers) ScreeningStepOutcome.PASSED
+              else ScreeningStepOutcome.SKIPPED,
+          )
+        )
+      }
+
+      // Step 3: STIR/SHAKEN Anti-Spoofing
+      if (settings.blockFailedStirShaken && stirShakenStatus == StirShakenStatus.FAILED) {
+        val verdict =
+          ScreeningVerdict.Block(
+            reason = context.getString(R.string.verdict_stir_block),
+            riskLevel = RiskLevel.HIGH,
+            source = "STIR_SHAKEN",
+            countryRegion = countryRegion,
+            cnapLabel = cnapDisplayName,
+          )
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "STIR_SHAKEN",
+            title = context.getString(R.string.sim_stage_stir),
+            detail = verdict.reason,
+            outcome = ScreeningStepOutcome.MATCHED_BLOCK,
+          )
+        )
+        return@withContext finish(verdict)
+      } else {
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "STIR_SHAKEN",
+            title = context.getString(R.string.sim_stage_stir),
+            detail =
+              when (stirShakenStatus) {
+                StirShakenStatus.PASSED -> context.getString(R.string.stir_badge_passed)
+                StirShakenStatus.FAILED -> context.getString(R.string.sim_detail_disabled)
+                StirShakenStatus.NOT_VERIFIED -> context.getString(R.string.stir_badge_unverified)
+              },
+            outcome = ScreeningStepOutcome.PASSED,
+          )
+        )
+      }
+
+      // Step 4: Custom Smart Rules
+      val matchedRule = findMatchingRule(cleanNumber, normalized)
+      if (matchedRule != null) {
+        val verdict =
+          when (matchedRule.action) {
+            RuleAction.REJECT ->
+              ScreeningVerdict.Block(
+                reason = context.getString(R.string.verdict_rule_block, matchedRule.label),
+                riskLevel = RiskLevel.HIGH,
+                source = "SMART_RULE",
+                countryRegion = countryRegion,
+                cnapLabel = cnapDisplayName,
+              )
+            RuleAction.SCREEN_CAUTION ->
+              ScreeningVerdict.WarnMedium(
+                reason = context.getString(R.string.verdict_rule_caution, matchedRule.label),
+                riskLevel = RiskLevel.CAUTION,
+                source = "SMART_RULE",
+                countryRegion = countryRegion,
+                cnapLabel = cnapDisplayName,
+              )
+            RuleAction.ALLOW ->
+              ScreeningVerdict.Allow(
+                matchedContact = null,
+                reason = context.getString(R.string.verdict_rule_allow, matchedRule.label),
+                riskLevel = RiskLevel.SAFE,
+                source = "SMART_RULE",
+                countryRegion = countryRegion,
+                cnapLabel = cnapDisplayName,
+              )
+          }
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "SMART_RULES",
+            title = context.getString(R.string.sim_stage_rules),
+            detail = "${matchedRule.label} (${matchedRule.pattern})",
+            outcome = outcomeForVerdict(verdict),
+          )
+        )
+        return@withContext finish(verdict)
+      } else {
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "SMART_RULES",
+            title = context.getString(R.string.sim_stage_rules),
+            detail = context.getString(R.string.sim_detail_not_matched),
+            outcome = ScreeningStepOutcome.PASSED,
+          )
+        )
+      }
+
+      // Step 5: Smart Quiet Hours
+      if (
+        settings.quietHoursEnabled &&
+          isWithinQuietHours(
+            currentHourOfDay,
+            settings.quietHoursStartHour,
+            settings.quietHoursEndHour,
+          )
+      ) {
+        val verdict =
+          ScreeningVerdict.Block(
+            reason = context.getString(R.string.verdict_quiet_hours),
+            riskLevel = RiskLevel.CAUTION,
+            source = "QUIET_HOURS",
+            countryRegion = countryRegion,
+            cnapLabel = cnapDisplayName,
+          )
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "QUIET_HOURS",
+            title = context.getString(R.string.sim_stage_quiet_hours),
+            detail = verdict.reason,
+            outcome = ScreeningStepOutcome.MATCHED_BLOCK,
+          )
+        )
+        return@withContext finish(verdict)
+      } else {
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "QUIET_HOURS",
+            title = context.getString(R.string.sim_stage_quiet_hours),
+            detail =
+              if (settings.quietHoursEnabled) context.getString(R.string.sim_detail_quiet_outside)
+              else context.getString(R.string.sim_detail_disabled),
+            outcome =
+              if (settings.quietHoursEnabled) ScreeningStepOutcome.PASSED
+              else ScreeningStepOutcome.SKIPPED,
+          )
+        )
+      }
+
+      // Step 6: Unknown International Prefixes
+      if (settings.blockInternationalUnknown && isUnknownInternationalNumber(cleanNumber)) {
+        val verdict =
+          ScreeningVerdict.Block(
+            reason = context.getString(R.string.verdict_intl_unknown),
+            riskLevel = RiskLevel.HIGH,
+            source = "INTERNATIONAL_SHIELD",
+            countryRegion = countryRegion,
+            cnapLabel = cnapDisplayName,
+          )
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "INTERNATIONAL",
+            title = context.getString(R.string.sim_stage_international),
+            detail = verdict.reason,
+            outcome = ScreeningStepOutcome.MATCHED_BLOCK,
+          )
+        )
+        return@withContext finish(verdict)
+      } else {
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "INTERNATIONAL",
+            title = context.getString(R.string.sim_stage_international),
+            detail =
+              if (settings.blockInternationalUnknown)
+                context.getString(R.string.sim_detail_not_matched)
+              else context.getString(R.string.sim_detail_disabled),
+            outcome =
+              if (settings.blockInternationalUnknown) ScreeningStepOutcome.PASSED
+              else ScreeningStepOutcome.SKIPPED,
+          )
+        )
+      }
+
+      val recent24hCount =
+        callLogDao.countRecentCallsSince(cleanNumber, System.currentTimeMillis() - 24L * 3600_000L)
+      val metadata =
+        IncomingCallMetadata(
+          phoneNumber = cleanNumber,
+          countryRegion = countryRegion,
+          hourOfDay = currentHourOfDay,
+          recentCallCount24h = recent24hCount,
+          cnapDisplayName = cnapDisplayName,
+          stirShakenStatus = stirShakenStatus,
+        )
+
+      // Step 7: Optional Gemini AI (wrapped in try/catch, 1.5s timeout -> offline fallback)
+      var geminiFallbackSummary: String? = null
+      if (settings.aiScreeningEnabled && aiClassifier != null) {
+        if (settings.geminiApiKey.isBlank()) {
+          val offlineMsg = context.getString(R.string.sim_detail_gemini_no_key_offline)
+          geminiFallbackSummary = offlineMsg
+          steps.add(
+            ScreeningTraceStep(
+              stageKey = "GEMINI_AI",
+              title = context.getString(R.string.sim_stage_gemini),
+              detail = offlineMsg,
+              outcome = ScreeningStepOutcome.SKIPPED,
+            )
+          )
+        } else {
+          val aiAttempt =
+            try {
+              aiClassifier.evaluateForDiagnostics(metadata, settings.geminiApiKey)
+            } catch (e: Exception) {
+              Result.failure(e)
+            }
+          val aiResult = aiAttempt.getOrNull()
+          if (aiResult != null) {
+            val verdict =
+              mapClassificationToVerdict(
+                riskLevel = aiResult.riskLevel,
+                reason = "${aiResult.category}: ${aiResult.reason}",
+                source = "GEMINI_AI",
+                countryRegion = countryRegion,
+                cnapDisplayName = cnapDisplayName,
+                settings = settings,
+              )
+            val summary = "${aiResult.category} • ${aiResult.reason}"
+            steps.add(
+              ScreeningTraceStep(
+                stageKey = "GEMINI_AI",
+                title = context.getString(R.string.sim_stage_gemini),
+                detail = summary,
+                outcome = outcomeForVerdict(verdict),
+              )
+            )
+            return@withContext finish(verdict, geminiSummary = summary)
+          } else {
+            val failure = aiAttempt.exceptionOrNull()
+            val detail =
+              when (failure) {
+                is NoGeminiApiKeyException ->
+                  context.getString(R.string.sim_detail_gemini_no_key_offline)
+                is TimeoutCancellationException ->
+                  context.getString(R.string.sim_detail_gemini_timeout)
+                else ->
+                  context.getString(
+                    R.string.sim_detail_gemini_fallback,
+                    failure?.localizedMessage?.take(80)
+                      ?: context.getString(R.string.ai_error_generic),
+                  )
+              }
+            geminiFallbackSummary = detail
+            steps.add(
+              ScreeningTraceStep(
+                stageKey = "GEMINI_AI",
+                title = context.getString(R.string.sim_stage_gemini),
+                detail = detail,
+                outcome =
+                  if (failure is NoGeminiApiKeyException) ScreeningStepOutcome.SKIPPED
+                  else ScreeningStepOutcome.ERROR,
+              )
+            )
+          }
+        }
+      } else {
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "GEMINI_AI",
+            title = context.getString(R.string.sim_stage_gemini),
+            detail = context.getString(R.string.sim_detail_gemini_disabled),
+            outcome = ScreeningStepOutcome.SKIPPED,
+          )
+        )
+      }
+
+      // Step 9: Deterministic Local Heuristic Fallback
+      val fallbackVerdict = evaluateHeuristicFallback(metadata, settings)
+      val fallbackDetail =
+        when (fallbackVerdict) {
+          is ScreeningVerdict.Allow -> fallbackVerdict.reason
+          is ScreeningVerdict.WarnMedium -> fallbackVerdict.reason
+          is ScreeningVerdict.Block -> fallbackVerdict.reason
+        }
+      steps.add(
+        ScreeningTraceStep(
+          stageKey = "LOCAL_HEURISTIC",
+          title = context.getString(R.string.sim_stage_heuristic),
+          detail = fallbackDetail,
+          outcome = outcomeForVerdict(fallbackVerdict),
+        )
+      )
+      finish(fallbackVerdict, geminiSummary = geminiFallbackSummary)
+    }
+
+  private suspend fun findMatchingReputation(
+    cleanNumber: String,
+    normalized: String,
+  ): SpamReputationEntity? {
+    val directKey = normalized.ifEmpty { cleanNumber.lowercase() }
+    reputationDao.findByNormalized(directKey)?.let { return it }
+    val national = stripCommonCountryCode(normalized)
+    if (national != null) {
+      reputationDao.findByNormalized(national)?.let { return it }
+    }
+    if (normalized.length >= 7) {
+      val tail = normalized.takeLast(9)
+      val all = reputationDao.getAllOnce()
+      return all.firstOrNull { entry ->
+        val entryDigits = normalizePhone(entry.phoneNumber)
+        entryDigits.isNotEmpty() &&
+          (entryDigits == normalized ||
+            entryDigits.endsWith(tail) ||
+            normalized.endsWith(entryDigits))
+      }
+    }
+    return null
+  }
+
+  private suspend fun findMatchingRule(
+    cleanNumber: String,
+    normalized: String,
+  ): SmartBlockRuleEntity? {
+    val rules = ruleDao.getEnabledRulesOnce()
+    val compact = cleanNumber.replace(" ", "")
+    val nationalDigits = stripCommonCountryCode(normalized)
+    return rules.firstOrNull { rule ->
+      val rawPattern = rule.pattern.trim().replace(" ", "")
+      val patternDigits = normalizePhone(rawPattern)
+      when (rule.ruleType) {
+        RuleType.EXACT ->
+          compact.equals(rawPattern, ignoreCase = true) ||
+            (patternDigits.isNotEmpty() &&
+              (normalized == patternDigits ||
+                (nationalDigits != null && nationalDigits == patternDigits)))
+        RuleType.PREFIX ->
+          compact.startsWith(rawPattern, ignoreCase = true) ||
+            (patternDigits.isNotEmpty() &&
+              (normalized.startsWith(patternDigits) ||
+                (nationalDigits != null && nationalDigits.startsWith(patternDigits))))
+        RuleType.INTERNATIONAL -> {
+          val normalizedCompactPlus =
+            if (compact.startsWith("00")) "+${compact.drop(2)}" else compact
+          val normalizedPatternPlus =
+            if (rawPattern.startsWith("00")) "+${rawPattern.drop(2)}"
+            else if (rawPattern.startsWith("+")) rawPattern
+            else "+$patternDigits"
+          normalizedCompactPlus.startsWith(normalizedPatternPlus) ||
+            (patternDigits.isNotEmpty() && normalized.startsWith(patternDigits))
+        }
+      }
+    }
+  }
+
+  private fun isHiddenPhoneNumber(cleanNumber: String): Boolean {
+    val lower = cleanNumber.lowercase()
+    return cleanNumber.isBlank() ||
+      lower == "unknown" ||
+      lower == "private" ||
+      lower == "restricted" ||
+      lower == "oculto" ||
+      lower == "desconocido" ||
+      lower == "privado" ||
+      lower == "anonymous" ||
+      cleanNumber == "-1" ||
+      cleanNumber == "-2"
+  }
+
+  private fun outcomeForVerdict(verdict: ScreeningVerdict): ScreeningStepOutcome =
+    when (verdict) {
+      is ScreeningVerdict.Block -> ScreeningStepOutcome.MATCHED_BLOCK
+      is ScreeningVerdict.WarnMedium -> ScreeningStepOutcome.MATCHED_CAUTION
+      is ScreeningVerdict.Allow -> ScreeningStepOutcome.MATCHED_ALLOW
+    }
+
+  private fun isUnknownInternationalNumber(cleanNumber: String): Boolean {
+    val compact = cleanNumber.replace(" ", "")
+    if (!compact.startsWith("+") && !compact.startsWith("00")) return false
+    val normalizedPlus = if (compact.startsWith("00")) "+${compact.drop(2)}" else compact
+    return !normalizedPlus.startsWith("+34") && !normalizedPlus.startsWith("+1")
+  }
+
+  private fun mapClassificationToVerdict(
+    riskLevel: RiskLevel,
+    reason: String,
+    source: String,
+    countryRegion: String,
+    cnapDisplayName: String?,
+    settings: PrivacySettings,
+  ): ScreeningVerdict {
+    return when (riskLevel) {
+      RiskLevel.HIGH ->
+        if (settings.autoBlockHighRisk) {
+          ScreeningVerdict.Block(
+            reason = reason,
+            riskLevel = RiskLevel.HIGH,
+            source = source,
+            countryRegion = countryRegion,
+            cnapLabel = cnapDisplayName,
+          )
+        } else {
+          ScreeningVerdict.WarnMedium(
+            reason = reason,
+            riskLevel = RiskLevel.CAUTION,
+            source = source,
+            countryRegion = countryRegion,
+            cnapLabel = cnapDisplayName,
+          )
+        }
+      RiskLevel.CAUTION ->
+        if (settings.warnMediumRisk) {
+          ScreeningVerdict.WarnMedium(
+            reason = reason,
+            riskLevel = RiskLevel.CAUTION,
+            source = source,
+            countryRegion = countryRegion,
+            cnapLabel = cnapDisplayName,
+          )
+        } else {
+          ScreeningVerdict.Allow(
+            matchedContact = null,
+            reason = reason,
+            riskLevel = RiskLevel.SAFE,
+            source = source,
+            countryRegion = countryRegion,
+            cnapLabel = cnapDisplayName,
+          )
+        }
+      RiskLevel.SAFE ->
+        ScreeningVerdict.Allow(
+          matchedContact = null,
+          reason = reason,
+          riskLevel = RiskLevel.SAFE,
+          source = source,
+          countryRegion = countryRegion,
+          cnapLabel = cnapDisplayName,
+        )
+    }
+  }
+
+  private fun evaluateHeuristicFallback(
+    metadata: IncomingCallMetadata,
+    settings: PrivacySettings,
+  ): ScreeningVerdict {
+    val compactPhone = metadata.phoneNumber.trim().replace(" ", "")
+    val normalized = normalizePhone(compactPhone)
+    val nationalDigits = stripCommonCountryCode(normalized)
+    val cnapLower = metadata.cnapDisplayName.orEmpty().lowercase()
+    val suspiciousCnap =
+      listOf(
+          "spam",
+          "telemarket",
+          "oferta",
+          "promo",
+          "survey",
+          "encuesta",
+          "ventas",
+          "scam",
+          "fibra",
+          "telecom",
+          "comercial",
+          "seguro",
+          "prestamo",
+          "préstamo",
+          "cobro",
+          "marketing",
+        )
+        .any { cnapLower.contains(it) }
+    val highRiskTollPrefixes = listOf("803", "806", "807", "905")
+    val suspiciousCommercialPrefixes = listOf("900", "901", "902", "800")
+
+    val matchesHighRiskPrefix =
+      highRiskTollPrefixes.any { prefix ->
+        normalized.startsWith(prefix) || (nationalDigits != null && nationalDigits.startsWith(prefix))
+      }
+    val matchesCommercialPrefix =
+      suspiciousCommercialPrefixes.any { prefix ->
+        compactPhone.startsWith(prefix) ||
+          normalized.startsWith(prefix) ||
+          (nationalDigits != null && nationalDigits.startsWith(prefix))
+      }
+    val unknownIntl = isUnknownInternationalNumber(compactPhone)
+
+    return when {
+      matchesHighRiskPrefix || metadata.recentCallCount24h >= 5 ->
+        mapClassificationToVerdict(
+          riskLevel = RiskLevel.HIGH,
+          reason = context.getString(R.string.verdict_spam_pattern),
+          source = "LOCAL_REPUTATION",
+          countryRegion = metadata.countryRegion,
+          cnapDisplayName = metadata.cnapDisplayName,
+          settings = settings,
+        )
+      settings.blockInternationalUnknown && unknownIntl ->
+        ScreeningVerdict.Block(
+          reason = context.getString(R.string.verdict_intl_unknown),
+          riskLevel = RiskLevel.HIGH,
+          source = "INTERNATIONAL_SHIELD",
+          countryRegion = metadata.countryRegion,
+          cnapLabel = metadata.cnapDisplayName,
+        )
+      unknownIntl ||
+        suspiciousCnap ||
+        matchesCommercialPrefix ||
+        (metadata.stirShakenStatus == StirShakenStatus.NOT_VERIFIED && settings.warnMediumRisk) ->
+        mapClassificationToVerdict(
+          riskLevel = RiskLevel.CAUTION,
+          reason =
+            if (unknownIntl) context.getString(R.string.verdict_intl_unknown)
+            else context.getString(R.string.verdict_medium_suspicious),
+          source = "LOCAL_HEURISTIC",
+          countryRegion = metadata.countryRegion,
+          cnapDisplayName = metadata.cnapDisplayName,
+          settings = settings,
+        )
+      else ->
+        ScreeningVerdict.Allow(
+          matchedContact = null,
+          reason = context.getString(R.string.ai_reason_low_default),
+          riskLevel = RiskLevel.SAFE,
+          source = "LOCAL_HEURISTIC",
+          countryRegion = metadata.countryRegion,
+          cnapLabel = metadata.cnapDisplayName,
+        )
+    }
+  }
+
+  private fun isWithinQuietHours(hour: Int, start: Int, end: Int): Boolean {
+    return if (start <= end) {
+      hour in start until end
+    } else {
+      hour >= start || hour < end
+    }
+  }
+
+  companion object {
+    private const val TAG = "HyperShieldRepo"
+
+    private val COMMON_COUNTRY_CODES =
+      listOf(
+        "351",
+        "353",
+        "358",
+        "372",
+        "380",
+        "420",
+        "593",
+        "598",
+        "34",
+        "33",
+        "39",
+        "44",
+        "49",
+        "31",
+        "32",
+        "41",
+        "43",
+        "46",
+        "47",
+        "48",
+        "51",
+        "52",
+        "54",
+        "55",
+        "56",
+        "57",
+        "58",
+        "61",
+        "81",
+        "82",
+        "86",
+        "91",
+        "1",
+        "7",
+      )
+
+    fun normalizePhone(phone: String): String {
+      return phone.filter { it.isDigit() }
+    }
+
+    fun stripCommonCountryCode(normalizedDigits: String): String? {
+      if (normalizedDigits.length < 8) return null
+      val code = COMMON_COUNTRY_CODES.firstOrNull { normalizedDigits.startsWith(it) } ?: return null
+      val national = normalizedDigits.removePrefix(code)
+      return national.takeIf { it.length >= 6 }
+    }
+  }
+}

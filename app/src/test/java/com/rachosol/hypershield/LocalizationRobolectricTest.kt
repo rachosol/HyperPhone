@@ -1,0 +1,74 @@
+package com.rachosol.hypershield
+
+import android.content.Context
+import android.content.res.Configuration
+import androidx.test.core.app.ApplicationProvider
+import java.util.Locale
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class LocalizationRobolectricTest {
+
+  private val supportedLocales =
+    listOf(
+      Locale.forLanguageTag("es"),
+      Locale.forLanguageTag("en"),
+      Locale.forLanguageTag("pt"),
+      Locale.forLanguageTag("fr"),
+      Locale.forLanguageTag("de"),
+      Locale.forLanguageTag("it"),
+      Locale.forLanguageTag("zh-CN"),
+      Locale.forLanguageTag("ja"),
+      Locale.forLanguageTag("ko"),
+      Locale.forLanguageTag("ru"),
+    )
+
+  @Test
+  fun allTenLocalesResolveHyperShieldBrandingAndNavigationStrings() {
+    val baseContext = ApplicationProvider.getApplicationContext<Context>()
+
+    for (locale in supportedLocales) {
+      val config = Configuration(baseContext.resources.configuration).apply { setLocale(locale) }
+      val localizedContext = baseContext.createConfigurationContext(config)
+
+      assertEquals("HyperShield", localizedContext.getString(R.string.app_name))
+      assertEquals(
+        "github.com/rachosol/HyperShield",
+        localizedContext.getString(R.string.credits_github_label),
+      )
+      assertEquals(
+        "https://github.com/rachosol/HyperShield",
+        localizedContext.getString(R.string.credits_github_url),
+      )
+
+      val keyStrings =
+        listOf(
+          localizedContext.getString(R.string.nav_filtered),
+          localizedContext.getString(R.string.nav_rules),
+          localizedContext.getString(R.string.nav_settings),
+          localizedContext.getString(R.string.rules_screen_title),
+          localizedContext.getString(R.string.settings_screen_title),
+          localizedContext.getString(R.string.credits_created_by),
+          localizedContext.getString(R.string.credits_open_github_cd),
+        )
+      for (value in keyStrings) {
+        assertTrue("Blank string in locale $locale", value.isNotBlank())
+        assertFalse(
+          "Residual HyperPhone string in $locale: $value",
+          value.contains("HyperPhone", ignoreCase = true),
+        )
+        assertFalse(
+          "Residual HyperContacts string in $locale: $value",
+          value.contains("HyperContacts", ignoreCase = true),
+        )
+      }
+    }
+  }
+}

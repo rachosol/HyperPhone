@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HyperPhone</string>
+    <string name="app_name">HyperShield</string>
     <string name="nav_recents">Verlauf</string>
     <string name="nav_contacts">Kontakte</string>
     <string name="nav_recordings">Aufnahmen</string>
@@ -36,7 +36,7 @@
     <string name="recents_clear_logs">Verlauf leeren</string>
     <string name="recents_open_dialpad">Wähltastatur öffnen</string>
     <string name="recents_banner_title">Smarter Vorab-Anruffilter</string>
-    <string name="recents_banner_desc">Bevor Ihr Telefon klingelt, fragt HyperPhone nach Name und Anliegen, damit Sie annehmen, ablehnen oder zur Mailbox senden können.</string>
+    <string name="recents_banner_desc">Bevor Ihr Telefon klingelt, fragt HyperShield nach Name und Anliegen, damit Sie annehmen, ablehnen oder zur Mailbox senden können.</string>
     <string name="recents_banner_cta">Filter jetzt testen</string>
     <string name="recents_empty_title">Keine aktuellen Anrufe</string>
     <string name="recents_empty_desc">Nutzen Sie die Wähltastatur für Anrufe. Eingehende, gefilterte und blockierte Anrufe erscheinen hier.</string>
@@ -179,15 +179,15 @@
     <string name="privacy_banner_cd">HyperShield Schutzschild</string>
     <string name="privacy_role_active">System-Anruffilter aktiv</string>
     <string name="privacy_role_ready">System-Anruffilter bereit</string>
-    <string name="privacy_role_active_desc">HyperPhone fängt unbekannte Anrufe vor dem Klingeln per CallScreeningService und STIR/SHAKEN ab.</string>
-    <string name="privacy_role_ready_desc">Legen Sie HyperPhone als Anrufer-ID &amp; Spam-App fest, um alle eingehenden Anrufe zu filtern.</string>
+    <string name="privacy_role_active_desc">HyperShield fängt unbekannte Anrufe vor dem Klingeln per CallScreeningService und STIR/SHAKEN ab.</string>
+    <string name="privacy_role_ready_desc">Legen Sie HyperShield als Anrufer-ID &amp; Spam-App fest, um alle eingehenden Anrufe zu filtern.</string>
     <string name="privacy_role_activate_btn">Als Systemfilter aktivieren</string>
     <string name="privacy_dialer_active">Standard-Telefon-App aktiv</string>
     <string name="privacy_dialer_activate_btn">Als Telefon-App festlegen</string>
     <string name="privacy_test_prering_btn">Vorab-Filter testen</string>
     <string name="channel_incoming_call_name">Eingehende Anrufe</string>
     <string name="notif_incoming_call_title">Eingehender Anruf</string>
-    <string name="notif_incoming_call_body">HyperPhone öffnen, um den Anruf zu verwalten</string>
+    <string name="notif_incoming_call_body">HyperShield öffnen, um den Anruf zu verwalten</string>
     <string name="privacy_ios_section">Vorab-Anruffilter (iOS-Stil)</string>
     <string name="privacy_ask_before_ring">Vor dem Klingeln nach Anrufer fragen</string>
     <string name="privacy_ask_before_ring_desc">Fragt live nach Name und Grund, bevor es klingelt</string>
@@ -390,7 +390,7 @@
     <string name="confirm_delete_reputation_msg">Möchten Sie %1$s wirklich aus der Whitelist/Blacklist entfernen? Diese Aktion kann nicht rückgängig gemacht werden.</string>
 
     <string name="default_apps_section_title">Standard-Apps</string>
-    <string name="default_apps_section_desc">Legen Sie HyperPhone als Telefon-App und System-Spamfilter fest.</string>
+    <string name="default_apps_section_desc">Legen Sie HyperShield als Telefon-App und System-Spamfilter fest.</string>
     <string name="default_app_dialer_title">Telefon-App (Wählen)</string>
     <string name="default_app_screening_title">Anrufer-ID und Spamfilter</string>
     <string name="default_app_status_default">Standard</string>
@@ -425,14 +425,14 @@
     <string name="notif_recording_title">Anruf wird aufgenommen</string>
     <string name="notif_recording_body">Aktive Audioaufnahme mit %1$s</string>
     <string name="msg_record_wait_active">Die Aufnahme kann erst nach Verbindungsaufbau gestartet werden</string>
-    <string name="accessibility_service_label">HyperPhone Anrufaufnahme</string>
+    <string name="accessibility_service_label">HyperShield Anrufaufnahme</string>
     <string name="accessibility_service_summary">Ermöglicht Anrufaufnahmen unter Xiaomi/HyperOS ohne Bildschirminhalte zu lesen</string>
-    <string name="accessibility_service_description">Ermöglicht HyperPhone die Audioaufnahme aktiver Anrufe im Hintergrund unter HyperOS und Android, ohne Fensterinhalte auszulesen.</string>
+    <string name="accessibility_service_description">Ermöglicht HyperShield die Audioaufnahme aktiver Anrufe im Hintergrund unter HyperOS und Android, ohne Fensterinhalte auszulesen.</string>
     <string name="accessibility_recording_title">Bedienungshilfen für Anrufaufnahme</string>
     <string name="accessibility_recording_status_active">Aktiv</string>
     <string name="accessibility_recording_status_inactive">Inaktiv • Erforderlich unter HyperOS</string>
-    <string name="accessibility_recording_desc">Aktivieren Sie „HyperPhone Anrufaufnahme“ in den Bedienungshilfen, damit HyperOS während eines Anrufs Audio aufnehmen darf.</string>
-    <string name="hyperos_restricted_settings_guide">Wichtiger HyperOS 4-Hinweis: Öffnen Sie Einstellungen &gt; Apps &gt; Apps verwalten &gt; HyperPhone &gt; Drei Punkte oben rechts (⋮) &gt; „Eingeschränkte Einstellungen zulassen“, bevor Sie die Bedienungshilfe einschalten.</string>
+    <string name="accessibility_recording_desc">Aktivieren Sie „HyperShield Anrufaufnahme“ in den Bedienungshilfen, damit HyperOS während eines Anrufs Audio aufnehmen darf.</string>
+    <string name="hyperos_restricted_settings_guide">Wichtiger HyperOS 4-Hinweis: Öffnen Sie Einstellungen &gt; Apps &gt; Apps verwalten &gt; HyperShield &gt; Drei Punkte oben rechts (⋮) &gt; „Eingeschränkte Einstellungen zulassen“, bevor Sie die Bedienungshilfe einschalten.</string>
     <string name="accessibility_recording_enable_btn">Bedienungshilfen öffnen</string>
     <string name="accessibility_recording_manage_btn">Bedienungshilfen</string>
     <string name="accessibility_open_app_info_btn">App-Info</string>
@@ -444,7 +444,7 @@
     <string name="playback_voice_boost_on">Boost +18 dB</string>
     <string name="playback_voice_boost_cd">Extra Stimmverstärkung (+18 dB) umschalten</string>
     <string name="credits_created_by">Erstellt von Ramiro Choperena</string>
-    <string name="credits_open_github_cd">HyperPhone-Repository auf GitHub öffnen</string>
+    <string name="credits_open_github_cd">HyperShield-Repository auf GitHub öffnen</string>
 
     <!-- Ongoing Call Notifications -->
     <string name="channel_ongoing_call_name">Laufende Anrufe</string>
@@ -527,9 +527,9 @@
     <string name="contacts_sources_apply_sync">Auswahl synchronisieren</string>
     <string name="contacts_sources_empty">Noch keine Gerätekonten erkannt. Erteilen Sie die Kontaktberechtigung oder tippen Sie auf Synchronisieren.</string>
     <string name="detail_source_account">Konto / Quelle</string>
-    <string name="msg_contact_deleted_system">Kontakt aus HyperPhone und dem Android-Gerät gelöscht</string>
+    <string name="msg_contact_deleted_system">Kontakt aus HyperShield und dem Android-Gerät gelöscht</string>
     <string name="msg_contact_deleted_local_only">Kontakt lokal gelöscht (Schreibberechtigung für Kontakte erteilen, um auch auf Android zu löschen)</string>
-    <string name="confirm_delete_contact_system_msg">Möchten Sie %1$s wirklich löschen? Der Kontakt wird aus HyperPhone und den Android-Systemkontakten entfernt, damit er beim Synchronisieren nicht wieder erscheint.</string>
+    <string name="confirm_delete_contact_system_msg">Möchten Sie %1$s wirklich löschen? Der Kontakt wird aus HyperShield und den Android-Systemkontakten entfernt, damit er beim Synchronisieren nicht wieder erscheint.</string>
 
     <string name="sim_dialog_title">Anruffilter-Simulator</string>
     <string name="sim_dialog_desc">Simulieren Sie einen eingehenden Anruf über die echte HyperShield-Filterkette, prüfen Sie jede Regel sowie das Gemini-KI-Urteil und speichern Sie ihn optional im Gefiltert-Verlauf.</string>
@@ -584,9 +584,28 @@
     <string name="sim_detail_gemini_no_key_offline">Kein API-Schlüssel konfiguriert — kostenlose lokale Offline-Regel-Engine aktiv</string>
     <string name="privacy_gemini_api_key_title">Gemini API-Schlüssel (Optional)</string>
     <string name="privacy_gemini_api_key_hint">Kostenlosen Google AI Studio-Schlüssel einfügen</string>
-    <string name="privacy_gemini_api_key_note">Leer lassen, um HyperShield 100 % kostenlos und offline mit der lokalen intelligenten Regel-Engine zu nutzen.</string>
+    <string name="privacy_gemini_api_key_note" formatted="false">Leer lassen, um HyperShield 100 % kostenlos und offline mit der lokalen intelligenten Regel-Engine zu nutzen.</string>
     <string name="privacy_gemini_api_key_status_offline">Kostenloser Offline-Modus • Lokale Regeln</string>
     <string name="privacy_gemini_api_key_status_configured">Eigener Gemini-Schlüssel lokal gespeichert</string>
     <string name="privacy_gemini_api_key_clear_btn">Schlüssel löschen</string>
     <string name="cd_toggle_api_key_visibility">API-Schlüssel anzeigen oder verbergen</string>
+
+    <!-- HyperShield 3 Tabs -->
+    <string name="nav_rules">Regeln</string>
+    <string name="nav_settings">Einstellungen</string>
+    <string name="rules_screen_title">Regeln &amp; Listen</string>
+    <string name="rules_screen_subtitle">Sperrliste, Whitelist &amp; Intelligente Sperre</string>
+    <string name="settings_screen_title">Einstellungen</string>
+    <string name="settings_screen_subtitle">System-Anrufer-ID, optionale KI &amp; HyperOS</string>
+    <string name="reputation_add_btn">Nummer hinzufügen</string>
+    <string name="reputation_add_dialog_title">Zur Sperrliste / Whitelist hinzufügen</string>
+    <string name="reputation_number_label">Telefonnummer oder Vorwahl</string>
+    <string name="reputation_reason_label">Notiz (optional)</string>
+    <string name="reputation_list_type_label">Listentyp:</string>
+    <string name="reputation_empty_desc">Blockierte oder als sicher markierte Nummern erscheinen hier.</string>
+    <string name="filtering_contacts_perm_banner">Erteilen Sie Lesezugriff auf Kontakte, damit HyperShield gespeicherte Nummern als sicher erkennt.</string>
+    <string name="filtering_grant_btn">Erlauben</string>
+    <string name="sim_detail_gemini_timeout">Gemini-Zeitüberschreitung (1,5s) — lokale Heuristik aktiv</string>
+    <string name="privacy_allow_contacts_quiet">Gespeicherte Kontakte zulassen</string>
+    <string name="privacy_allow_contacts_quiet_desc">Gespeicherte Kontakte klingeln auch während der Ruhezeiten normal</string>
 </resources>

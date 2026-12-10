@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HyperPhone</string>
+    <string name="app_name">HyperShield</string>
     <string name="nav_recents">최근 기록</string>
     <string name="nav_contacts">연락처</string>
     <string name="nav_recordings">통화 녹음</string>
@@ -36,7 +36,7 @@
     <string name="recents_clear_logs">기록 지우기</string>
     <string name="recents_open_dialpad">키패드 열기</string>
     <string name="recents_banner_title">스마트 벨 울림 전 필터</string>
-    <string name="recents_banner_desc">전화가 울리기 전에 HyperPhone이 발신자와 용건을 먼저 물어보고 응답, 거절 또는 사서함 전송을 결정하게 해줍니다.</string>
+    <string name="recents_banner_desc">전화가 울리기 전에 HyperShield이 발신자와 용건을 먼저 물어보고 응답, 거절 또는 사서함 전송을 결정하게 해줍니다.</string>
     <string name="recents_banner_cta">지금 필터 테스트</string>
     <string name="recents_empty_title">최근 통화 기록 없음</string>
     <string name="recents_empty_desc">키패드로 전화를 걸 수 있습니다. 수신, 스크리닝 및 차단 기록이 여기에 표시됩니다.</string>
@@ -179,15 +179,15 @@
     <string name="privacy_banner_cd">HyperShield 개인정보 보호</string>
     <string name="privacy_role_active">시스템 필터 활성</string>
     <string name="privacy_role_ready">시스템 필터 준비됨</string>
-    <string name="privacy_role_active_desc">HyperPhone은 CallScreeningService와 STIR/SHAKEN을 통해 벨이 울리기 전 발신자를 확인합니다.</string>
-    <string name="privacy_role_ready_desc">HyperPhone을 기본 발신자 ID 및 스팸 차단 앱으로 설정하여 모든 수신 전화를 필터링하세요.</string>
+    <string name="privacy_role_active_desc">HyperShield은 CallScreeningService와 STIR/SHAKEN을 통해 벨이 울리기 전 발신자를 확인합니다.</string>
+    <string name="privacy_role_ready_desc">HyperShield을 기본 발신자 ID 및 스팸 차단 앱으로 설정하여 모든 수신 전화를 필터링하세요.</string>
     <string name="privacy_role_activate_btn">시스템 필터로 설정</string>
     <string name="privacy_dialer_active">기본 전화 앱 활성화됨</string>
     <string name="privacy_dialer_activate_btn">기본 전화 앱으로 설정</string>
     <string name="privacy_test_prering_btn">벨 울림 전 필터 테스트</string>
     <string name="channel_incoming_call_name">수신 전화</string>
     <string name="notif_incoming_call_title">수신 전화</string>
-    <string name="notif_incoming_call_body">통화를 관리하려면 HyperPhone 열기</string>
+    <string name="notif_incoming_call_body">통화를 관리하려면 HyperShield 열기</string>
     <string name="privacy_ios_section">벨 울림 전 필터 (iOS 스타일)</string>
     <string name="privacy_ask_before_ring">벨이 울리기 전에 발신자 확인</string>
     <string name="privacy_ask_before_ring_desc">벨이 울리기 전에 이름과 용건을 실시간으로 묻습니다</string>
@@ -390,7 +390,7 @@
     <string name="confirm_delete_reputation_msg">%1$s 번호를 목록에서 제거하시겠습니까? 이 작업은 되돌릴 수 없습니다.</string>
 
     <string name="default_apps_section_title">기본 앱</string>
-    <string name="default_apps_section_desc">HyperPhone을 기본 전화 앱 및 스팸 차단 앱으로 설정합니다.</string>
+    <string name="default_apps_section_desc">HyperShield을 기본 전화 앱 및 스팸 차단 앱으로 설정합니다.</string>
     <string name="default_app_dialer_title">전화 앱 (다이얼)</string>
     <string name="default_app_screening_title">발신자 표시 및 스팸 필터</string>
     <string name="default_app_status_default">기본값</string>
@@ -425,14 +425,14 @@
     <string name="notif_recording_title">통화 녹음 중</string>
     <string name="notif_recording_body">%1$s님과의 통화 오디오 녹음 중</string>
     <string name="msg_record_wait_active">통화가 연결된 후에만 녹음을 시작할 수 있습니다</string>
-    <string name="accessibility_service_label">HyperPhone 통화 녹음</string>
+    <string name="accessibility_service_label">HyperShield 통화 녹음</string>
     <string name="accessibility_service_summary">화면 내용을 읽지 않고 Xiaomi/HyperOS에서 통화 녹음 허용</string>
     <string name="accessibility_service_description">HyperOS 및 Android에서 통화 중 오디오를 백그라운드로 녹음할 수 있도록 허용합니다. 창 내용은 읽지 않습니다.</string>
     <string name="accessibility_recording_title">녹음용 접근성 권한</string>
     <string name="accessibility_recording_status_active">활성화됨</string>
     <string name="accessibility_recording_status_inactive">비활성 • HyperOS 필수</string>
-    <string name="accessibility_recording_desc">HyperOS에서 통화 중 오디오를 녹음하려면 접근성에서 "HyperPhone 통화 녹음"을 활성화하세요.</string>
-    <string name="hyperos_restricted_settings_guide">HyperOS 4 중요 안내: 접근성 스위치를 켜기 전에 설정 &gt; 앱 &gt; 앱 관리 &gt; HyperPhone &gt; 오른쪽 상단 점 3개 (⋮) &gt; "제한된 설정 허용"을 먼저 켜세요.</string>
+    <string name="accessibility_recording_desc">HyperOS에서 통화 중 오디오를 녹음하려면 접근성에서 "HyperShield 통화 녹음"을 활성화하세요.</string>
+    <string name="hyperos_restricted_settings_guide">HyperOS 4 중요 안내: 접근성 스위치를 켜기 전에 설정 &gt; 앱 &gt; 앱 관리 &gt; HyperShield &gt; 오른쪽 상단 점 3개 (⋮) &gt; "제한된 설정 허용"을 먼저 켜세요.</string>
     <string name="accessibility_recording_enable_btn">접근성 열기</string>
     <string name="accessibility_recording_manage_btn">접근성 설정</string>
     <string name="accessibility_open_app_info_btn">앱 정보</string>
@@ -444,7 +444,7 @@
     <string name="playback_voice_boost_on">증폭 +18 dB</string>
     <string name="playback_voice_boost_cd">추가 음성 증폭 (+18 dB) 전환</string>
     <string name="credits_created_by">제작: Ramiro Choperena</string>
-    <string name="credits_open_github_cd">GitHub에서 HyperPhone 저장소 열기</string>
+    <string name="credits_open_github_cd">GitHub에서 HyperShield 저장소 열기</string>
 
     <!-- Ongoing Call Notifications -->
     <string name="channel_ongoing_call_name">진행 중인 통화</string>
@@ -516,9 +516,9 @@
     <string name="contacts_sources_apply_sync">선택 항목 동기화</string>
     <string name="contacts_sources_empty">감지된 기기 계정이 아직 없습니다. 연락처 권한을 허용하거나 동기화를 누르세요.</string>
     <string name="detail_source_account">계정 / 출처</string>
-    <string name="msg_contact_deleted_system">HyperPhone 및 Android 기기에서 연락처가 삭제되었습니다</string>
+    <string name="msg_contact_deleted_system">HyperShield 및 Android 기기에서 연락처가 삭제되었습니다</string>
     <string name="msg_contact_deleted_local_only">로컬에서만 삭제됨 (Android에서도 삭제하려면 연락처 쓰기 권한을 허용하세요)</string>
-    <string name="confirm_delete_contact_system_msg">%1$s 연락처를 삭제하시겠습니까? 동기화 시 다시 나타나지 않도록 HyperPhone과 Android 시스템 연락처에서 모두 삭제됩니다.</string>
+    <string name="confirm_delete_contact_system_msg">%1$s 연락처를 삭제하시겠습니까? 동기화 시 다시 나타나지 않도록 HyperShield과 Android 시스템 연락처에서 모두 삭제됩니다.</string>
 
     <string name="sim_dialog_title">수신 전화 필터 시뮬레이터</string>
     <string name="sim_dialog_desc">실제 HyperShield 차단 파이프라인으로 수신 전화를 시뮬레이션하여 각 규칙과 Gemini AI 판정을 확인하고 필터링 기록에 저장할 수 있습니다.</string>
@@ -568,12 +568,31 @@
 
     <!-- 오프라인 HyperShield 및 선택적 Gemini API 키 -->
     <string name="sim_try_another_btn">다른 번호 테스트</string>
-    <string name="sim_detail_gemini_no_key_offline">API 키 미설정 — 100% 무료 오프라인 로컬 규칙 엔진으로 실행 중</string>
+    <string name="sim_detail_gemini_no_key_offline" formatted="false">API 키 미설정 — 100% 무료 오프라인 로컬 규칙 엔진으로 실행 중</string>
     <string name="privacy_gemini_api_key_title">Gemini API 키 (선택 사항)</string>
     <string name="privacy_gemini_api_key_hint">무료 Google AI Studio 키 붙여넣기</string>
-    <string name="privacy_gemini_api_key_note">비워 두면 로컬 지능형 규칙 엔진을 통해 인터넷 없이 100% 무료로 HyperShield를 사용할 수 있습니다.</string>
+    <string name="privacy_gemini_api_key_note" formatted="false">비워 두면 로컬 지능형 규칙 엔진을 통해 인터넷 없이 100% 무료로 HyperShield를 사용할 수 있습니다.</string>
     <string name="privacy_gemini_api_key_status_offline">무료 오프라인 모드 • 로컬 규칙</string>
     <string name="privacy_gemini_api_key_status_configured">사용자 Gemini 키가 로컬에 저장됨</string>
     <string name="privacy_gemini_api_key_clear_btn">키 지우기</string>
     <string name="cd_toggle_api_key_visibility">API 키 표시 또는 숨기기</string>
+
+    <!-- HyperShield 3탭 -->
+    <string name="nav_rules">규칙</string>
+    <string name="nav_settings">설정</string>
+    <string name="rules_screen_title">규칙 및 목록</string>
+    <string name="rules_screen_subtitle">차단 목록, 허용 목록 및 스마트 차단</string>
+    <string name="settings_screen_title">설정</string>
+    <string name="settings_screen_subtitle">시스템 발신자 표시, 선택적 AI 및 HyperOS</string>
+    <string name="reputation_add_btn">번호 추가</string>
+    <string name="reputation_add_dialog_title">차단 / 허용 목록에 추가</string>
+    <string name="reputation_number_label">전화번호 또는 국번</string>
+    <string name="reputation_reason_label">메모 (선택 사항)</string>
+    <string name="reputation_list_type_label">목록 유형:</string>
+    <string name="reputation_empty_desc">차단하거나 안전함으로 표시한 번호가 여기에 표시됩니다.</string>
+    <string name="filtering_contacts_perm_banner">저장된 연락처를 안전 번호로 인식할 수 있도록 연락처 읽기 권한을 허용해 주세요.</string>
+    <string name="filtering_grant_btn">허용</string>
+    <string name="sim_detail_gemini_timeout">Gemini 시간 초과(1.5초) — 로컬 규칙 엔진 사용 중</string>
+    <string name="privacy_allow_contacts_quiet">저장된 연락처 허용</string>
+    <string name="privacy_allow_contacts_quiet_desc">방해 금지 시간에도 저장된 연락처 전화는 정상적으로 울립니다</string>
 </resources>

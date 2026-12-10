@@ -52,7 +52,7 @@ jobs:
           GRADLE_OPTS: "-Dorg.gradle.daemon=false"
         run: |
           set -euo pipefail
-          gradle :app:recordRoborazziDebug --tests "com.rachosol.hyperphone.ScreenshotGeneratorTest" --stacktrace
+          gradle :app:recordRoborazziDebug --tests "com.rachosol.hypershield.ScreenshotGeneratorTest" --stacktrace
 
       - name: Auto-commit updated screenshots
         uses: stefanzweifel/git-auto-commit-action@v5

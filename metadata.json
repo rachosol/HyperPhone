@@ -1,6 +1,6 @@
 {
-  "name": "HyperPhone",
-  "description": "Teléfono, contactos, filtro inteligente pre-timbre estilo iOS, grabación de llamadas y gestión avanzada de privacidad para HyperOS.",
+  "name": "HyperShield",
+  "description": "Identificador de llamadas y filtro inteligente de spam (CallScreeningService) que complementa silenciosamente al marcador nativo de Android y Xiaomi HyperOS.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

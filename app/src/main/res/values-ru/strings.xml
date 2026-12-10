@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HyperPhone</string>
+    <string name="app_name">HyperShield</string>
 
     <!-- Навигация -->
     <string name="nav_recents">Недавние</string>
@@ -41,7 +41,7 @@
     <string name="recents_clear_logs">Очистить историю</string>
     <string name="recents_open_dialpad">Открыть клавиатуру</string>
     <string name="recents_banner_title">Умный спам-фильтр</string>
-    <string name="recents_banner_desc">До начала звонка HyperPhone анализирует неизвестные номера с помощью ИИ и умных правил, автоматически блокируя спам.</string>
+    <string name="recents_banner_desc">До начала звонка HyperShield анализирует неизвестные номера с помощью ИИ и умных правил, автоматически блокируя спам.</string>
     <string name="recents_banner_cta">Проверить фильтр</string>
     <string name="recents_empty_title">Нет недавней активности</string>
     <string name="recents_empty_desc">Используйте клавиатуру для звонка. Все входящие, проверенные и заблокированные вызовы появятся здесь.</string>
@@ -193,8 +193,8 @@
     <string name="privacy_banner_cd">Щит приватности HyperShield</string>
     <string name="privacy_role_active">Системный фильтр вызовов активен</string>
     <string name="privacy_role_ready">Системный фильтр вызовов готов</string>
-    <string name="privacy_role_active_desc">HyperPhone проверяет неизвестные звонки до начала вызова через CallScreeningService и STIR/SHAKEN.</string>
-    <string name="privacy_role_ready_desc">Назначьте HyperPhone приложением для АОН и защиты от спама, чтобы фильтровать все входящие вызовы.</string>
+    <string name="privacy_role_active_desc">HyperShield проверяет неизвестные звонки до начала вызова через CallScreeningService и STIR/SHAKEN.</string>
+    <string name="privacy_role_ready_desc">Назначьте HyperShield приложением для АОН и защиты от спама, чтобы фильтровать все входящие вызовы.</string>
     <string name="privacy_role_activate_btn">Включить как системный фильтр</string>
     <string name="privacy_dialer_active">Приложение «Телефон» по умолчанию активно</string>
     <string name="privacy_dialer_activate_btn">Сделать приложением «Телефон»</string>
@@ -203,7 +203,7 @@
     <string name="channel_ongoing_call_name">Текущие вызовы</string>
     <string name="channel_ongoing_call_desc">Тихое уведомление для исходящих и активных вызовов</string>
     <string name="notif_incoming_call_title">Входящий вызов</string>
-    <string name="notif_incoming_call_body">Откройте HyperPhone для управления вызовом</string>
+    <string name="notif_incoming_call_body">Откройте HyperShield для управления вызовом</string>
     <string name="notif_call_outgoing_title">Исходящий вызов</string>
     <string name="notif_call_dialing_title">Вызов…</string>
     <string name="notif_call_active_title">Идёт разговор</string>
@@ -421,7 +421,7 @@
 
     <!-- Приложения по умолчанию и InCallService -->
     <string name="default_apps_section_title">Приложения по умолчанию</string>
-    <string name="default_apps_section_desc">Установите HyperPhone как основное приложение «Телефон» и системный спам-фильтр.</string>
+    <string name="default_apps_section_desc">Установите HyperShield как основное приложение «Телефон» и системный спам-фильтр.</string>
     <string name="default_app_dialer_title">Приложение «Телефон»</string>
     <string name="default_app_screening_title">АОН и спам-фильтр</string>
     <string name="default_app_status_default">По умолчанию</string>
@@ -456,14 +456,14 @@
     <string name="notif_recording_title">Запись разговора</string>
     <string name="notif_recording_body">Идёт аудиозапись разговора с %1$s</string>
     <string name="msg_record_wait_active">Запись можно начать только после соединения</string>
-    <string name="accessibility_service_label">Запись звонков HyperPhone</string>
+    <string name="accessibility_service_label">Запись звонков HyperShield</string>
     <string name="accessibility_service_summary">Позволяет записывать звук вызовов на Xiaomi/HyperOS без чтения экрана</string>
-    <string name="accessibility_service_description">Позволяет HyperPhone записывать звук во время активного звонка на устройствах Xiaomi/HyperOS и Android. Служба не считывает содержимое экрана.</string>
+    <string name="accessibility_service_description">Позволяет HyperShield записывать звук во время активного звонка на устройствах Xiaomi/HyperOS и Android. Служба не считывает содержимое экрана.</string>
     <string name="accessibility_recording_title">Спецвозможности для записи звонков</string>
     <string name="accessibility_recording_status_active">Активно</string>
     <string name="accessibility_recording_status_inactive">Неактивно • Требуется на HyperOS</string>
-    <string name="accessibility_recording_desc">Включите «Запись звонков HyperPhone» в разделе «Спецвозможности &gt; Скачанные приложения», чтобы HyperOS разрешила запись звука во время звонка.</string>
-    <string name="hyperos_restricted_settings_guide">Важно для HyperOS 4: перед включением Спецвозможностей откройте Настройки &gt; Приложения &gt; Все приложения &gt; HyperPhone &gt; три точки вверху справа (⋮) &gt; «Разрешить ограниченные настройки».</string>
+    <string name="accessibility_recording_desc">Включите «Запись звонков HyperShield» в разделе «Спецвозможности &gt; Скачанные приложения», чтобы HyperOS разрешила запись звука во время звонка.</string>
+    <string name="hyperos_restricted_settings_guide">Важно для HyperOS 4: перед включением Спецвозможностей откройте Настройки &gt; Приложения &gt; Все приложения &gt; HyperShield &gt; три точки вверху справа (⋮) &gt; «Разрешить ограниченные настройки».</string>
     <string name="accessibility_recording_enable_btn">Открыть спецвозможности</string>
     <string name="accessibility_recording_manage_btn">Настройки спецвозможностей</string>
     <string name="accessibility_open_app_info_btn">О приложении (HyperOS)</string>
@@ -475,7 +475,7 @@
     <string name="playback_voice_boost_on">Усиление +18 дБ</string>
     <string name="playback_voice_boost_cd">Включить или выключить усиление голоса (+18 дБ)</string>
     <string name="credits_created_by">Создано Ramiro Choperena</string>
-    <string name="credits_open_github_cd">Открыть репозиторий HyperPhone на GitHub</string>
+    <string name="credits_open_github_cd">Открыть репозиторий HyperShield на GitHub</string>
 
     <!-- Типы правил и регионы -->
     <string name="rule_type_prefix">Префикс</string>
@@ -568,9 +568,9 @@
     <string name="contacts_sources_apply_sync">Синхронизировать выбранные</string>
     <string name="contacts_sources_empty">Аккаунты устройства пока не обнаружены. Предоставьте доступ к Контактам или нажмите «Синхронизировать».</string>
     <string name="detail_source_account">Аккаунт / Источник</string>
-    <string name="msg_contact_deleted_system">Контакт удалён из HyperPhone и с устройства Android</string>
+    <string name="msg_contact_deleted_system">Контакт удалён из HyperShield и с устройства Android</string>
     <string name="msg_contact_deleted_local_only">Контакт удалён локально (предоставьте право записи контактов, чтобы удалить его и в Android)</string>
-    <string name="confirm_delete_contact_system_msg">Удалить %1$s? Контакт будет удалён из HyperPhone и из системных контактов Android, чтобы не появиться снова при синхронизации.</string>
+    <string name="confirm_delete_contact_system_msg">Удалить %1$s? Контакт будет удалён из HyperShield и из системных контактов Android, чтобы не появиться снова при синхронизации.</string>
 
     <string name="sim_dialog_title">Симулятор фильтра звонков</string>
     <string name="sim_dialog_desc">Смоделируйте входящий вызов через реальную цепочку HyperShield, изучите каждый шаг проверки и ответ Gemini ИИ, а при желании сохраните результат в историю фильтрации.</string>
@@ -629,9 +629,28 @@
     <string name="sim_detail_gemini_no_key_offline">API-ключ не указан — работает бесплатный автономный движок локальных правил</string>
     <string name="privacy_gemini_api_key_title">API-ключ Gemini (необязательно)</string>
     <string name="privacy_gemini_api_key_hint">Вставьте бесплатный ключ Google AI Studio</string>
-    <string name="privacy_gemini_api_key_note">Оставьте пустым, чтобы HyperShield работал 100% бесплатно и без интернета на базе локальных умных правил.</string>
+    <string name="privacy_gemini_api_key_note" formatted="false">Оставьте пустым, чтобы HyperShield работал 100% бесплатно и без интернета на базе локальных умных правил.</string>
     <string name="privacy_gemini_api_key_status_offline">Бесплатный офлайн-режим • Локальные правила</string>
     <string name="privacy_gemini_api_key_status_configured">Пользовательский ключ Gemini сохранён локально</string>
     <string name="privacy_gemini_api_key_clear_btn">Очистить ключ</string>
     <string name="cd_toggle_api_key_visibility">Показать или скрыть API-ключ</string>
+
+    <!-- HyperShield 3 вкладки -->
+    <string name="nav_rules">Правила</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="rules_screen_title">Правила и списки</string>
+    <string name="rules_screen_subtitle">Чёрный список, Белый список и Умная блокировка</string>
+    <string name="settings_screen_title">Настройки</string>
+    <string name="settings_screen_subtitle">Определитель номера, опциональный ИИ и HyperOS</string>
+    <string name="reputation_add_btn">Добавить номер</string>
+    <string name="reputation_add_dialog_title">Добавить в Чёрный / Белый список</string>
+    <string name="reputation_number_label">Номер телефона или префикс</string>
+    <string name="reputation_reason_label">Заметка (необязательно)</string>
+    <string name="reputation_list_type_label">Тип списка:</string>
+    <string name="reputation_empty_desc">Заблокированные и проверенные номера появятся здесь.</string>
+    <string name="filtering_contacts_perm_banner">Предоставьте доступ к Контактам только для чтения, чтобы HyperShield распознавал сохранённые номера как безопасные.</string>
+    <string name="filtering_grant_btn">Разрешить</string>
+    <string name="sim_detail_gemini_timeout">Тайм-аут Gemini (1,5с) — используется локальная эвристика</string>
+    <string name="privacy_allow_contacts_quiet">Разрешить сохранённые контакты</string>
+    <string name="privacy_allow_contacts_quiet_desc">Контакты из адресной книги продолжат звонить в тихие часы</string>
 </resources>

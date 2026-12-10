@@ -1,140 +1,122 @@
 <div align="center">
-  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" alt="HyperPhone Logo" width="112" />
-  <h1>HyperPhone</h1>
-  <p><strong>Privacy-first Android Dialer, HyperShield Spam Blocker &amp; Private Call Recording Vault crafted for Android &amp; Xiaomi HyperOS.</strong></p>
 
-  <p>
-    <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Platform: Android" />
-    <img src="https://img.shields.io/badge/Kotlin-2.4-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin" />
-    <img src="https://img.shields.io/badge/Min%20SDK-24%20(Android%207.0)-0A84FF?style=flat-square" alt="Min SDK 24" />
-    <a href="https://github.com/rachosol/HyperPhone/blob/main/LICENSE"><img src="https://img.shields.io/github/license/rachosol/HyperPhone?style=flat-square&color=10B981" alt="License" /></a>
-    <a href="https://github.com/rachosol/HyperPhone/releases"><img src="https://img.shields.io/github/v/release/rachosol/HyperPhone?style=flat-square&color=6366F1" alt="Latest Release" /></a>
-  </p>
+# HyperShield
 
-  <p>
-    <strong>English</strong> ·
-    <a href="docs/i18n/README.es.md">Español</a> ·
-    <a href="docs/i18n/README.pt.md">Português</a> ·
-    <a href="docs/i18n/README.fr.md">Français</a> ·
-    <a href="docs/i18n/README.de.md">Deutsch</a> ·
-    <a href="docs/i18n/README.it.md">Italiano</a> ·
-    <a href="docs/i18n/README.zh-CN.md">简体中文</a> ·
-    <a href="docs/i18n/README.ja.md">日本語</a> ·
-    <a href="docs/i18n/README.ko.md">한국어</a> ·
-    <a href="docs/i18n/README.ru.md">Русский</a>
-  </p>
+**Ultra-lightweight Caller ID & Silent Spam Filter (`ROLE_CALL_SCREENING`) for Android & Xiaomi HyperOS**
+
+[![Platform](https://img.shields.io/badge/Platform-Android%2010%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
+[![Role](https://img.shields.io/badge/System%20Role-ROLE__CALL__SCREENING-0A66C2)](https://developer.android.com/reference/android/telecom/CallScreeningService)
+
+**English** | [Español](docs/i18n/README.es.md) | [Português](docs/i18n/README.pt.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [Italiano](docs/i18n/README.it.md) | [简体中文](docs/i18n/README.zh-CN.md) | [日本語](docs/i18n/README.ja.md) | [한국어](docs/i18n/README.ko.md) | [Русский](docs/i18n/README.ru.md)
+
 </div>
+
+---
+
+## Overview
+
+**HyperShield** (`com.rachosol.hypershield`) is a privacy-first, ultra-lightweight **Caller ID & Silent Spam Filter** that runs quietly alongside your native Android or Xiaomi HyperOS dialer. Instead of replacing your phone app, HyperShield uses Android's official `CallScreeningService` (`ROLE_CALL_SCREENING`) to evaluate incoming calls in milliseconds before your phone even rings.
+
+- **Zero bloat:** No custom dialer, no contact manager, no call recording, and no Accessibility Services.
+- **100% functional offline for free:** Local heuristic engine evaluates Blacklist/Whitelist, read-only contact verification, hidden/private numbers, international prefixes, custom prefix rules, Quiet Hours, STIR/SHAKEN spoofing, and CNAP commercial keywords without needing any API key.
+- **Optional Gemini AI boost:** Optionally enable Gemini AI risk classification with a strict 1.5-second timeout and instant automatic fallback to the local rule engine so calls are never delayed.
 
 ---
 
 ## Screenshots
 
-<div align="center">
-  <table>
-    <tr>
-      <td align="center">
-        <img src="docs/screenshots/01_home.png" alt="Phone & Recents" width="240" /><br />
-        <sub><b>Phone &amp; Recents</b></sub>
-      </td>
-      <td align="center">
-        <img src="docs/screenshots/02_incall.png" alt="Full-Screen Active Call" width="240" /><br />
-        <sub><b>Full-Screen In-Call UI</b></sub>
-      </td>
-      <td align="center">
-        <img src="docs/screenshots/03_recordings.png" alt="Private Recording Vault" width="240" /><br />
-        <sub><b>Recording Vault</b></sub>
-      </td>
-      <td align="center">
-        <img src="docs/screenshots/04_settings.png" alt="HyperShield & Settings" width="240" /><br />
-        <sub><b>HyperShield &amp; Settings</b></sub>
-      </td>
-    </tr>
-  </table>
-</div>
+| Filtering & Grouped History | Rules & Lists | Settings & HyperOS Guide |
+| :---: | :---: | :---: |
+| ![Filtering](docs/screenshots/01_filtering.png) | ![Rules and Lists](docs/screenshots/02_rules.png) | ![Settings](docs/screenshots/03_settings.png) |
 
 ---
 
 ## Key Features
 
-- **Full Default Phone & Caller ID Integration:** Operates simultaneously as your Default Phone app (`ROLE_DIALER` / `InCallService`) and Default Caller ID & Spam app (`ROLE_CALL_SCREENING` / `CallScreeningService`) with full lock-screen call display (`InCallActivity`).
-- **HyperShield Intelligent Call Filtering & Interactive Simulator (100% Free Offline + Optional Gemini AI):** Works **100% free and offline** out of the box using the local intelligent rule engine (STIR/SHAKEN anti-spoofing, hidden/private number rejection, international prefix filtering, Smart Quiet Hours with **Favorites & VIP bypass**, custom rules, and local Whitelist/Blacklist), with an **optional Google AI Studio Gemini API Key** setting in Privacy for cloud AI risk scoring, an **interactive incoming call filter simulator** with step-by-step trace, and a **grouped Filtered History** view with chronological per-number timelines.
-- **High-Clarity Call Recording Vault (HyperOS 4 Ready):** Captures incoming and outgoing calls via a dedicated foreground `AccessibilityService` + `AudioRecord` (`UNPROCESSED` source with automatic `VOICE_RECOGNITION` fallback), applying real-time 16-bit PCM Dynamic Range Compression & Auto-Leveling before AAC/M4A encoding.
-- **Built-In Vault Player & Security:** Stored privately inside app-local storage (hidden from public media galleries), locked behind **Biometric / PIN authentication**, with instant **Speaker / Earpiece output switching**, **+18 dB Voice Boost**, playback speed controls, file size/duration diagnostics, and secure `FileProvider` sharing.
-- **Full-Screen Active Call Controls:** Real-time call timer, live recording status indicator, DTMF keypad, Hold, Add Call, Conference Merge, audio route selector (*Bluetooth*, *Headset*, *Earpiece*, *Speaker*), and consolidated dynamic notifications.
-- **Modern Contacts, Account Sources & Smart Dialer:** Local contacts directory with bidirectional Android system sync and real deletion (`ContactsContract`), an **account/source selector** (*Google*, *Phone/Local*, *SIM*, *WhatsApp*), Favorites/VIP carousel, T9 dialpad, and zero-permission Android Photo Picker (`PickVisualMedia`).
-- **Native 10-Language Per-App Localization:** Built-in support for Android 13+ Per-App Language (`locales_config.xml`), CLDR grammatical plurals, and live configuration refresh without restarting the app.
+### 1. Filtering Dashboard (Main Tab)
+- **Live Protection Status & KPIs:** Instant visibility into active `ROLE_CALL_SCREENING` status alongside Blocked, Suspicious, and Allowed counters.
+- **Grouped Call History:** Incoming screened numbers are grouped by phone number and ordered by most recent attempt (`MAX(timestamp) DESC`), showing an attempt-count badge and a full chronological detail sheet per number.
+- **Interactive Call Simulator:** Test any phone number, CNAP label, or STIR/SHAKEN verification status directly in-app. Displays the verdict, triggered rule, and AI/local reasoning inline and persists the result to the Filtering history.
+- **Outgoing Calls Ignored:** `DIRECTION_OUTGOING` calls are always excluded from screening.
+
+### 2. Rules & Lists
+- **Blacklist & Whitelist:** Block repeat spammers or permanently trust important numbers with one tap.
+- **Smart Blocking Toggles:** Block hidden/private numbers, international numbers, unknown callers (not in your contacts), and STIR/SHAKEN failed spoofing attempts.
+- **Quiet Hours:** Silence unknown callers automatically during configurable sleep/focus schedules.
+- **Custom Prefix Rules:** Create wildcard rules (e.g., `+34 902*`, `800*`) with Allow, Warn, or Block actions.
+
+### 3. Settings & HyperOS Optimization
+- **One-Tap `ROLE_CALL_SCREENING` Activation:** Request Android's native Caller ID & Spam role cleanly.
+- **Optional Gemini AI & Offline Mode:** Toggle AI screening or run completely offline with zero network calls.
+- **Xiaomi HyperOS Quick Guide:** Direct shortcuts to Autostart and Battery Saver exclusions so HyperOS keeps `CallScreeningService` responsive in the background.
+- **10 Languages Supported:** English, Spanish, Portuguese, French, German, Italian, Simplified Chinese, Japanese, Korean, and Russian.
 
 ---
 
-## Permissions & Privacy
+## Minimal & Transparent Permissions
 
-HyperPhone is engineered with a **100% local-first privacy architecture**. Your contacts, call logs, custom blocking rules, reputation lists, and call recordings remain strictly on your device. No analytics trackers or cloud backups of your recordings exist.
+HyperShield requests only the bare minimum permissions required for silent call screening:
 
-| Permission | Purpose | Required / Optional |
-| :--- | :--- | :--- |
-| `READ_CONTACTS` / `WRITE_CONTACTS` | Sync and manage your local address book and identify known callers & VIPs. | Optional (Recommended) |
-| `CALL_PHONE` | Place outgoing calls directly from Recents, Contacts, or the Dialpad. | Required for Dialer |
-| `RECORD_AUDIO` | Capture voice audio for manual or automated call recordings. | Optional (Recording) |
-| `MODIFY_AUDIO_SETTINGS` | Route recording playback cleanly between Speaker and Earpiece. | Optional (Playback) |
-| `FOREGROUND_SERVICE` (`microphone`, `phoneCall`) | Keep active call handling and call recording reliable in the background on Android 14–16. | Required for Calls / Recording |
-| `POST_NOTIFICATIONS` | Display dynamic ongoing call controls and suspicious-call alerts. | Optional (Recommended) |
-| `USE_BIOMETRIC` | Unlock the Private Call Recording Vault using fingerprint or face authentication. | Optional (Vault Lock) |
-| `BIND_INCALL_SERVICE` / `BIND_SCREENING_SERVICE` | System roles allowing HyperPhone to manage calls and filter spam before ringing. | System Role |
-| `BIND_ACCESSIBILITY_SERVICE` | Required on Xiaomi/HyperOS to capture call audio during active calls. **Does not read screen content or UI data.** | Optional (HyperOS Recording) |
-| `INTERNET` | Used only if you explicitly invoke optional AI risk diagnostics; core screening works 100% offline with local heuristics. | Optional |
+| Permission | Purpose | Required? |
+| :--- | :--- | :---: |
+| `BIND_SCREENING_SERVICE` (`ROLE_CALL_SCREENING`) | Allows Android to delegate incoming call evaluation to HyperShield silently. | Yes |
+| `READ_CONTACTS` | Strictly **read-only** lookup via `ContactsContract.PhoneLookup` so saved contacts are recognized as safe. Never writes or exports contacts. | Recommended |
+| `POST_NOTIFICATIONS` | Displays non-intrusive alerts when a suspicious or blocked call is intercepted. | Optional |
+| `INTERNET` | Used solely when optional Gemini AI screening is enabled. Not used in offline mode. | Optional |
 
-> **Zero Broad Storage Permissions:** HyperPhone uses the modern Android Photo Picker (`PickVisualMedia`) for contact avatars and never requests `READ_EXTERNAL_STORAGE` or `READ_MEDIA_IMAGES`.
+> **What HyperShield NEVER requests:** No `CALL_PHONE`, no `WRITE_CONTACTS`, no `RECORD_AUDIO`, no `READ_CALL_LOG`, no Accessibility Service, and no foreground call-recording services.
 
 ---
 
-## Installation & Requirements
+## Architecture
 
-- **Minimum OS:** Android 7.0 (API 24)
-- **Recommended OS:** Android 13 – Android 16 & **Xiaomi HyperOS 4**
-- **Download APK:** Get the latest signed release from [**GitHub Releases**](https://github.com/rachosol/HyperPhone/releases).
-
-### First-Time Setup (Android & Xiaomi HyperOS 4)
-1. Open **HyperPhone → Settings (Shield tab)** and grant the **Default Phone App** and **Caller ID & Spam App** roles.
-2. *(Xiaomi / HyperOS 4 Call Recording)* Before enabling the **HyperPhone Call Recording** accessibility service, open **Settings → Apps → Manage apps → HyperPhone → ⋮ (top right) → Allow restricted settings**, then enable the service in **Accessibility → Downloaded apps**.
-3. *(Optional)* Disable battery restrictions (*No restrictions* + *Autostart*) on HyperOS so incoming call screening and recording are never killed by the system.
-
-### Build from Source
-```bash
-# Build debug APK
-gradle :app:assembleDebug
-
-# Run unit & Robolectric localization/audio tests
-gradle :app:testDebugUnitTest
+```text
+app/src/main/java/com/rachosol/hypershield/
+├── HyperShieldApp.kt                 # Notification channel setup & app initialization
+├── MainActivity.kt                   # Adaptive 3-tab NavigationBar / NavigationRail host
+├── ai/
+│   ├── AppCheckConfig.kt             # Firebase App Check integration
+│   └── GeminiCallRiskClassifier.kt   # Optional Gemini AI (1.5s timeout + offline fallback)
+├── data/
+│   ├── local/                        # Room DB (CallLogEntity, SmartBlockRuleEntity, SpamReputationEntity)
+│   ├── preferences/                  # DataStore PrivacyPreferences
+│   └── repository/                   # HyperShieldRepository & 8-step screening pipeline
+├── service/
+│   └── HyperCallScreeningService.kt  # Official Android CallScreeningService
+└── ui/
+    ├── HyperShieldViewModel.kt       # Unidirectional state & simulator execution
+    ├── components/                   # Reusable Material 3 cards & DeveloperCreditsFooterCard
+    ├── screens/                      # FilteringScreen, RulesAndListsScreen, SettingsScreen
+    └── theme/                        # Material 3 Color, Typography & HyperShieldTheme
 ```
 
 ---
 
-## Architecture & Tech Stack
+## Build & Testing
 
-- **Language & Concurrency:** Kotlin, Kotlin Coroutines & `StateFlow` (MVVM architecture)
-- **UI Framework:** Jetpack Compose, Material Design 3 (Adaptive Bottom Bar / Navigation Rail), Navigation Compose, Coil Compose
-- **Local Persistence:** Room (`HyperDatabase` with KSP) & Jetpack DataStore (`PrivacyPreferences`)
-- **Android System & Audio APIs:** `InCallService`, `CallScreeningService`, `AccessibilityService`, `RoleManager`, `AudioRecord` + real-time 16-bit PCM DSP Compressor/Limiter, `MediaCodec` / `MediaMuxer` (AAC `.m4a`), `LoudnessEnhancer`, `BiometricPrompt`, `FileProvider`, `PickVisualMedia`
-- **Testing:** JUnit 4, Robolectric, Coroutines Test
+```bash
+# Clone repository
+git clone https://github.com/rachosol/HyperShield.git
+cd HyperShield
 
-```text
-app/src/main/java/com/rachosol/hyperphone/
-├── HyperPhoneApp.kt              # App container, notification channels & live locale refresh
-├── MainActivity.kt                  # Edge-to-edge M3 scaffold, dial intents & adaptive navigation
-├── InCallActivity.kt                # Full-screen lock-screen active call activity
-├── ai/                              # Optional risk classifier & locale-aware region inference
-├── audio/                           # CallAudioManager & EnhancedAudioRecordBackend (PCM DSP + AAC)
-├── data/                            # Room DB, DAOs, DataStore preferences & ContactsContract sync
-├── service/                         # HyperInCallService, HyperCallScreeningService & Accessibility recorder
-└── ui/                              # ViewModel, Compose screens (Recents, History, Contacts, Vault, Settings)
+# Restore local debug keystore (required once after cloning)
+tr -d '\n\r ' < debug.keystore.base64 | base64 --decode > debug.keystore
+
+# Build debug APK
+./gradlew :app:assembleDebug
+
+# Run unit, Robolectric & lint checks
+./gradlew :app:testDebugUnitTest :app:lintDebug
+
+# Regenerate README screenshots with Roborazzi
+./gradlew :app:recordRoborazziDebug --tests "com.rachosol.hypershield.ScreenshotGeneratorTest"
 ```
 
 ---
 
 ## Author & License
 
-Created by **Ramiro Choperena** — [github.com/rachosol](https://github.com/rachosol)
-
-Repository: [github.com/rachosol/HyperPhone](https://github.com/rachosol/HyperPhone)
-
-Licensed under the **MIT License**. See [LICENSE](LICENSE) for details.
+Developed by **Ramiro Choperena**
+Repository: [https://github.com/rachosol/HyperShield](https://github.com/rachosol/HyperShield)

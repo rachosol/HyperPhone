@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HyperPhone</string>
+    <string name="app_name">HyperShield</string>
     <string name="nav_recents">通话记录</string>
     <string name="nav_contacts">联系人</string>
     <string name="nav_recordings">通话录音</string>
@@ -36,7 +36,7 @@
     <string name="recents_clear_logs">清空记录</string>
     <string name="recents_open_dialpad">打开拨号盘</string>
     <string name="recents_banner_title">智能响铃前筛选</string>
-    <string name="recents_banner_desc">在手机响铃前，HyperPhone 会先询问对方是谁及来电原因，供您决定接听、拒接或转入语音信箱。</string>
+    <string name="recents_banner_desc">在手机响铃前，HyperShield 会先询问对方是谁及来电原因，供您决定接听、拒接或转入语音信箱。</string>
     <string name="recents_banner_cta">立即测试筛选</string>
     <string name="recents_empty_title">暂无通话记录</string>
     <string name="recents_empty_desc">使用拨号盘拨打电话。所有来电、筛选和拦截记录都会显示在此处。</string>
@@ -179,15 +179,15 @@
     <string name="privacy_banner_cd">HyperShield 隐私护盾</string>
     <string name="privacy_role_active">系统来电筛选已启用</string>
     <string name="privacy_role_ready">系统来电筛选待启用</string>
-    <string name="privacy_role_active_desc">HyperPhone 通过 CallScreeningService 与 STIR/SHAKEN 在响铃前拦截未知来电。</string>
-    <string name="privacy_role_ready_desc">将 HyperPhone 设为系统来电识别与骚扰拦截应用，即可全面筛选所有系统来电。</string>
+    <string name="privacy_role_active_desc">HyperShield 通过 CallScreeningService 与 STIR/SHAKEN 在响铃前拦截未知来电。</string>
+    <string name="privacy_role_ready_desc">将 HyperShield 设为系统来电识别与骚扰拦截应用，即可全面筛选所有系统来电。</string>
     <string name="privacy_role_activate_btn">设为系统来电筛选器</string>
     <string name="privacy_dialer_active">默认电话应用已激活</string>
     <string name="privacy_dialer_activate_btn">设为默认电话应用</string>
     <string name="privacy_test_prering_btn">测试响铃前筛选</string>
     <string name="channel_incoming_call_name">来电</string>
     <string name="notif_incoming_call_title">来电</string>
-    <string name="notif_incoming_call_body">打开 HyperPhone 管理通话</string>
+    <string name="notif_incoming_call_body">打开 HyperShield 管理通话</string>
     <string name="privacy_ios_section">响铃前筛选（iOS 风格）</string>
     <string name="privacy_ask_before_ring">响铃前询问来电者身份</string>
     <string name="privacy_ask_before_ring_desc">在手机响铃前实时询问对方姓名和来电事由</string>
@@ -390,7 +390,7 @@
     <string name="confirm_delete_reputation_msg">确定要将 %1$s 从黑白名单中移除吗？此操作无法撤销。</string>
 
     <string name="default_apps_section_title">默认应用</string>
-    <string name="default_apps_section_desc">将 HyperPhone 设为系统默认电话应用和骚扰拦截服务。</string>
+    <string name="default_apps_section_desc">将 HyperShield 设为系统默认电话应用和骚扰拦截服务。</string>
     <string name="default_app_dialer_title">电话应用（拨号）</string>
     <string name="default_app_screening_title">来电识别与骚扰拦截</string>
     <string name="default_app_status_default">已设为默认</string>
@@ -425,14 +425,14 @@
     <string name="notif_recording_title">正在录音</string>
     <string name="notif_recording_body">正在录制与 %1$s 的通话音频</string>
     <string name="msg_record_wait_active">仅在通话接通后才能开始录音</string>
-    <string name="accessibility_service_label">HyperPhone 通话录音服务</string>
+    <string name="accessibility_service_label">HyperShield 通话录音服务</string>
     <string name="accessibility_service_summary">在小米/HyperOS 上启用通话录音，不读取任何屏幕内容</string>
-    <string name="accessibility_service_description">允许 HyperPhone 在 HyperOS 和 Android 通话期间后台录制语音音频，不读取窗口内容。</string>
+    <string name="accessibility_service_description">允许 HyperShield 在 HyperOS 和 Android 通话期间后台录制语音音频，不读取窗口内容。</string>
     <string name="accessibility_recording_title">通话录音无障碍权限</string>
     <string name="accessibility_recording_status_active">已开启</string>
     <string name="accessibility_recording_status_inactive">未开启 • HyperOS 必需</string>
-    <string name="accessibility_recording_desc">请在“无障碍”中开启“HyperPhone 通话录音服务”，以允许 HyperOS 在通话期间采集音频。</string>
-    <string name="hyperos_restricted_settings_guide">HyperOS 4 重要提示：开启无障碍开关前，请先前往 设置 &gt; 应用设置 &gt; 应用管理 &gt; HyperPhone &gt; 右上角三点 (⋮) &gt;“允许受限设置”。</string>
+    <string name="accessibility_recording_desc">请在“无障碍”中开启“HyperShield 通话录音服务”，以允许 HyperOS 在通话期间采集音频。</string>
+    <string name="hyperos_restricted_settings_guide">HyperOS 4 重要提示：开启无障碍开关前，请先前往 设置 &gt; 应用设置 &gt; 应用管理 &gt; HyperShield &gt; 右上角三点 (⋮) &gt;“允许受限设置”。</string>
     <string name="accessibility_recording_enable_btn">打开无障碍</string>
     <string name="accessibility_recording_manage_btn">无障碍设置</string>
     <string name="accessibility_open_app_info_btn">应用详情</string>
@@ -444,7 +444,7 @@
     <string name="playback_voice_boost_on">增强 +18 dB</string>
     <string name="playback_voice_boost_cd">切换额外人声增强 (+18 dB)</string>
     <string name="credits_created_by">由 Ramiro Choperena 创建</string>
-    <string name="credits_open_github_cd">在 GitHub 上打开 HyperPhone 代码库</string>
+    <string name="credits_open_github_cd">在 GitHub 上打开 HyperShield 代码库</string>
 
     <!-- Ongoing Call Notifications -->
     <string name="channel_ongoing_call_name">正在进行的通话</string>
@@ -516,9 +516,9 @@
     <string name="contacts_sources_apply_sync">同步所选账户</string>
     <string name="contacts_sources_empty">尚未检测到设备账户。请授予联系人权限或点击同步。</string>
     <string name="detail_source_account">账户 / 来源</string>
-    <string name="msg_contact_deleted_system">已从 HyperPhone 和 Android 设备删除联系人</string>
+    <string name="msg_contact_deleted_system">已从 HyperShield 和 Android 设备删除联系人</string>
     <string name="msg_contact_deleted_local_only">仅从本地删除（授予写入联系人权限以同时从 Android 删除）</string>
-    <string name="confirm_delete_contact_system_msg">确定要删除 %1$s 吗？系统将同时从 HyperPhone 和 Android 系统通讯录中删除，防止同步后再次出现。</string>
+    <string name="confirm_delete_contact_system_msg">确定要删除 %1$s 吗？系统将同时从 HyperShield 和 Android 系统通讯录中删除，防止同步后再次出现。</string>
 
     <string name="sim_dialog_title">来电过滤模拟器</string>
     <string name="sim_dialog_desc">通过真实 HyperShield 拦截流程模拟来电，逐步查看每条规则与 Gemini AI 判定结果，并可选择保存到已过滤记录。</string>
@@ -571,9 +571,28 @@
     <string name="sim_detail_gemini_no_key_offline">未配置 API 密钥 — 正在使用免费离线本地智能规则引擎</string>
     <string name="privacy_gemini_api_key_title">Gemini API 密钥（可选）</string>
     <string name="privacy_gemini_api_key_hint">粘贴您的免费 Google AI Studio 密钥</string>
-    <string name="privacy_gemini_api_key_note">留空即可使用本地智能规则引擎，100% 免费且无需联网运行 HyperShield。</string>
+    <string name="privacy_gemini_api_key_note" formatted="false">留空即可使用本地智能规则引擎，100% 免费且无需联网运行 HyperShield。</string>
     <string name="privacy_gemini_api_key_status_offline">免费离线模式 • 本地规则</string>
     <string name="privacy_gemini_api_key_status_configured">自定义 Gemini 密钥已保存在本地</string>
     <string name="privacy_gemini_api_key_clear_btn">清除密钥</string>
     <string name="cd_toggle_api_key_visibility">显示或隐藏 API 密钥</string>
+
+    <!-- HyperShield 3标签独立拦截 -->
+    <string name="nav_rules">规则</string>
+    <string name="nav_settings">设置</string>
+    <string name="rules_screen_title">规则与名单</string>
+    <string name="rules_screen_subtitle">黑名单、白名单与智能拦截</string>
+    <string name="settings_screen_title">设置</string>
+    <string name="settings_screen_subtitle">系统来电识别、可选 AI 与 HyperOS</string>
+    <string name="reputation_add_btn">添加号码</string>
+    <string name="reputation_add_dialog_title">添加到黑名单 / 白名单</string>
+    <string name="reputation_number_label">电话号码或号段前缀</string>
+    <string name="reputation_reason_label">备注（可选）</string>
+    <string name="reputation_list_type_label">名单类型：</string>
+    <string name="reputation_empty_desc">您拦截或标记为安全的号码会显示在此处。</string>
+    <string name="filtering_contacts_perm_banner">授予通讯录只读权限，以便 HyperShield 自动识别已保存联系人为安全来电。</string>
+    <string name="filtering_grant_btn">授权</string>
+    <string name="sim_detail_gemini_timeout">Gemini 超时（1.5秒）— 正在使用本地智能规则</string>
+    <string name="privacy_allow_contacts_quiet">允许已保存联系人</string>
+    <string name="privacy_allow_contacts_quiet_desc">静音时段内，通讯录联系人仍可正常响铃</string>
 </resources>
