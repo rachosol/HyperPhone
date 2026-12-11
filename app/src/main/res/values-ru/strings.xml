@@ -653,4 +653,12 @@
     <string name="sim_detail_gemini_timeout">Тайм-аут Gemini (1,5с) — используется локальная эвристика</string>
     <string name="privacy_allow_contacts_quiet">Разрешить сохранённые контакты</string>
     <string name="privacy_allow_contacts_quiet_desc">Контакты из адресной книги продолжат звонить в тихие часы</string>
+
+    <!-- Краткое руководство по бесплатному API-ключу Gemini -->
+    <string name="gemini_api_key_guide_title">Как получить бесплатный API-ключ?</string>
+    <string name="gemini_api_key_guide_step_1">1. Откройте aistudio.google.com/app/apikey и войдите в аккаунт Google.</string>
+    <string name="gemini_api_key_guide_step_2">2. Нажмите «Create API key» и создайте ключ в новом или существующем проекте.</string>
+    <string name="gemini_api_key_guide_step_3">3. Скопируйте созданный ключ (начинается с AIzaSy…) и вставьте в поле выше.</string>
+    <string name="gemini_api_key_guide_step_4" formatted="false">4. 100% Бесплатно: пока вы не включите оплату (Set up billing), ключ работает бесплатно без банковской карты. Если оставить поле пустым, HyperShield будет фильтровать все звонки локально и без интернета.</string>
+    <string name="gemini_api_key_get_free_btn">Получить бесплатный API-ключ</string>
 </resources>

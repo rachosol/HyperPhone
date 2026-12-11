@@ -50,6 +50,20 @@
 
 ---
 
+## 🤖 Análisis IA Opcional (API Key gratuita de Gemini)
+
+Por defecto, **HyperShield** funciona **100 % offline y gratis** mediante su motor local de reglas inteligentes (prefijos personalizados, lista negra/blanca, bloqueo de números ocultos e internacionales, verificación STIR/SHAKEN y palabras clave CNAP).
+
+Si deseas potenciar opcionalmente el análisis contextual con Gemini IA, puedes configurar tu propia clave gratuita en 3 pasos:
+
+1. Abre [Google AI Studio](https://aistudio.google.com/app/apikey) e inicia sesión con tu cuenta de Google.
+2. Pulsa **"Create API key"** (Crear clave de API) y elige crearla en un proyecto nuevo o existente.
+3. Copia la clave generada (`AIzaSy...`) y pégala en **Ajustes → API Key de Gemini** dentro de HyperShield.
+
+> **100 % Gratis y Privado:** Mientras no actives la facturación (*Set up billing*), la clave funciona en el nivel gratuito sin costo ni tarjeta de crédito. Tu clave se guarda **únicamente de forma local en tu dispositivo** y nunca se comparte con terceros.
+
+---
+
 ## Permisos Mínimos y Transparentes
 
 HyperShield solicita estrictamente los permisos indispensables para el filtrado silencioso:

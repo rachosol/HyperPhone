@@ -595,4 +595,12 @@
     <string name="sim_detail_gemini_timeout">Gemini タイムアウト（1.5秒）— ローカル判定を使用中</string>
     <string name="privacy_allow_contacts_quiet">登録済み連絡先を許可</string>
     <string name="privacy_allow_contacts_quiet_desc">おやすみ時間中でも連絡先からの着信は通常通り鳴ります</string>
+
+    <!-- 無料 Gemini API キー取得ガイド -->
+    <string name="gemini_api_key_guide_title">無料 API キーの取得方法は？</string>
+    <string name="gemini_api_key_guide_step_1">1. aistudio.google.com/app/apikey を開き、Google アカウントでログインします。</string>
+    <string name="gemini_api_key_guide_step_2">2. 「Create API key」ボタンを押し、新規または既存のプロジェクトで作成します。</string>
+    <string name="gemini_api_key_guide_step_3">3. 生成されたキー（AIzaSy… で始まる文字列）をコピーして上の欄に貼り付けます。</string>
+    <string name="gemini_api_key_guide_step_4" formatted="false">4. 100% 無料：請求設定（Set up billing）を有効にしない限り、クレジットカード不要・無料で利用できます。空欄のままでも HyperShield はローカル・オフラインで全着信をフィルタリングします。</string>
+    <string name="gemini_api_key_get_free_btn">無料 API キーを取得</string>
 </resources>

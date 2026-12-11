@@ -36,6 +36,20 @@
 
 ---
 
+## 🤖 Analyse IA Optionnelle (Clé API Gemini gratuite)
+
+Par défaut, **HyperShield** fonctionne **100 % hors ligne et gratuitement** grâce à son moteur local de règles intelligentes (préfixes, liste noire/blanche, STIR/SHAKEN et mots-clés commerciaux).
+
+Pour enrichir l'analyse contextuelle de façon optionnelle avec votre propre clé gratuite :
+
+1. Ouvrez [Google AI Studio](https://aistudio.google.com/app/apikey) et connectez-vous avec votre compte Google.
+2. Cliquez sur **« Create API key »** et créez-la dans un projet nouveau ou existant.
+3. Copiez la clé générée (`AIzaSy...`) et collez-la dans **Paramètres → Clé API Gemini** dans HyperShield.
+
+> **100 % Gratuit et Privé :** Tant que vous n'activez pas la facturation (*Set up billing*), la clé reste gratuite sans carte bancaire. Elle est enregistrée **uniquement en local sur votre appareil**.
+
+---
+
 ## Permissions Minimales et Transparentes
 
 | Permission | Rôle | Requise ? |

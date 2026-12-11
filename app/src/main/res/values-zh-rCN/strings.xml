@@ -595,4 +595,12 @@
     <string name="sim_detail_gemini_timeout">Gemini 超时（1.5秒）— 正在使用本地智能规则</string>
     <string name="privacy_allow_contacts_quiet">允许已保存联系人</string>
     <string name="privacy_allow_contacts_quiet_desc">静音时段内，通讯录联系人仍可正常响铃</string>
+
+    <!-- 免费 Gemini API 密钥快速指南 -->
+    <string name="gemini_api_key_guide_title">如何获取免费 API 密钥？</string>
+    <string name="gemini_api_key_guide_step_1">1. 打开 aistudio.google.com/app/apikey 并使用您的 Google 账号登录。</string>
+    <string name="gemini_api_key_guide_step_2">2. 点击「Create API key」按钮，选择在新项目或现有项目中创建。</string>
+    <string name="gemini_api_key_guide_step_3">3. 复制生成的密钥（以 AIzaSy… 开头）并粘贴到上方输入框中。</string>
+    <string name="gemini_api_key_guide_step_4" formatted="false">4. 100% 免费：只要不启用结算（Set up billing），即可在免费额度内使用，无需绑定信用卡。若不填写，HyperShield 将完全在本地离线过滤所有来电。</string>
+    <string name="gemini_api_key_get_free_btn">免费获取 API 密钥</string>
 </resources>

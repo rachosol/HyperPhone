@@ -57,6 +57,8 @@ class LocalizationRobolectricTest {
           localizedContext.getString(R.string.settings_screen_title),
           localizedContext.getString(R.string.credits_created_by),
           localizedContext.getString(R.string.credits_open_github_cd),
+          localizedContext.getString(R.string.gemini_api_key_guide_title),
+          localizedContext.getString(R.string.gemini_api_key_get_free_btn),
         )
       for (value in keyStrings) {
         assertTrue("Blank string in locale $locale", value.isNotBlank())

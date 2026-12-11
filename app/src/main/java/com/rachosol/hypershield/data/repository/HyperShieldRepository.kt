@@ -788,7 +788,7 @@ class HyperShieldRepository(
                 else ->
                   context.getString(
                     R.string.sim_detail_gemini_fallback,
-                    failure?.localizedMessage?.take(80)
+                    failure?.localizedMessage?.take(160)
                       ?: context.getString(R.string.ai_error_generic),
                   )
               }

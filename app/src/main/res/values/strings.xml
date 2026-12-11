@@ -636,4 +636,13 @@
     <string name="sim_detail_gemini_timeout">Gemini timed out (1.5s) — using local heuristic</string>
     <string name="privacy_allow_contacts_quiet">Allow saved contacts</string>
     <string name="privacy_allow_contacts_quiet_desc">Saved contacts still ring normally during Quiet Hours</string>
+
+    <!-- Free Gemini API Key Quick Guide -->
+    <string name="gemini_api_key_studio_url" translatable="false">https://aistudio.google.com/app/apikey</string>
+    <string name="gemini_api_key_guide_title">How to get your free API key?</string>
+    <string name="gemini_api_key_guide_step_1">1. Open aistudio.google.com/app/apikey and sign in with your Google account.</string>
+    <string name="gemini_api_key_guide_step_2">2. Tap \"Create API key\" and choose to create it in a new or existing project.</string>
+    <string name="gemini_api_key_guide_step_3">3. Copy the generated key (starts with AIzaSy…) and paste it in the field above.</string>
+    <string name="gemini_api_key_guide_step_4" formatted="false">4. 100% Free: As long as you don\'t enable \"Set up billing\", the key works on the free tier at no cost and with no credit card. If you prefer not to use it, leave it empty and HyperShield will filter all calls locally offline.</string>
+    <string name="gemini_api_key_get_free_btn">Get free API Key</string>
 </resources>

@@ -541,7 +541,8 @@ fun AiDiagnosticTestDialog(
                     ScreeningStepOutcome.MATCHED_ALLOW -> HyperEmerald
                     ScreeningStepOutcome.ERROR -> HyperAmber
                     ScreeningStepOutcome.PASSED -> MaterialTheme.colorScheme.onSurfaceVariant
-                    ScreeningStepOutcome.SKIPPED -> MaterialTheme.colorScheme.outline
+                    ScreeningStepOutcome.SKIPPED ->
+                      MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
                   }
                 Surface(
                   shape = RoundedCornerShape(10.dp),

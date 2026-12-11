@@ -308,8 +308,55 @@ class HyperShieldEngineRobolectricTest {
     composeRule.onNodeWithTag("activate_call_screening_role_button").assertIsDisplayed()
     composeRule
       .onNodeWithTag("settings_screen_list")
+      .performScrollToNode(hasTestTag("gemini_api_key_guide_toggle"))
+    composeRule.onNodeWithTag("gemini_api_key_guide_toggle").assertIsDisplayed().performClick()
+    composeRule
+      .onNodeWithTag("gemini_api_key_guide_steps", useUnmergedTree = true)
+      .assertIsDisplayed()
+    composeRule
+      .onNodeWithTag("settings_screen_list")
+      .performScrollToNode(hasTestTag("gemini_api_key_get_free_button"))
+    composeRule.onNodeWithTag("gemini_api_key_get_free_button").assertIsDisplayed()
+    composeRule
+      .onNodeWithTag("settings_screen_list")
       .performScrollToNode(hasTestTag("test_ai_filter_button"))
     composeRule.onNodeWithTag("test_ai_filter_button").performClick()
     composeRule.onNodeWithTag("ai_simulator_dialog").assertIsDisplayed()
+  }
+
+  @Test
+  fun geminiClassifierUsesActiveModelsAndSkipsThoughtParts() {
+    val classifier = GeminiCallRiskClassifier(context)
+    val candidates = GeminiCallRiskClassifier.SCREENING_MODEL_CANDIDATES
+    assertTrue(candidates.isNotEmpty())
+    assertTrue(candidates.none { it.modelId.contains("2.5") || it.modelId.contains("2.0") })
+    assertEquals("gemini-3.5-flash-lite", candidates.first().modelId)
+
+    val payload = org.json.JSONObject(classifier.buildRestRequestBody("test prompt", thinkingLevel = "minimal"))
+    val genConfig = payload.getJSONObject("generationConfig")
+    assertEquals("minimal", genConfig.getJSONObject("thinkingConfig").getString("thinkingLevel"))
+    assertEquals("application/json", genConfig.getString("responseMimeType"))
+
+    val rawWithThought =
+      """
+      {
+        "candidates": [
+          {
+            "content": {
+              "parts": [
+                { "thought": true, "text": "Internal reasoning..." },
+                { "text": "{\"riskLevel\":\"HIGH\",\"category\":\"Spam\",\"reason\":\"Telemarketing\"}" }
+              ]
+            }
+          }
+        ]
+      }
+      """
+        .trimIndent()
+    val extracted = classifier.extractTextFromRestResponse(rawWithThought)
+    val parsed = classifier.parseJsonResult(extracted, fromAi = true)
+    assertEquals(RiskLevel.HIGH, parsed.riskLevel)
+    assertEquals("Spam", parsed.category)
+    assertTrue(parsed.fromAi)
   }
 }

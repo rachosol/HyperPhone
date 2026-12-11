@@ -608,4 +608,12 @@
     <string name="sim_detail_gemini_timeout">Gemini-Zeitüberschreitung (1,5s) — lokale Heuristik aktiv</string>
     <string name="privacy_allow_contacts_quiet">Gespeicherte Kontakte zulassen</string>
     <string name="privacy_allow_contacts_quiet_desc">Gespeicherte Kontakte klingeln auch während der Ruhezeiten normal</string>
+
+    <!-- Kurzanleitung für kostenlosen Gemini API-Schlüssel -->
+    <string name="gemini_api_key_guide_title">Wie erhalte ich meinen kostenlosen API-Schlüssel?</string>
+    <string name="gemini_api_key_guide_step_1">1. Öffnen Sie aistudio.google.com/app/apikey und melden Sie sich mit Ihrem Google-Konto an.</string>
+    <string name="gemini_api_key_guide_step_2">2. Tippen Sie auf \"Create API key\" und wählen Sie ein neues oder bestehendes Projekt.</string>
+    <string name="gemini_api_key_guide_step_3">3. Kopieren Sie den erzeugten Schlüssel (beginnt mit AIzaSy…) und fügen Sie ihn oben ein.</string>
+    <string name="gemini_api_key_guide_step_4" formatted="false">4. 100 % Kostenlos: Solange Sie keine Abrechnung (Set up billing) aktivieren, funktioniert der Schlüssel gratis ohne Kreditkarte. Lassen Sie das Feld leer, wenn HyperShield alle Anrufe lokal und offline filtern soll.</string>
+    <string name="gemini_api_key_get_free_btn">Kostenlosen API-Schlüssel holen</string>
 </resources>

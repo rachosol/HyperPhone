@@ -55,6 +55,20 @@
 
 ---
 
+## 🤖 Optional AI Analysis (Free Gemini API Key)
+
+By default, **HyperShield** works **100% offline and free** using its local intelligent rule engine (custom prefixes, Blacklist/Whitelist, hidden/international blocking, STIR/SHAKEN verification, and commercial CNAP keywords).
+
+If you want to optionally enhance contextual spam detection with Gemini AI, you can configure your own free personal key in 3 quick steps:
+
+1. Open [Google AI Studio](https://aistudio.google.com/app/apikey) and sign in with your Google account.
+2. Click **"Create API key"** and create it in a new or existing project.
+3. Copy the generated key (`AIzaSy...`) and paste it in **Settings → Gemini API Key** inside HyperShield.
+
+> **100% Free & Private:** As long as you do not enable billing (*Set up billing*), Google AI Studio works on the free tier with no credit card required. Your API key is stored **strictly locally on your device** and is never shared with any third party.
+
+---
+
 ## Minimal & Transparent Permissions
 
 HyperShield requests only the bare minimum permissions required for silent call screening:

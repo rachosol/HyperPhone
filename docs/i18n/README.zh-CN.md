@@ -36,6 +36,20 @@
 
 ---
 
+## 🤖 可选 AI 智能分析（免费 Gemini API 密钥）
+
+默认情况下，**HyperShield** 通过本地智能规则引擎 **100% 离线且免费**运行（支持自定义前缀、黑白名单、STIR/SHAKEN 校验与商业关键词识别）。
+
+如需可选启用 Gemini AI 上下文分析，仅需 3 步即可配置您自己的免费密钥：
+
+1. 打开 [Google AI Studio](https://aistudio.google.com/app/apikey) 并使用您的 Google 账号登录。
+2. 点击 **「Create API key」** 按钮，在新项目或现有项目中生成密钥。
+3. 复制生成的密钥（`AIzaSy...`），粘贴到 HyperShield 的 **设置 → Gemini API 密钥** 中。
+
+> **100% 免费且隐私安全：** 只要不开启结算（*Set up billing*），即可零费用、免信用卡在免费额度内使用。您的 API 密钥**仅保存在设备本地**，绝不上传或共享。
+
+---
+
 ## 最小化透明权限说明
 
 | 权限 | 用途 | 是否必需 |

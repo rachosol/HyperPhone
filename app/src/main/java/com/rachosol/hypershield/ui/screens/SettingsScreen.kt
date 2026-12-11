@@ -9,6 +9,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -30,8 +31,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.PlayArrow
@@ -52,6 +57,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -495,12 +501,88 @@ private fun GeminiApiKeySettingsPanel(
         modifier = Modifier.fillMaxWidth().testTag("gemini_api_key_input"),
       )
 
+      val context = LocalContext.current
+      val studioUrl = stringResource(R.string.gemini_api_key_studio_url)
+      var guideExpanded by remember { mutableStateOf(false) }
+
       Text(
         text = stringResource(R.string.privacy_gemini_api_key_note),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.testTag("gemini_api_key_offline_note"),
       )
+
+      // Collapsible 4-step quick guide for obtaining a free Google AI Studio API Key
+      Surface(
+        onClick = { guideExpanded = !guideExpanded },
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier =
+          Modifier.fillMaxWidth()
+            .minimumInteractiveComponentSize()
+            .testTag("gemini_api_key_guide_toggle"),
+      ) {
+        Column(
+          modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Icon(
+              imageVector = Icons.AutoMirrored.Filled.HelpOutline,
+              contentDescription = null,
+              tint = HyperBlue,
+              modifier = Modifier.size(18.dp),
+            )
+            Text(
+              text = stringResource(R.string.gemini_api_key_guide_title),
+              style = MaterialTheme.typography.labelLarge,
+              fontWeight = FontWeight.SemiBold,
+              color = MaterialTheme.colorScheme.onSurface,
+              modifier = Modifier.weight(1f),
+            )
+            Icon(
+              imageVector = if (guideExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+              contentDescription = stringResource(R.string.gemini_api_key_guide_title),
+              tint = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.size(20.dp),
+            )
+          }
+
+          AnimatedVisibility(visible = guideExpanded) {
+            Column(
+              modifier = Modifier.fillMaxWidth().padding(top = 2.dp).testTag("gemini_api_key_guide_steps"),
+              verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+              HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+              Text(
+                text = stringResource(R.string.gemini_api_key_guide_step_1),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              Text(
+                text = stringResource(R.string.gemini_api_key_guide_step_2),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              Text(
+                text = stringResource(R.string.gemini_api_key_guide_step_3),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              Text(
+                text = stringResource(R.string.gemini_api_key_guide_step_4),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+          }
+        }
+      }
 
       FlowRow(
         modifier = Modifier.fillMaxWidth(),
@@ -515,6 +597,20 @@ private fun GeminiApiKeySettingsPanel(
         ) {
           Text(stringResource(R.string.action_save))
         }
+        FilledTonalButton(
+          onClick = { openExternalUrl(context, studioUrl) },
+          shape = RoundedCornerShape(12.dp),
+          contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+          modifier = Modifier.testTag("gemini_api_key_get_free_button"),
+        ) {
+          Icon(
+            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+          )
+          Spacer(Modifier.width(6.dp))
+          Text(stringResource(R.string.gemini_api_key_get_free_btn))
+        }
         if (hasSavedKey || draftApiKey.isNotBlank()) {
           OutlinedButton(
             onClick = onClear,
@@ -526,6 +622,18 @@ private fun GeminiApiKeySettingsPanel(
         }
       }
     }
+  }
+}
+
+internal fun openExternalUrl(context: Context, url: String) {
+  try {
+    val intent =
+      Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
+    context.startActivity(intent)
+  } catch (_: Exception) {
+    // Gracefully ignore when no browser activity is installed on the device
   }
 }
 

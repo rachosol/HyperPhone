@@ -36,6 +36,20 @@
 
 ---
 
+## 🤖 Optionale KI-Analyse (Kostenloser Gemini API-Schlüssel)
+
+Standardmäßig arbeitet **HyperShield** **100 % offline und kostenlos** mit seiner lokalen Regel-Engine (Vorwahlen, Sperr-/Positivliste, STIR/SHAKEN und kommerzielle Schlüsselwörter).
+
+Um die kontextbezogene Erkennung optional mit einem eigenen kostenlosen Schlüssel zu erweitern:
+
+1. Öffnen Sie [Google AI Studio](https://aistudio.google.com/app/apikey) und melden Sie sich mit Ihrem Google-Konto an.
+2. Klicken Sie auf **„Create API key“** und wählen Sie ein neues oder bestehendes Projekt.
+3. Kopieren Sie den Schlüssel (`AIzaSy...`) und fügen Sie ihn unter **Einstellungen → Gemini API-Schlüssel** in HyperShield ein.
+
+> **100 % Kostenlos & Privat:** Solange Sie keine Abrechnung (*Set up billing*) aktivieren, bleibt die Nutzung ohne Kreditkarte kostenlos. Ihr Schlüssel wird **ausschließlich lokal auf Ihrem Gerät** gespeichert.
+
+---
+
 ## Minimale & Transparente Berechtigungen
 
 | Berechtigung | Zweck | Erforderlich? |

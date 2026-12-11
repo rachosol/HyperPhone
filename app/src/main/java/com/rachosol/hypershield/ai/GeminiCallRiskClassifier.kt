@@ -58,7 +58,12 @@ class GeminiCallRiskClassifier(private val context: Context) {
       }
       try {
         withTimeout(SCREENING_AI_TIMEOUT_MS) {
-          val responseText = callGeminiRestApi(apiKey = trimmedKey, prompt = buildPrompt(metadata))
+          val responseText =
+            callGeminiWithFallback(
+              apiKey = trimmedKey,
+              prompt = buildPrompt(metadata),
+              perAttemptTimeoutMs = SCREENING_AI_TIMEOUT_MS.toInt(),
+            )
           parseJsonResult(responseText, fromAi = true)
         }
       } catch (e: TimeoutCancellationException) {
@@ -74,8 +79,8 @@ class GeminiCallRiskClassifier(private val context: Context) {
 
   /**
    * Evaluates metadata for the interactive Call Screening Simulator UI on Dispatchers.IO with a
-   * strict 1.5s timeout, catching all network/API/runtime failures so the caller always falls back
-   * cleanly to the local heuristic engine without ever throwing or closing the modal.
+   * bounded diagnostic timeout, catching all network/API/runtime failures so the caller always
+   * falls back cleanly to the local heuristic engine without ever throwing or closing the modal.
    */
   suspend fun evaluateForDiagnostics(
     metadata: IncomingCallMetadata,
@@ -88,14 +93,18 @@ class GeminiCallRiskClassifier(private val context: Context) {
       }
       try {
         val result =
-          withTimeout(SCREENING_AI_TIMEOUT_MS) {
+          withTimeout(DIAGNOSTIC_AI_TIMEOUT_MS) {
             val responseText =
-              callGeminiRestApi(apiKey = trimmedKey, prompt = buildPrompt(metadata))
+              callGeminiWithFallback(
+                apiKey = trimmedKey,
+                prompt = buildPrompt(metadata),
+                perAttemptTimeoutMs = DIAGNOSTIC_PER_ATTEMPT_TIMEOUT_MS,
+              )
             parseJsonResult(responseText, fromAi = true)
           }
         Result.success(result)
       } catch (e: TimeoutCancellationException) {
-        Log.w(TAG, "Gemini diagnostic evaluation timed out after ${SCREENING_AI_TIMEOUT_MS}ms")
+        Log.w(TAG, "Gemini diagnostic evaluation timed out after ${DIAGNOSTIC_AI_TIMEOUT_MS}ms")
         Result.failure(e)
       } catch (e: CancellationException) {
         throw e
@@ -107,17 +116,48 @@ class GeminiCallRiskClassifier(private val context: Context) {
       }
     }
 
-  internal fun callGeminiRestApi(apiKey: String, prompt: String): String {
-    val connection = (URL(GEMINI_REST_ENDPOINT).openConnection() as HttpURLConnection)
+  internal fun callGeminiWithFallback(
+    apiKey: String,
+    prompt: String,
+    perAttemptTimeoutMs: Int = SCREENING_AI_TIMEOUT_MS.toInt(),
+  ): String {
+    var lastError: GeminiApiHttpException? = null
+    for (spec in SCREENING_MODEL_CANDIDATES) {
+      try {
+        return callGeminiRestApi(
+          apiKey = apiKey,
+          prompt = prompt,
+          modelSpec = spec,
+          timeoutMs = perAttemptTimeoutMs,
+        )
+      } catch (e: GeminiApiHttpException) {
+        lastError = e
+        if (!e.isRetryableAcrossModels) {
+          throw e
+        }
+        Log.w(TAG, "Model ${spec.modelId} returned HTTP ${e.statusCode}; trying fallback model")
+      }
+    }
+    throw (lastError ?: IllegalStateException("No Gemini model available"))
+  }
+
+  internal fun callGeminiRestApi(
+    apiKey: String,
+    prompt: String,
+    modelSpec: GeminiModelSpec = SCREENING_MODEL_CANDIDATES.first(),
+    timeoutMs: Int = SCREENING_AI_TIMEOUT_MS.toInt(),
+  ): String {
+    val endpoint = "$GEMINI_API_BASE_URL/${modelSpec.modelId}:generateContent"
+    val connection = (URL(endpoint).openConnection() as HttpURLConnection)
     return try {
       connection.requestMethod = "POST"
-      connection.connectTimeout = SCREENING_AI_TIMEOUT_MS.toInt()
-      connection.readTimeout = SCREENING_AI_TIMEOUT_MS.toInt()
+      connection.connectTimeout = timeoutMs
+      connection.readTimeout = timeoutMs
       connection.doOutput = true
       connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8")
       connection.setRequestProperty("x-goog-api-key", apiKey)
 
-      val payload = buildRestRequestBody(prompt)
+      val payload = buildRestRequestBody(prompt = prompt, thinkingLevel = modelSpec.thinkingLevel)
       OutputStreamWriter(connection.outputStream, StandardCharsets.UTF_8).use { writer ->
         writer.write(payload)
         writer.flush()
@@ -137,7 +177,7 @@ class GeminiCallRiskClassifier(private val context: Context) {
           runCatching { JSONObject(rawBody).optJSONObject("error")?.optString("message") }
             .getOrNull()
             ?.takeIf { it.isNotBlank() } ?: "HTTP $statusCode"
-        throw IllegalStateException("Gemini API error ($statusCode): $errorMsg")
+        throw GeminiApiHttpException(statusCode = statusCode, detail = errorMsg)
       }
 
       extractTextFromRestResponse(rawBody)
@@ -146,7 +186,7 @@ class GeminiCallRiskClassifier(private val context: Context) {
     }
   }
 
-  private fun buildRestRequestBody(prompt: String): String {
+  internal fun buildRestRequestBody(prompt: String, thinkingLevel: String = "minimal"): String {
     val systemPart =
       JSONObject()
         .put(
@@ -158,11 +198,13 @@ class GeminiCallRiskClassifier(private val context: Context) {
       JSONObject()
         .put("role", "user")
         .put("parts", JSONArray().put(JSONObject().put("text", prompt)))
+    val thinkingConfig = JSONObject().put("thinkingLevel", thinkingLevel)
     val generationConfig =
       JSONObject()
         .put("responseMimeType", "application/json")
-        .put("maxOutputTokens", 256)
+        .put("maxOutputTokens", 1024)
         .put("temperature", 0.1)
+        .put("thinkingConfig", thinkingConfig)
 
     return JSONObject()
       .put("systemInstruction", systemInstruction)
@@ -179,7 +221,9 @@ class GeminiCallRiskClassifier(private val context: Context) {
     val sb = StringBuilder()
     if (parts != null) {
       for (i in 0 until parts.length()) {
-        val partText = parts.optJSONObject(i)?.optString("text").orEmpty()
+        val part = parts.optJSONObject(i) ?: continue
+        if (part.optBoolean("thought", false)) continue
+        val partText = part.optString("text").orEmpty()
         if (partText.isNotEmpty()) sb.append(partText)
       }
     }
@@ -235,11 +279,28 @@ class GeminiCallRiskClassifier(private val context: Context) {
     }
   }
 
+  internal data class GeminiModelSpec(val modelId: String, val thinkingLevel: String)
+
+  internal class GeminiApiHttpException(val statusCode: Int, detail: String) :
+    IllegalStateException("Gemini API error ($statusCode): $detail") {
+    val isRetryableAcrossModels: Boolean
+      get() = statusCode == 404 || statusCode == 429 || statusCode == 503 || statusCode == 504
+  }
+
   companion object {
     private const val TAG = "GeminiCallRisk"
     const val SCREENING_AI_TIMEOUT_MS = 1_500L
-    private const val GEMINI_REST_ENDPOINT =
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent"
+    const val DIAGNOSTIC_AI_TIMEOUT_MS = 4_500L
+    private const val DIAGNOSTIC_PER_ATTEMPT_TIMEOUT_MS = 2_500
+    private const val GEMINI_API_BASE_URL =
+      "https://generativelanguage.googleapis.com/v1beta/models"
+
+    internal val SCREENING_MODEL_CANDIDATES: List<GeminiModelSpec> =
+      listOf(
+        GeminiModelSpec(modelId = "gemini-3.5-flash-lite", thinkingLevel = "minimal"),
+        GeminiModelSpec(modelId = "gemini-4-hydrogen", thinkingLevel = "low"),
+        GeminiModelSpec(modelId = "gemini-3.8-flash", thinkingLevel = "low"),
+      )
 
     private val dialPrefixToIso: List<Pair<String, String>> =
       listOf(

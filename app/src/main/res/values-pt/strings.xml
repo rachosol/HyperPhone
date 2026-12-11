@@ -608,4 +608,12 @@
     <string name="sim_detail_gemini_timeout">Tempo limite do Gemini (1,5s) — usando heurística local</string>
     <string name="privacy_allow_contacts_quiet">Permitir contatos salvos</string>
     <string name="privacy_allow_contacts_quiet_desc">Contatos salvos continuam tocando normalmente no Horário Silencioso</string>
+
+    <!-- Guia rápido para API Key gratuita do Gemini -->
+    <string name="gemini_api_key_guide_title">Como obter sua API Key gratuita?</string>
+    <string name="gemini_api_key_guide_step_1">1. Abra aistudio.google.com/app/apikey e faça login com sua conta Google.</string>
+    <string name="gemini_api_key_guide_step_2">2. Toque em \"Create API key\" (Criar chave de API) e escolha um projeto novo ou existente.</string>
+    <string name="gemini_api_key_guide_step_3">3. Copie a chave gerada (começa com AIzaSy…) e cole no campo acima.</string>
+    <string name="gemini_api_key_guide_step_4" formatted="false">4. 100% Grátis: Enquanto você não ativar o faturamento (Set up billing), a chave funciona no plano gratuito sem custo nem cartão de crédito. Se preferir não usar, deixe vazio e o HyperShield filtrará todas as chamadas localmente e sem internet.</string>
+    <string name="gemini_api_key_get_free_btn">Obter API Key grátis</string>
 </resources>
