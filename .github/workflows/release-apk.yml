@@ -72,6 +72,38 @@ jobs:
             echo "KEY_PASSWORD=${KEY_PASSWORD}"
           } >> "$GITHUB_ENV"
 
+      - name: Resolve Release Version
+        id: resolve_version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            RELEASE_TAG="${GITHUB_REF_NAME}"
+          elif [ -n "${{ github.event.inputs.release_tag }}" ]; then
+            RELEASE_TAG="${{ github.event.inputs.release_tag }}"
+          else
+            RELEASE_TAG="v1.0.${GITHUB_RUN_NUMBER:-3}"
+          fi
+
+          CLEAN_VER="${RELEASE_TAG#v}"
+          if [[ "$CLEAN_VER" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
+            MAJOR="${BASH_REMATCH[1]}"
+            MINOR="${BASH_REMATCH[2]}"
+            PATCH="${BASH_REMATCH[3]}"
+            APP_VERSION_CODE=$((10#$MAJOR * 10000 + 10#$MINOR * 100 + 10#$PATCH))
+            APP_VERSION_NAME="${MAJOR}.${MINOR}.${PATCH}"
+          else
+            APP_VERSION_CODE=$((10000 + ${GITHUB_RUN_NUMBER:-3}))
+            APP_VERSION_NAME="$CLEAN_VER"
+          fi
+
+          echo "Resolved release_tag=${RELEASE_TAG}, versionCode=${APP_VERSION_CODE}, versionName=${APP_VERSION_NAME}"
+          {
+            echo "release_tag=${RELEASE_TAG}"
+            echo "version_code=${APP_VERSION_CODE}"
+            echo "version_name=${APP_VERSION_NAME}"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Build Signed Release APK
         shell: bash
         env:
@@ -79,6 +111,8 @@ jobs:
         run: |
           set -euo pipefail
           gradle :app:assembleRelease \
+            -PappVersionCode="${{ steps.resolve_version.outputs.version_code }}" \
+            -PappVersionName="${{ steps.resolve_version.outputs.version_name }}" \
             -Pandroid.injected.signing.store.file="${KEYSTORE_PATH}" \
             -Pandroid.injected.signing.store.password="${KEYSTORE_PASSWORD}" \
             -Pandroid.injected.signing.key.alias="${KEY_ALIAS}" \
@@ -97,20 +131,20 @@ jobs:
             exit 1
           fi
 
-          # Verify APK signature with apksigner when available in Android SDK build-tools
-          APKSIGNER="$(find "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -n 1 || true)"
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+
+          # Verify package metadata (versionCode / versionName) and APK signature
+          AAPT2="$(find "${SDK_DIR}/build-tools" -name aapt2 -type f 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -n "$AAPT2" ]; then
+            "$AAPT2" dump badging "$RAW_APK" | head -n 3
+          fi
+
+          APKSIGNER="$(find "${SDK_DIR}/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -n 1 || true)"
           if [ -n "$APKSIGNER" ]; then
-            "$APKSIGNER" verify --verbose "$RAW_APK"
+            "$APKSIGNER" verify --verbose --print-certs "$RAW_APK"
           fi
 
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            RELEASE_TAG="${GITHUB_REF_NAME}"
-          elif [ -n "${{ github.event.inputs.release_tag }}" ]; then
-            RELEASE_TAG="${{ github.event.inputs.release_tag }}"
-          else
-            RELEASE_TAG="v1.0-$(git rev-parse --short HEAD)"
-          fi
-
+          RELEASE_TAG="${{ steps.resolve_version.outputs.release_tag }}"
           SAFE_TAG="${RELEASE_TAG//\//-}"
           RENAMED_APK="app/build/outputs/apk/release/HyperShield-${SAFE_TAG}.apk"
           cp "$RAW_APK" "$RENAMED_APK"
