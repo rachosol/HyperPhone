@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -141,6 +140,8 @@ fun SettingToggleRow(
 
 @Composable
 fun StirShakenBadge(status: StirShakenStatus, modifier: Modifier = Modifier) {
+  if (status == StirShakenStatus.NOT_VERIFIED) return
+
   val (label, bgColor, tintColor, icon) =
     when (status) {
       StirShakenStatus.PASSED ->
@@ -157,17 +158,11 @@ fun StirShakenBadge(status: StirShakenStatus, modifier: Modifier = Modifier) {
           HyperRed,
           Icons.Filled.GppMaybe,
         )
-      StirShakenStatus.NOT_VERIFIED ->
-        Quad(
-          stringResource(R.string.stir_badge_unverified),
-          MaterialTheme.colorScheme.surfaceVariant,
-          MaterialTheme.colorScheme.onSurfaceVariant,
-          Icons.AutoMirrored.Filled.HelpOutline,
-        )
+      StirShakenStatus.NOT_VERIFIED -> return
     }
 
   Surface(
-    modifier = modifier,
+    modifier = modifier.testTag("stir_badge_${status.name.lowercase()}"),
     shape = RoundedCornerShape(10.dp),
     color = bgColor,
   ) {
@@ -383,6 +378,24 @@ fun AiDiagnosticTestDialog(
             label = { Text(stringResource(R.string.sim_preset_spoofing)) },
             modifier = Modifier.testTag("sim_preset_spoofing"),
           )
+          AssistChip(
+            onClick = {
+              number = "+57 601 555 0199"
+              cnap = "Llamada con fines publicitarios"
+              selectedStir = StirShakenStatus.NOT_VERIFIED
+            },
+            label = { Text(stringResource(R.string.sim_preset_cnap_ad)) },
+            modifier = Modifier.testTag("sim_preset_cnap_ad"),
+          )
+          AssistChip(
+            onClick = {
+              number = "+57 310 555 0144"
+              cnap = "Alerta de llamada sospechosa"
+              selectedStir = StirShakenStatus.NOT_VERIFIED
+            },
+            label = { Text(stringResource(R.string.sim_preset_cnap_fraud)) },
+            modifier = Modifier.testTag("sim_preset_cnap_fraud"),
+          )
         }
 
         OutlinedTextField(
@@ -397,6 +410,7 @@ fun AiDiagnosticTestDialog(
           value = cnap,
           onValueChange = { cnap = it },
           label = { Text(stringResource(R.string.ai_test_cnap_label)) },
+          placeholder = { Text(stringResource(R.string.sim_cnap_placeholder)) },
           singleLine = true,
           modifier = Modifier.fillMaxWidth().testTag("ai_test_cnap_input"),
         )
@@ -496,6 +510,7 @@ fun AiDiagnosticTestDialog(
                   )
                 }
                 Text(verdictReason, style = MaterialTheme.typography.bodyMedium)
+                StirShakenBadge(status = sim.stirShakenStatus)
                 Text(
                   text = stringResource(R.string.filtered_source_label, verdictSource),
                   style = MaterialTheme.typography.labelSmall,

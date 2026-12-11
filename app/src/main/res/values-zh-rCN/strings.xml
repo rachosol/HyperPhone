@@ -63,8 +63,8 @@
     <string name="stir_chip_spoofing">疑似伪造</string>
     <string name="pre_ring_dialog_start">开始筛选</string>
 
-    <string name="stir_badge_passed">STIR 已验证</string>
-    <string name="stir_badge_failed">疑似号码伪造</string>
+    <string name="stir_badge_passed">✓ 运营商已验证</string>
+    <string name="stir_badge_failed">⚠️ 疑似伪造号码 (Spoofing)</string>
     <string name="stir_badge_unverified">未验证</string>
 
     <string name="dialpad_placeholder">输入号码</string>
@@ -359,7 +359,7 @@
     <string name="ai_error_generic">无法连接 Gemini AI 风险分类器</string>
     <string name="ai_test_dialog_title">测试 CallScreening AI 过滤</string>
     <string name="ai_test_dialog_desc">模拟 CallScreeningService 收到的元数据（最长 1.5 秒超时）。</string>
-    <string name="ai_test_cnap_label">运营商 CNAP 标签（可选）</string>
+    <string name="ai_test_cnap_label">网络标签 / 来电显示名称（可选）</string>
     <string name="ai_evaluating_status">正在用 Gemini AI 评估（最多 1.5 秒）…</string>
     <string name="ai_test_run_btn">评估风险</string>
     <string name="verdict_contact_allowed">已存联系人或本地白名单</string>
@@ -603,4 +603,24 @@
     <string name="gemini_api_key_guide_step_3">3. 复制生成的密钥（以 AIzaSy… 开头）并粘贴到上方输入框中。</string>
     <string name="gemini_api_key_guide_step_4" formatted="false">4. 100% 免费：只要不启用结算（Set up billing），即可在免费额度内使用，无需绑定信用卡。若不填写，HyperShield 将完全在本地离线过滤所有来电。</string>
     <string name="gemini_api_key_get_free_btn">免费获取 API 密钥</string>
+
+    <!-- 来电实时悬浮预警与可选中风险拦截 -->
+    <string name="overlay_title_suspicious">疑似骚扰 / 商业推销来电</string>
+    <string name="overlay_title_blocked">已拦截来电（高风险）</string>
+    <string name="overlay_close_cd">关闭预警</string>
+    <string name="notif_blocked_title">HyperShield • 已拦截来电</string>
+    <string name="hyperos_overlay_title">来电实时悬浮预警</string>
+    <string name="hyperos_overlay_status_granted">已开启 • 在来电界面上方实时显示风险提示</string>
+    <string name="hyperos_overlay_status_missing">缺少权限 • 点击开启「显示在其他应用的上层」</string>
+    <string name="hyperos_overlay_btn">配置悬浮窗</string>
+    <string name="hyperos_overlay_xiaomi_note">在小米 / HyperOS 设备上，还需在「应用详情 &gt; 其他权限」中开启「后台弹出界面」。</string>
+    <string name="rules_block_suspicious_title">同时拦截可疑来电（中风险）</string>
+    <string name="rules_block_suspicious_desc">静默拒接高风险和可疑来电（默认关闭以避免误拦）</string>
+
+    <!-- 运营商网络标签 (CNAP) 检测 -->
+    <string name="verdict_carrier_label">运营商标签：%1$s</string>
+    <string name="sim_stage_carrier_cnap">运营商网络标签 (CNAP)</string>
+    <string name="sim_cnap_placeholder">例如：广告推销、疑似诈骗来电</string>
+    <string name="sim_preset_cnap_ad">广告标签 (CNAP)</string>
+    <string name="sim_preset_cnap_fraud">诈骗预警 (CNAP)</string>
 </resources>

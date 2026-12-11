@@ -19,6 +19,7 @@ data class PrivacySettings(
   val aiScreeningEnabled: Boolean = true,
   val autoBlockHighRisk: Boolean = true,
   val warnMediumRisk: Boolean = true,
+  val blockSuspiciousCalls: Boolean = false,
   val blockHiddenNumbers: Boolean = true,
   val blockFailedStirShaken: Boolean = true,
   val blockInternationalUnknown: Boolean = false,
@@ -35,6 +36,7 @@ class PrivacyPreferences(private val context: Context) {
     val AI_SCREENING_ENABLED = booleanPreferencesKey("ai_screening_enabled")
     val AUTO_BLOCK_HIGH_RISK = booleanPreferencesKey("auto_block_high_risk")
     val WARN_MEDIUM_RISK = booleanPreferencesKey("warn_medium_risk")
+    val BLOCK_SUSPICIOUS_CALLS = booleanPreferencesKey("block_suspicious_calls")
     val BLOCK_HIDDEN = booleanPreferencesKey("block_hidden_numbers")
     val BLOCK_FAILED_STIR = booleanPreferencesKey("block_failed_stir_shaken")
     val BLOCK_INTL_UNKNOWN = booleanPreferencesKey("block_international_unknown")
@@ -51,6 +53,7 @@ class PrivacyPreferences(private val context: Context) {
         aiScreeningEnabled = prefs[Keys.AI_SCREENING_ENABLED] ?: true,
         autoBlockHighRisk = prefs[Keys.AUTO_BLOCK_HIGH_RISK] ?: true,
         warnMediumRisk = prefs[Keys.WARN_MEDIUM_RISK] ?: true,
+        blockSuspiciousCalls = prefs[Keys.BLOCK_SUSPICIOUS_CALLS] ?: false,
         blockHiddenNumbers = prefs[Keys.BLOCK_HIDDEN] ?: true,
         blockFailedStirShaken = prefs[Keys.BLOCK_FAILED_STIR] ?: true,
         blockInternationalUnknown = prefs[Keys.BLOCK_INTL_UNKNOWN] ?: false,
@@ -71,6 +74,7 @@ class PrivacyPreferences(private val context: Context) {
           aiScreeningEnabled = prefs[Keys.AI_SCREENING_ENABLED] ?: true,
           autoBlockHighRisk = prefs[Keys.AUTO_BLOCK_HIGH_RISK] ?: true,
           warnMediumRisk = prefs[Keys.WARN_MEDIUM_RISK] ?: true,
+          blockSuspiciousCalls = prefs[Keys.BLOCK_SUSPICIOUS_CALLS] ?: false,
           blockHiddenNumbers = prefs[Keys.BLOCK_HIDDEN] ?: true,
           blockFailedStirShaken = prefs[Keys.BLOCK_FAILED_STIR] ?: true,
           blockInternationalUnknown = prefs[Keys.BLOCK_INTL_UNKNOWN] ?: false,
@@ -84,6 +88,7 @@ class PrivacyPreferences(private val context: Context) {
       prefs[Keys.AI_SCREENING_ENABLED] = next.aiScreeningEnabled
       prefs[Keys.AUTO_BLOCK_HIGH_RISK] = next.autoBlockHighRisk
       prefs[Keys.WARN_MEDIUM_RISK] = next.warnMediumRisk
+      prefs[Keys.BLOCK_SUSPICIOUS_CALLS] = next.blockSuspiciousCalls
       prefs[Keys.BLOCK_HIDDEN] = next.blockHiddenNumbers
       prefs[Keys.BLOCK_FAILED_STIR] = next.blockFailedStirShaken
       prefs[Keys.BLOCK_INTL_UNKNOWN] = next.blockInternationalUnknown

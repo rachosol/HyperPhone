@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.RocketLaunch
@@ -85,6 +86,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.rachosol.hypershield.R
 import com.rachosol.hypershield.data.local.StirShakenStatus
 import com.rachosol.hypershield.data.preferences.PrivacySettings
+import com.rachosol.hypershield.service.CallerAlertOverlayService
 import com.rachosol.hypershield.ui.AiDiagnosticUiState
 import com.rachosol.hypershield.ui.components.AiDiagnosticTestDialog
 import com.rachosol.hypershield.ui.components.DeveloperCreditsFooterCard
@@ -106,6 +108,7 @@ fun SettingsScreen(
   onOpenFilteringTab: () -> Unit,
   onSaveSimulatedCall: () -> Unit = {},
   initialRoleHeldOverride: Boolean? = null,
+  initialOverlayGrantedOverride: Boolean? = null,
 ) {
   val context = LocalContext.current
   val lifecycleOwner = LocalLifecycleOwner.current
@@ -118,17 +121,25 @@ fun SettingsScreen(
   var isScreeningRoleHeld by remember {
     mutableStateOf(initialRoleHeldOverride ?: isCallScreeningRoleHeld(context))
   }
+  var isOverlayPermissionGranted by remember {
+    mutableStateOf(
+      initialOverlayGrantedOverride ?: CallerAlertOverlayService.canDrawOverlays(context)
+    )
+  }
 
-  fun refreshRoleStatus() {
+  fun refreshSystemPermissionStates() {
     if (initialRoleHeldOverride == null) {
       isScreeningRoleHeld = isCallScreeningRoleHeld(context)
+    }
+    if (initialOverlayGrantedOverride == null) {
+      isOverlayPermissionGranted = CallerAlertOverlayService.canDrawOverlays(context)
     }
   }
 
   DisposableEffect(lifecycleOwner) {
     val observer = LifecycleEventObserver { _, event ->
       if (event == Lifecycle.Event.ON_RESUME) {
-        refreshRoleStatus()
+        refreshSystemPermissionStates()
       }
     }
     lifecycleOwner.lifecycle.addObserver(observer)
@@ -137,10 +148,15 @@ fun SettingsScreen(
 
   val roleLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-      refreshRoleStatus()
+      refreshSystemPermissionStates()
     }
 
-  LaunchedEffect(Unit) { refreshRoleStatus() }
+  val overlayLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+      refreshSystemPermissionStates()
+    }
+
+  LaunchedEffect(Unit) { refreshSystemPermissionStates() }
 
   Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     LazyColumn(
@@ -367,11 +383,56 @@ fun SettingsScreen(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
+          HorizontalDivider()
+          SettingToggleRow(
+            title = stringResource(R.string.hyperos_overlay_title),
+            subtitle =
+              if (isOverlayPermissionGranted) {
+                stringResource(R.string.hyperos_overlay_status_granted)
+              } else {
+                stringResource(R.string.hyperos_overlay_status_missing)
+              },
+            checked = isOverlayPermissionGranted,
+            testTag = "hyperos_overlay_toggle",
+            onCheckedChange = {
+              openOverlayPermissionSettings(
+                context = context,
+                onLaunchIntent = { intent -> overlayLauncher.launch(intent) },
+              )
+            },
+          )
+          Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = HyperAmber.copy(alpha = 0.12f),
+            border = BorderStroke(1.dp, HyperAmber.copy(alpha = 0.3f)),
+            modifier = Modifier.fillMaxWidth().testTag("hyperos_overlay_xiaomi_note"),
+          ) {
+            Text(
+              text = stringResource(R.string.hyperos_overlay_xiaomi_note),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurface,
+              modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            )
+          }
           FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
           ) {
+            FilledTonalButton(
+              onClick = {
+                openOverlayPermissionSettings(
+                  context = context,
+                  onLaunchIntent = { intent -> overlayLauncher.launch(intent) },
+                )
+              },
+              shape = RoundedCornerShape(14.dp),
+              modifier = Modifier.testTag("hyperos_overlay_button"),
+            ) {
+              Icon(Icons.Filled.Layers, contentDescription = null, modifier = Modifier.size(16.dp))
+              Spacer(Modifier.width(6.dp))
+              Text(stringResource(R.string.hyperos_overlay_btn))
+            }
             FilledTonalButton(
               onClick = { openHyperOsAutostartSettings(context) },
               shape = RoundedCornerShape(14.dp),
@@ -725,4 +786,28 @@ internal fun openHyperOsBatterySettings(context: Context) {
     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     if (runCatching { context.startActivity(intent) }.isSuccess) return
   }
+}
+
+internal fun openOverlayPermissionSettings(
+  context: Context,
+  onLaunchIntent: ((Intent) -> Unit)? = null,
+) {
+  val overlayIntent =
+    Intent(
+      Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+      Uri.parse("package:${context.packageName}"),
+    )
+  if (onLaunchIntent != null) {
+    if (runCatching { onLaunchIntent(overlayIntent) }.isSuccess) return
+  } else {
+    overlayIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    if (runCatching { context.startActivity(overlayIntent) }.isSuccess) return
+  }
+
+  val fallback =
+    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+      data = Uri.fromParts("package", context.packageName, null)
+      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+  runCatching { context.startActivity(fallback) }
 }

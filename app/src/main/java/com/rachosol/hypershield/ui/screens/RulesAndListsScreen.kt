@@ -152,6 +152,16 @@ fun RulesAndListsScreen(
               onUpdatePrivacy { it.copy(blockInternationalUnknown = enabled) }
             },
           )
+          HorizontalDivider()
+          SettingToggleRow(
+            title = stringResource(R.string.rules_block_suspicious_title),
+            subtitle = stringResource(R.string.rules_block_suspicious_desc),
+            checked = privacySettings.blockSuspiciousCalls,
+            testTag = "toggle_block_suspicious",
+            onCheckedChange = { enabled ->
+              onUpdatePrivacy { it.copy(blockSuspiciousCalls = enabled) }
+            },
+          )
         }
       }
 

@@ -59,6 +59,18 @@ class LocalizationRobolectricTest {
           localizedContext.getString(R.string.credits_open_github_cd),
           localizedContext.getString(R.string.gemini_api_key_guide_title),
           localizedContext.getString(R.string.gemini_api_key_get_free_btn),
+          localizedContext.getString(R.string.overlay_title_suspicious),
+          localizedContext.getString(R.string.overlay_title_blocked),
+          localizedContext.getString(R.string.hyperos_overlay_title),
+          localizedContext.getString(R.string.hyperos_overlay_xiaomi_note),
+          localizedContext.getString(R.string.rules_block_suspicious_title),
+          localizedContext.getString(R.string.stir_badge_passed),
+          localizedContext.getString(R.string.stir_badge_failed),
+          localizedContext.getString(R.string.verdict_carrier_label, "Publicidad"),
+          localizedContext.getString(R.string.sim_stage_carrier_cnap),
+          localizedContext.getString(R.string.sim_cnap_placeholder),
+          localizedContext.getString(R.string.sim_preset_cnap_ad),
+          localizedContext.getString(R.string.sim_preset_cnap_fraud),
         )
       for (value in keyStrings) {
         assertTrue("Blank string in locale $locale", value.isNotBlank())

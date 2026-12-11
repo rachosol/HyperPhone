@@ -3,7 +3,10 @@ package com.rachosol.hypershield
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Bundle
 import android.telecom.Call
+import android.telecom.TelecomManager
+import android.view.WindowManager
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -27,7 +30,10 @@ import com.rachosol.hypershield.data.preferences.PrivacySettings
 import com.rachosol.hypershield.data.repository.HyperShieldRepository
 import com.rachosol.hypershield.data.repository.ScreeningVerdict
 import com.rachosol.hypershield.data.repository.groupFilteredHistoryLogs
+import com.rachosol.hypershield.service.CallerAlertOverlayService
 import com.rachosol.hypershield.service.HyperCallScreeningService
+import com.rachosol.hypershield.service.LiveOverlayWindowController
+import com.rachosol.hypershield.service.SuspiciousCallAlert
 import com.rachosol.hypershield.ui.AiDiagnosticUiState
 import com.rachosol.hypershield.ui.FilteredHistoryTab
 import com.rachosol.hypershield.ui.screens.FilteringScreen
@@ -38,6 +44,8 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -89,6 +97,8 @@ class HyperShieldEngineRobolectricTest {
     assertTrue(requestedPermissions.contains(Manifest.permission.INTERNET))
     assertTrue(requestedPermissions.contains(Manifest.permission.READ_CONTACTS))
     assertTrue(requestedPermissions.contains(Manifest.permission.POST_NOTIFICATIONS))
+    assertTrue(requestedPermissions.contains(Manifest.permission.SYSTEM_ALERT_WINDOW))
+    assertTrue(requestedPermissions.contains(Manifest.permission.READ_PHONE_STATE))
 
     // Forbidden dialer / recording / contact-write permissions must be absent
     assertFalse(requestedPermissions.contains(Manifest.permission.WRITE_CONTACTS))
@@ -98,6 +108,7 @@ class HyperShieldEngineRobolectricTest {
 
     val serviceNames = pkgInfo.services?.map { it.name }.orEmpty()
     assertTrue(serviceNames.any { it.endsWith("HyperCallScreeningService") })
+    assertTrue(serviceNames.any { it.endsWith("CallerAlertOverlayService") })
     assertFalse(serviceNames.any { it.contains("InCallService") })
     assertFalse(serviceNames.any { it.contains("AccessibilityService") })
   }
@@ -144,11 +155,13 @@ class HyperShieldEngineRobolectricTest {
       repository.simulateIncomingCallEvaluation(
         phoneNumber = "+34 902 104 820",
         stirShakenStatus = StirShakenStatus.NOT_VERIFIED,
-        cnapDisplayName = "Ofertas Fibra Telecom",
+        cnapDisplayName = null,
       )
 
     assertTrue(simResult.verdict is ScreeningVerdict.WarnMedium)
     assertTrue(simResult.steps.any { it.stageKey == "LOCAL_HEURISTIC" })
+    // Neutral NOT_VERIFIED STIR/SHAKEN status must not clutter the trace
+    assertFalse(simResult.steps.any { it.stageKey == "STIR_SHAKEN" })
 
     repository.persistScreeningVerdict(
       phoneNumber = simResult.phoneNumber,
@@ -275,6 +288,7 @@ class HyperShieldEngineRobolectricTest {
     }
 
     composeRule.onNodeWithTag("smart_blocking_card").assertIsDisplayed()
+    composeRule.onNodeWithTag("toggle_block_suspicious").assertIsDisplayed()
     composeRule.onNodeWithTag("quiet_hours_card").assertIsDisplayed()
     composeRule.onNodeWithTag("reputation_lists_card").assertIsDisplayed()
     composeRule.onNodeWithTag("add_reputation_button").assertIsDisplayed()
@@ -319,9 +333,79 @@ class HyperShieldEngineRobolectricTest {
     composeRule.onNodeWithTag("gemini_api_key_get_free_button").assertIsDisplayed()
     composeRule
       .onNodeWithTag("settings_screen_list")
+      .performScrollToNode(hasTestTag("hyperos_overlay_toggle"))
+    composeRule.onNodeWithTag("hyperos_overlay_toggle").assertIsDisplayed()
+    composeRule
+      .onNodeWithTag("settings_screen_list")
+      .performScrollToNode(hasTestTag("hyperos_overlay_button"))
+    composeRule.onNodeWithTag("hyperos_overlay_button").assertIsDisplayed()
+    composeRule
+      .onNodeWithTag("settings_screen_list")
       .performScrollToNode(hasTestTag("test_ai_filter_button"))
     composeRule.onNodeWithTag("test_ai_filter_button").performClick()
     composeRule.onNodeWithTag("ai_simulator_dialog").assertIsDisplayed()
+  }
+
+  @Test
+  fun overlayLayoutParamsIncludeApplicationOverlayAndLockscreenFlags() {
+    val params = CallerAlertOverlayService.buildOverlayLayoutParams(context)
+    assertEquals(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, params.type)
+    assertTrue(params.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE != 0)
+    @Suppress("DEPRECATION")
+    assertTrue(params.flags and WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED != 0)
+    @Suppress("DEPRECATION")
+    assertTrue(params.flags and WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON != 0)
+  }
+
+  @Test
+  fun blockSuspiciousCallsToggleRejectsMediumRiskSilentlyAndTriggersOverlay() = runTest {
+    // Default (false) -> Medium Risk triggers WarnMedium + live amber overlay (isBlocked = false)
+    preferences.updateSettings { it.copy(geminiApiKey = "", blockSuspiciousCalls = false) }
+    var overlayEvents = mutableListOf<Pair<SuspiciousCallAlert, Boolean>>()
+    var lastResponse: android.telecom.CallScreeningService.CallResponse? = null
+
+    val warnVerdict =
+      HyperCallScreeningService.handleIncomingCallScreening(
+        repository = repository,
+        rawNumber = "+34 902 104 820",
+        stirStatus = StirShakenStatus.NOT_VERIFIED,
+        cnapDisplay = "Ofertas Fibra",
+        fallbackAllowReason = "Allowed",
+        eventTimestamp = 1_700_000_010_000L,
+        onPostSuspiciousAlert = {},
+        onShowLiveOverlay = { alert, blocked -> overlayEvents.add(alert to blocked) },
+        onRespond = { lastResponse = it },
+      )
+    assertTrue(warnVerdict is ScreeningVerdict.WarnMedium)
+    assertFalse(lastResponse?.disallowCall == true)
+    assertEquals(1, overlayEvents.size)
+    assertFalse(overlayEvents.first().second)
+
+    // Enabled (true) -> Medium Risk is rejected silently + live red overlay (isBlocked = true)
+    preferences.updateSettings { it.copy(blockSuspiciousCalls = true) }
+    overlayEvents = mutableListOf()
+    var blockedNotifFired = false
+
+    val blockVerdict =
+      HyperCallScreeningService.handleIncomingCallScreening(
+        repository = repository,
+        rawNumber = "+34 902 104 820",
+        stirStatus = StirShakenStatus.NOT_VERIFIED,
+        cnapDisplay = "Ofertas Fibra",
+        fallbackAllowReason = "Allowed",
+        eventTimestamp = 1_700_000_020_000L,
+        onPostSuspiciousAlert = {},
+        onPostBlockedAlert = { blockedNotifFired = true },
+        onShowLiveOverlay = { alert, blocked -> overlayEvents.add(alert to blocked) },
+        onRespond = { lastResponse = it },
+      )
+    assertTrue(blockVerdict is ScreeningVerdict.Block)
+    assertTrue(lastResponse?.disallowCall == true)
+    assertTrue(lastResponse?.rejectCall == true)
+    assertTrue(lastResponse?.silenceCall == true)
+    assertTrue(blockedNotifFired)
+    assertEquals(1, overlayEvents.size)
+    assertTrue(overlayEvents.first().second)
   }
 
   @Test
@@ -358,5 +442,169 @@ class HyperShieldEngineRobolectricTest {
     assertEquals(RiskLevel.HIGH, parsed.riskLevel)
     assertEquals("Spam", parsed.category)
     assertTrue(parsed.fromAi)
+  }
+
+  @Test
+  fun stirShakenHidesNotVerifiedAndElevatesFailedToHighRisk() = runTest {
+    // 1. Live overlay hides NOT_VERIFIED badge and renders PASSED / FAILED badges
+    val unverifiedOverlay =
+      LiveOverlayWindowController.buildOverlayCardView(
+        context = context,
+        phoneNumber = "+57 601 555 0199",
+        riskTitle = "Possible Spam",
+        categoryReason = "Carrier label: Llamada con fines publicitarios",
+        isBlocked = false,
+        stirShakenStatus = StirShakenStatus.NOT_VERIFIED,
+        onCloseClick = {},
+      )
+    assertNull(unverifiedOverlay.findViewWithTag("overlay_stir_badge_not_verified"))
+    assertNull(unverifiedOverlay.findViewWithTag("overlay_stir_badge_passed"))
+    assertNull(unverifiedOverlay.findViewWithTag("overlay_stir_badge_failed"))
+
+    val passedOverlay =
+      LiveOverlayWindowController.buildOverlayCardView(
+        context = context,
+        phoneNumber = "+1 415 555 0100",
+        riskTitle = "Possible Spam",
+        categoryReason = "Commercial call",
+        isBlocked = false,
+        stirShakenStatus = StirShakenStatus.PASSED,
+        onCloseClick = {},
+      )
+    assertNotNull(passedOverlay.findViewWithTag("overlay_stir_badge_passed"))
+
+    val failedOverlay =
+      LiveOverlayWindowController.buildOverlayCardView(
+        context = context,
+        phoneNumber = "+34 611 223 344",
+        riskTitle = "High Risk Blocked",
+        categoryReason = "Spoofing detected",
+        isBlocked = true,
+        stirShakenStatus = StirShakenStatus.FAILED,
+        onCloseClick = {},
+      )
+    assertNotNull(failedOverlay.findViewWithTag("overlay_stir_badge_failed"))
+
+    // 2. FAILED always elevates to HIGH risk even when auto-block toggles are off
+    preferences.updateSettings {
+      it.copy(blockFailedStirShaken = false, autoBlockHighRisk = false, geminiApiKey = "")
+    }
+    val warnHigh =
+      repository.evaluateIncomingCall(
+        phoneNumber = "+34 611 223 344",
+        stirShakenStatus = StirShakenStatus.FAILED,
+      )
+    assertTrue(warnHigh is ScreeningVerdict.WarnMedium)
+    assertEquals(RiskLevel.HIGH, (warnHigh as ScreeningVerdict.WarnMedium).riskLevel)
+    assertEquals("STIR_SHAKEN", warnHigh.source)
+
+    // 3. Compose FilteringScreen hides NOT_VERIFIED and shows PASSED / FAILED
+    val logs =
+      listOf(
+        CallLogEntity(
+          id = 10,
+          phoneNumber = "+57 601 555 0199",
+          direction = CallDirection.SCREENED_CAUTION,
+          timestamp = 1_700_000_030_000L,
+          stirShakenStatus = StirShakenStatus.NOT_VERIFIED,
+          riskLevel = RiskLevel.CAUTION,
+        ),
+        CallLogEntity(
+          id = 11,
+          phoneNumber = "+34 611 223 344",
+          direction = CallDirection.BLOCKED,
+          timestamp = 1_700_000_020_000L,
+          stirShakenStatus = StirShakenStatus.FAILED,
+          riskLevel = RiskLevel.HIGH,
+        ),
+        CallLogEntity(
+          id = 12,
+          phoneNumber = "+1 415 555 0100",
+          direction = CallDirection.SCREENED_ALLOWED,
+          timestamp = 1_700_000_010_000L,
+          stirShakenStatus = StirShakenStatus.PASSED,
+          riskLevel = RiskLevel.SAFE,
+        ),
+      )
+
+    composeRule.setContent {
+      HyperShieldTheme {
+        FilteringScreen(
+          logs = logs,
+          activeTab = FilteredHistoryTab.ALL,
+          totalBlockedCount = 1,
+          totalCautionCount = 1,
+          isShieldActive = true,
+          onSelectTab = {},
+          onMarkSafe = {},
+          onReportSpam = {},
+          onDeleteLog = {},
+          onDeleteGroupLogs = {},
+          onClearAllLogs = {},
+        )
+      }
+    }
+
+    composeRule.onNodeWithTag("stir_badge_not_verified", useUnmergedTree = true).assertDoesNotExist()
+    composeRule.onNodeWithTag("stir_badge_failed", useUnmergedTree = true).assertIsDisplayed()
+    composeRule.onNodeWithTag("stir_badge_passed", useUnmergedTree = true).assertIsDisplayed()
+  }
+
+  @Test
+  fun carrierCnapRegulatoryLabelsDetectedOfflineAndFromExtras() = runTest {
+    // 1. Extraction from callerDisplayName or fallback Bundle extras
+    assertEquals(
+      "Llamada con fines publicitarios",
+      HyperCallScreeningService.extractCarrierDisplayName(
+        callerDisplayName = "  Llamada con fines publicitarios  ",
+        extras = null,
+      ),
+    )
+    val extras = Bundle().apply { putString(TelecomManager.EXTRA_CALL_SUBJECT, "Alerta de llamada sospechosa") }
+    assertEquals(
+      "Alerta de llamada sospechosa",
+      HyperCallScreeningService.extractCarrierDisplayName(
+        callerDisplayName = "",
+        extras = extras,
+      ),
+    )
+
+    // 2. Fraud / Suspicious Alert CNAP -> High Risk (Block) offline without API key
+    preferences.updateSettings {
+      it.copy(geminiApiKey = "", autoBlockHighRisk = true, blockSuspiciousCalls = false)
+    }
+    val fraudVerdict =
+      repository.evaluateIncomingCall(
+        phoneNumber = "+57 310 555 0144",
+        stirShakenStatus = StirShakenStatus.NOT_VERIFIED,
+        cnapDisplayName = "Alerta de llamada sospechosa",
+      )
+    assertTrue(fraudVerdict is ScreeningVerdict.Block)
+    assertEquals(RiskLevel.HIGH, (fraudVerdict as ScreeningVerdict.Block).riskLevel)
+    assertEquals("CARRIER_CNAP", fraudVerdict.source)
+    assertTrue(fraudVerdict.reason.contains("Alerta de llamada sospechosa"))
+
+    // 3. Advertising CNAP -> Medium Risk (WarnMedium when blockSuspiciousCalls = false)
+    val adSim =
+      repository.simulateIncomingCallEvaluation(
+        phoneNumber = "+57 601 555 0199",
+        stirShakenStatus = StirShakenStatus.NOT_VERIFIED,
+        cnapDisplayName = "Llamada con fines publicitarios",
+      )
+    assertTrue(adSim.verdict is ScreeningVerdict.WarnMedium)
+    assertEquals("CARRIER_CNAP", (adSim.verdict as ScreeningVerdict.WarnMedium).source)
+    assertTrue(adSim.verdict.reason.contains("Llamada con fines publicitarios"))
+    assertTrue(adSim.steps.any { it.stageKey == "CARRIER_CNAP" })
+
+    // 4. Advertising CNAP -> Blocked when user enables blockSuspiciousCalls
+    preferences.updateSettings { it.copy(blockSuspiciousCalls = true) }
+    val adBlocked =
+      repository.evaluateIncomingCall(
+        phoneNumber = "+57 601 555 0199",
+        stirShakenStatus = StirShakenStatus.NOT_VERIFIED,
+        cnapDisplayName = "Llamada con fines publicitarios",
+      )
+    assertTrue(adBlocked is ScreeningVerdict.Block)
+    assertEquals("CARRIER_CNAP", (adBlocked as ScreeningVerdict.Block).source)
   }
 }

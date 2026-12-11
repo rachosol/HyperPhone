@@ -70,8 +70,8 @@
     <string name="pre_ring_dialog_start">Запустить проверку</string>
 
     <!-- Значки STIR -->
-    <string name="stir_badge_passed">STIR проверен</string>
-    <string name="stir_badge_failed">Возможная подмена</string>
+    <string name="stir_badge_passed">✓ Проверено оператором</string>
+    <string name="stir_badge_failed">⚠️ Возможная подмена (Spoofing)</string>
     <string name="stir_badge_unverified">Не проверен</string>
 
     <!-- Клавиатура набора -->
@@ -388,7 +388,7 @@
     <string name="ai_error_generic">Не удалось подключиться к классификатору Gemini ИИ</string>
     <string name="ai_test_dialog_title">Тест ИИ-фильтра CallScreening</string>
     <string name="ai_test_dialog_desc">Смоделируйте метаданные CallScreeningService (таймаут 1,5 с) и посмотрите оценку риска Gemini.</string>
-    <string name="ai_test_cnap_label">Метка оператора CNAP (необязательно)</string>
+    <string name="ai_test_cnap_label">Метка сети / Caller ID (необязательно)</string>
     <string name="ai_evaluating_status">Анализ метаданных с помощью Gemini ИИ (до 1,5 с)…</string>
     <string name="ai_test_run_btn">Оценить риск</string>
     <string name="verdict_contact_allowed">Сохранённый контакт или белый список</string>
@@ -661,4 +661,24 @@
     <string name="gemini_api_key_guide_step_3">3. Скопируйте созданный ключ (начинается с AIzaSy…) и вставьте в поле выше.</string>
     <string name="gemini_api_key_guide_step_4" formatted="false">4. 100% Бесплатно: пока вы не включите оплату (Set up billing), ключ работает бесплатно без банковской карты. Если оставить поле пустым, HyperShield будет фильтровать все звонки локально и без интернета.</string>
     <string name="gemini_api_key_get_free_btn">Получить бесплатный API-ключ</string>
+
+    <!-- Плавающее предупреждение поверх звонка и блокировка подозрительных -->
+    <string name="overlay_title_suspicious">Возможный спам / Рекламный звонок</string>
+    <string name="overlay_title_blocked">Звонок заблокирован (Высокий риск)</string>
+    <string name="overlay_close_cd">Закрыть уведомление</string>
+    <string name="notif_blocked_title">HyperShield • Звонок заблокирован</string>
+    <string name="hyperos_overlay_title">Плавающее предупреждение поверх звонка</string>
+    <string name="hyperos_overlay_status_granted">Включено • Показывает предупреждения о риске поверх входящих вызовов</string>
+    <string name="hyperos_overlay_status_missing">Требуется разрешение • Нажмите, чтобы разрешить «Поверх других окон»</string>
+    <string name="hyperos_overlay_btn">Настроить наложение</string>
+    <string name="hyperos_overlay_xiaomi_note">На Xiaomi / HyperOS также включите «Всплывающие окна в фоновом режиме» в разделе О приложении &gt; Другие разрешения.</string>
+    <string name="rules_block_suspicious_title">Также блокировать подозрительные вызовы (Средний риск)</string>
+    <string name="rules_block_suspicious_desc">Бесшумно отклоняет как вызовы высокого риска, так и подозрительные (по умолчанию выкл., чтобы избежать ложных срабатываний)</string>
+
+    <!-- Определение сетевой метки оператора (CNAP) -->
+    <string name="verdict_carrier_label">Метка оператора: %1$s</string>
+    <string name="sim_stage_carrier_cnap">Сетевая метка оператора (CNAP)</string>
+    <string name="sim_cnap_placeholder">Напр.: Рекламный звонок, Подозрение на спам</string>
+    <string name="sim_preset_cnap_ad">Реклама (CNAP)</string>
+    <string name="sim_preset_cnap_fraud">Угроза мошенничества (CNAP)</string>
 </resources>

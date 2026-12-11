@@ -64,6 +64,7 @@ import com.rachosol.hypershield.R
 import com.rachosol.hypershield.data.local.CallDirection
 import com.rachosol.hypershield.data.local.CallLogEntity
 import com.rachosol.hypershield.data.local.RiskLevel
+import com.rachosol.hypershield.data.local.StirShakenStatus
 import com.rachosol.hypershield.data.repository.FilteredHistoryGroup
 import com.rachosol.hypershield.data.repository.groupFilteredHistoryLogs
 import com.rachosol.hypershield.ui.FilteredHistoryTab
@@ -322,6 +323,10 @@ fun FilteringScreen(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
+            }
+            if (group.latestEvent.stirShakenStatus != StirShakenStatus.NOT_VERIFIED) {
+              Spacer(Modifier.height(4.dp))
+              StirShakenBadge(status = group.latestEvent.stirShakenStatus)
             }
           }
           Surface(
@@ -663,12 +668,16 @@ private fun GroupedScreeningCard(
       )
     }
 
+    val hasExplicitStirBadge = latest.stirShakenStatus != StirShakenStatus.NOT_VERIFIED
     Row(
       modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.SpaceBetween,
+      horizontalArrangement =
+        if (hasExplicitStirBadge) Arrangement.SpaceBetween else Arrangement.End,
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      StirShakenBadge(status = latest.stirShakenStatus)
+      if (hasExplicitStirBadge) {
+        StirShakenBadge(status = latest.stirShakenStatus)
+      }
       Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -745,6 +754,7 @@ private fun TimelineEventRow(
         if (!reason.isNullOrBlank()) {
           Text(text = reason, style = MaterialTheme.typography.bodySmall)
         }
+        StirShakenBadge(status = log.stirShakenStatus)
         if (!log.classificationSource.isNullOrBlank()) {
           Text(
             text = stringResource(R.string.filtered_source_label, log.classificationSource),

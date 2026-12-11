@@ -63,8 +63,8 @@
     <string name="stir_chip_spoofing">Spoofing</string>
     <string name="pre_ring_dialog_start">Filter starten</string>
 
-    <string name="stir_badge_passed">STIR Verifiziert</string>
-    <string name="stir_badge_failed">Mögl. Spoofing</string>
+    <string name="stir_badge_passed">✓ Vom Netzbetreiber verifiziert</string>
+    <string name="stir_badge_failed">⚠️ Mögliches Spoofing</string>
     <string name="stir_badge_unverified">Nicht verifiziert</string>
 
     <string name="dialpad_placeholder">Nummer eingeben</string>
@@ -359,7 +359,7 @@
     <string name="ai_error_generic">Gemini KI-Klassifizierer nicht erreichbar</string>
     <string name="ai_test_dialog_title">CallScreening-KI-Filter testen</string>
     <string name="ai_test_dialog_desc">Simuliere Metadaten für CallScreeningService (1,5-s-Timeout).</string>
-    <string name="ai_test_cnap_label">Netzbetreiber-CNAP (optional)</string>
+    <string name="ai_test_cnap_label">Netzbetreiber-Label / Caller ID (optional)</string>
     <string name="ai_evaluating_status">Bewerte Metadaten mit Gemini KI (max. 1,5 s)…</string>
     <string name="ai_test_run_btn">Risiko bewerten</string>
     <string name="verdict_contact_allowed">Gespeicherter Kontakt oder Whitelist</string>
@@ -616,4 +616,24 @@
     <string name="gemini_api_key_guide_step_3">3. Kopieren Sie den erzeugten Schlüssel (beginnt mit AIzaSy…) und fügen Sie ihn oben ein.</string>
     <string name="gemini_api_key_guide_step_4" formatted="false">4. 100 % Kostenlos: Solange Sie keine Abrechnung (Set up billing) aktivieren, funktioniert der Schlüssel gratis ohne Kreditkarte. Lassen Sie das Feld leer, wenn HyperShield alle Anrufe lokal und offline filtern soll.</string>
     <string name="gemini_api_key_get_free_btn">Kostenlosen API-Schlüssel holen</string>
+
+    <!-- Live-Overlay-Warnung und optionales Blockieren verdächtiger Anrufe -->
+    <string name="overlay_title_suspicious">Möglicher Spam / Werbeanruf</string>
+    <string name="overlay_title_blocked">Anruf blockiert (Hohes Risiko)</string>
+    <string name="overlay_close_cd">Warnung schließen</string>
+    <string name="notif_blocked_title">HyperShield • Anruf blockiert</string>
+    <string name="hyperos_overlay_title">Schwebende Live-Anrufwarnung</string>
+    <string name="hyperos_overlay_status_granted">Aktiviert • Zeigt Risikowarnungen über eingehenden Anrufen</string>
+    <string name="hyperos_overlay_status_missing">Berechtigung erforderlich • Tippen für „Über anderen Apps einblenden“</string>
+    <string name="hyperos_overlay_btn">Overlay einrichten</string>
+    <string name="hyperos_overlay_xiaomi_note">Auf Xiaomi / HyperOS bitte zusätzlich „Pop-up-Fenster bei Ausführung im Hintergrund anzeigen“ unter App-Info &gt; Weitere Berechtigungen aktivieren.</string>
+    <string name="rules_block_suspicious_title">Auch verdächtige Anrufe blockieren (Mittleres Risiko)</string>
+    <string name="rules_block_suspicious_desc">Lehnt sowohl Anrufe mit hohem Risiko als auch verdächtige Anrufe lautlos ab (standardmäßig aus, um Fehlalarme zu vermeiden)</string>
+
+    <!-- Netzbetreiber-Label / Caller ID (CNAP) -->
+    <string name="verdict_carrier_label">Netzbetreiber-Label: %1$s</string>
+    <string name="sim_stage_carrier_cnap">Netzbetreiber-Label (CNAP)</string>
+    <string name="sim_cnap_placeholder">z. B. Werbeanruf, Verdächtiger Spam</string>
+    <string name="sim_preset_cnap_ad">Werbung (CNAP)</string>
+    <string name="sim_preset_cnap_fraud">Betrugswarnung (CNAP)</string>
 </resources>

@@ -25,7 +25,9 @@ import com.rachosol.hypershield.data.local.SpamReputationEntity
 import com.rachosol.hypershield.data.local.StirShakenStatus
 import com.rachosol.hypershield.data.preferences.PrivacyPreferences
 import com.rachosol.hypershield.data.preferences.PrivacySettings
+import java.text.Normalizer
 import java.util.Calendar
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.Flow
@@ -239,15 +241,26 @@ class HyperShieldRepository(
         )
       }
 
-      // 4. STIR/SHAKEN Anti-Spoofing check
-      if (settings.blockFailedStirShaken && stirShakenStatus == StirShakenStatus.FAILED) {
-        return@withContext ScreeningVerdict.Block(
-          reason = context.getString(R.string.verdict_stir_block),
-          riskLevel = RiskLevel.HIGH,
-          source = "STIR_SHAKEN",
-          countryRegion = countryRegion,
-          cnapLabel = cnapDisplayName,
-        )
+      // 4. STIR/SHAKEN Anti-Spoofing check (explicit FAILED always elevates risk to HIGH)
+      if (stirShakenStatus == StirShakenStatus.FAILED) {
+        val reason = context.getString(R.string.verdict_stir_block)
+        return@withContext if (settings.blockFailedStirShaken || settings.autoBlockHighRisk) {
+          ScreeningVerdict.Block(
+            reason = reason,
+            riskLevel = RiskLevel.HIGH,
+            source = "STIR_SHAKEN",
+            countryRegion = countryRegion,
+            cnapLabel = cnapDisplayName,
+          )
+        } else {
+          ScreeningVerdict.WarnMedium(
+            reason = reason,
+            riskLevel = RiskLevel.HIGH,
+            source = "STIR_SHAKEN",
+            countryRegion = countryRegion,
+            cnapLabel = cnapDisplayName,
+          )
+        }
       }
 
       // 5. Custom Smart Rules (Exact, Prefix, International)
@@ -264,13 +277,23 @@ class HyperShieldRepository(
               cnapLabel = cnapDisplayName,
             )
           RuleAction.SCREEN_CAUTION ->
-            ScreeningVerdict.WarnMedium(
-              reason = context.getString(R.string.verdict_rule_caution, matchedRule.label),
-              riskLevel = RiskLevel.CAUTION,
-              source = "SMART_RULE",
-              countryRegion = countryRegion,
-              cnapLabel = cnapDisplayName,
-            )
+            if (settings.blockSuspiciousCalls) {
+              ScreeningVerdict.Block(
+                reason = context.getString(R.string.verdict_rule_caution, matchedRule.label),
+                riskLevel = RiskLevel.CAUTION,
+                source = "SMART_RULE",
+                countryRegion = countryRegion,
+                cnapLabel = cnapDisplayName,
+              )
+            } else {
+              ScreeningVerdict.WarnMedium(
+                reason = context.getString(R.string.verdict_rule_caution, matchedRule.label),
+                riskLevel = RiskLevel.CAUTION,
+                source = "SMART_RULE",
+                countryRegion = countryRegion,
+                cnapLabel = cnapDisplayName,
+              )
+            }
           RuleAction.ALLOW ->
             ScreeningVerdict.Allow(
               matchedContact = null,
@@ -281,6 +304,20 @@ class HyperShieldRepository(
               cnapLabel = cnapDisplayName,
             )
         }
+      }
+
+      // 5b. Carrier Network / Caller ID (CNAP) regulatory & warning labels (100% offline)
+      val cleanCnap = cnapDisplayName?.trim()?.takeIf { it.isNotBlank() }
+      val cnapRisk = classifyCarrierCnapLabel(cleanCnap)
+      if (cleanCnap != null && cnapRisk != null) {
+        return@withContext mapClassificationToVerdict(
+          riskLevel = cnapRisk,
+          reason = context.getString(R.string.verdict_carrier_label, cleanCnap),
+          source = "CARRIER_CNAP",
+          countryRegion = countryRegion,
+          cnapDisplayName = cleanCnap,
+          settings = settings,
+        )
       }
 
       // 6. Smart Quiet Hours (non-contact unknown callers)
@@ -388,7 +425,7 @@ class HyperShieldRepository(
               classificationSource = verdict.source,
               screeningReason = verdict.reason,
               stirShakenStatus = stirShakenStatus,
-              riskLevel = RiskLevel.CAUTION,
+              riskLevel = verdict.riskLevel,
               blockReason = verdict.reason,
             )
           is ScreeningVerdict.Allow ->
@@ -561,39 +598,49 @@ class HyperShieldRepository(
         )
       }
 
-      // Step 3: STIR/SHAKEN Anti-Spoofing
-      if (settings.blockFailedStirShaken && stirShakenStatus == StirShakenStatus.FAILED) {
-        val verdict =
-          ScreeningVerdict.Block(
-            reason = context.getString(R.string.verdict_stir_block),
-            riskLevel = RiskLevel.HIGH,
-            source = "STIR_SHAKEN",
-            countryRegion = countryRegion,
-            cnapLabel = cnapDisplayName,
+      // Step 3: STIR/SHAKEN Anti-Spoofing (hide neutral NOT_VERIFIED; FAILED always elevates to HIGH)
+      when (stirShakenStatus) {
+        StirShakenStatus.FAILED -> {
+          val reason = context.getString(R.string.verdict_stir_block)
+          val verdict =
+            if (settings.blockFailedStirShaken || settings.autoBlockHighRisk) {
+              ScreeningVerdict.Block(
+                reason = reason,
+                riskLevel = RiskLevel.HIGH,
+                source = "STIR_SHAKEN",
+                countryRegion = countryRegion,
+                cnapLabel = cnapDisplayName,
+              )
+            } else {
+              ScreeningVerdict.WarnMedium(
+                reason = reason,
+                riskLevel = RiskLevel.HIGH,
+                source = "STIR_SHAKEN",
+                countryRegion = countryRegion,
+                cnapLabel = cnapDisplayName,
+              )
+            }
+          steps.add(
+            ScreeningTraceStep(
+              stageKey = "STIR_SHAKEN",
+              title = context.getString(R.string.sim_stage_stir),
+              detail = reason,
+              outcome = outcomeForVerdict(verdict),
+            )
           )
-        steps.add(
-          ScreeningTraceStep(
-            stageKey = "STIR_SHAKEN",
-            title = context.getString(R.string.sim_stage_stir),
-            detail = verdict.reason,
-            outcome = ScreeningStepOutcome.MATCHED_BLOCK,
+          return@withContext finish(verdict)
+        }
+        StirShakenStatus.PASSED -> {
+          steps.add(
+            ScreeningTraceStep(
+              stageKey = "STIR_SHAKEN",
+              title = context.getString(R.string.sim_stage_stir),
+              detail = context.getString(R.string.stir_badge_passed),
+              outcome = ScreeningStepOutcome.PASSED,
+            )
           )
-        )
-        return@withContext finish(verdict)
-      } else {
-        steps.add(
-          ScreeningTraceStep(
-            stageKey = "STIR_SHAKEN",
-            title = context.getString(R.string.sim_stage_stir),
-            detail =
-              when (stirShakenStatus) {
-                StirShakenStatus.PASSED -> context.getString(R.string.stir_badge_passed)
-                StirShakenStatus.FAILED -> context.getString(R.string.sim_detail_disabled)
-                StirShakenStatus.NOT_VERIFIED -> context.getString(R.string.stir_badge_unverified)
-              },
-            outcome = ScreeningStepOutcome.PASSED,
-          )
-        )
+        }
+        StirShakenStatus.NOT_VERIFIED -> Unit
       }
 
       // Step 4: Custom Smart Rules
@@ -610,13 +657,23 @@ class HyperShieldRepository(
                 cnapLabel = cnapDisplayName,
               )
             RuleAction.SCREEN_CAUTION ->
-              ScreeningVerdict.WarnMedium(
-                reason = context.getString(R.string.verdict_rule_caution, matchedRule.label),
-                riskLevel = RiskLevel.CAUTION,
-                source = "SMART_RULE",
-                countryRegion = countryRegion,
-                cnapLabel = cnapDisplayName,
-              )
+              if (settings.blockSuspiciousCalls) {
+                ScreeningVerdict.Block(
+                  reason = context.getString(R.string.verdict_rule_caution, matchedRule.label),
+                  riskLevel = RiskLevel.CAUTION,
+                  source = "SMART_RULE",
+                  countryRegion = countryRegion,
+                  cnapLabel = cnapDisplayName,
+                )
+              } else {
+                ScreeningVerdict.WarnMedium(
+                  reason = context.getString(R.string.verdict_rule_caution, matchedRule.label),
+                  riskLevel = RiskLevel.CAUTION,
+                  source = "SMART_RULE",
+                  countryRegion = countryRegion,
+                  cnapLabel = cnapDisplayName,
+                )
+              }
             RuleAction.ALLOW ->
               ScreeningVerdict.Allow(
                 matchedContact = null,
@@ -642,6 +699,40 @@ class HyperShieldRepository(
             stageKey = "SMART_RULES",
             title = context.getString(R.string.sim_stage_rules),
             detail = context.getString(R.string.sim_detail_not_matched),
+            outcome = ScreeningStepOutcome.PASSED,
+          )
+        )
+      }
+
+      // Step 4b: Carrier Network / Caller ID (CNAP) regulatory labels
+      val cleanCnap = cnapDisplayName?.trim()?.takeIf { it.isNotBlank() }
+      val cnapRisk = classifyCarrierCnapLabel(cleanCnap)
+      if (cleanCnap != null && cnapRisk != null) {
+        val cnapReason = context.getString(R.string.verdict_carrier_label, cleanCnap)
+        val verdict =
+          mapClassificationToVerdict(
+            riskLevel = cnapRisk,
+            reason = cnapReason,
+            source = "CARRIER_CNAP",
+            countryRegion = countryRegion,
+            cnapDisplayName = cleanCnap,
+            settings = settings,
+          )
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "CARRIER_CNAP",
+            title = context.getString(R.string.sim_stage_carrier_cnap),
+            detail = cnapReason,
+            outcome = outcomeForVerdict(verdict),
+          )
+        )
+        return@withContext finish(verdict)
+      } else if (cleanCnap != null) {
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "CARRIER_CNAP",
+            title = context.getString(R.string.sim_stage_carrier_cnap),
+            detail = "$cleanCnap • ${context.getString(R.string.sim_detail_not_matched)}",
             outcome = ScreeningStepOutcome.PASSED,
           )
         )
@@ -950,23 +1041,32 @@ class HyperShieldRepository(
           )
         }
       RiskLevel.CAUTION ->
-        if (settings.warnMediumRisk) {
-          ScreeningVerdict.WarnMedium(
-            reason = reason,
-            riskLevel = RiskLevel.CAUTION,
-            source = source,
-            countryRegion = countryRegion,
-            cnapLabel = cnapDisplayName,
-          )
-        } else {
-          ScreeningVerdict.Allow(
-            matchedContact = null,
-            reason = reason,
-            riskLevel = RiskLevel.SAFE,
-            source = source,
-            countryRegion = countryRegion,
-            cnapLabel = cnapDisplayName,
-          )
+        when {
+          settings.blockSuspiciousCalls ->
+            ScreeningVerdict.Block(
+              reason = reason,
+              riskLevel = RiskLevel.CAUTION,
+              source = source,
+              countryRegion = countryRegion,
+              cnapLabel = cnapDisplayName,
+            )
+          settings.warnMediumRisk ->
+            ScreeningVerdict.WarnMedium(
+              reason = reason,
+              riskLevel = RiskLevel.CAUTION,
+              source = source,
+              countryRegion = countryRegion,
+              cnapLabel = cnapDisplayName,
+            )
+          else ->
+            ScreeningVerdict.Allow(
+              matchedContact = null,
+              reason = reason,
+              riskLevel = RiskLevel.SAFE,
+              source = source,
+              countryRegion = countryRegion,
+              cnapLabel = cnapDisplayName,
+            )
         }
       RiskLevel.SAFE ->
         ScreeningVerdict.Allow(
@@ -1044,7 +1144,8 @@ class HyperShieldRepository(
       unknownIntl ||
         suspiciousCnap ||
         matchesCommercialPrefix ||
-        (metadata.stirShakenStatus == StirShakenStatus.NOT_VERIFIED && settings.warnMediumRisk) ->
+        (metadata.stirShakenStatus == StirShakenStatus.NOT_VERIFIED &&
+          (settings.warnMediumRisk || settings.blockSuspiciousCalls)) ->
         mapClassificationToVerdict(
           riskLevel = RiskLevel.CAUTION,
           reason =
@@ -1115,6 +1216,86 @@ class HyperShieldRepository(
         "1",
         "7",
       )
+
+    private val DIACRITICS_REGEX = Regex("\\p{InCombiningDiacriticalMarks}+")
+
+    private val CARRIER_CNAP_HIGH_RISK_KEYWORDS =
+      listOf(
+        "alerta de llamada sospechosa",
+        "llamada sospechosa",
+        "posible fraude",
+        "fraude",
+        "estafa",
+        "suplantacion",
+        "peligro",
+        "alto riesgo",
+        "phishing",
+        "extorsion",
+        "spam probable",
+        "posible spam",
+        "llamada spam",
+        "suspected spam",
+        "potential spam",
+        "spam likely",
+        "spam risk",
+        "scam likely",
+        "possible fraud",
+        "fraud",
+        "scam",
+        "robocall",
+        "nuisance",
+        "spam",
+        "golpe",
+        "arnaque",
+        "betrug",
+        "truffa",
+      )
+
+    private val CARRIER_CNAP_CAUTION_KEYWORDS =
+      listOf(
+        "llamada con fines publicitarios",
+        "fines publicitarios",
+        "publicidad",
+        "publicitario",
+        "telemercadeo",
+        "telemarketing",
+        "telemarketer",
+        "comercial",
+        "llamada comercial",
+        "advertising",
+        "advertisement",
+        "commercial",
+        "ventas",
+        "sales",
+        "oferta",
+        "promo",
+        "promocion",
+        "promotional",
+        "encuesta",
+        "survey",
+        "cobranza",
+        "cobro",
+        "debt collection",
+        "seguro",
+        "prestamo",
+        "fibra",
+        "marketing",
+        "telecom",
+      )
+
+    internal fun classifyCarrierCnapLabel(cnapDisplayName: String?): RiskLevel? {
+      val raw = cnapDisplayName?.trim()?.takeIf { it.isNotBlank() } ?: return null
+      val normalized =
+        DIACRITICS_REGEX.replace(Normalizer.normalize(raw, Normalizer.Form.NFD), "")
+          .lowercase(Locale.ROOT)
+      if (CARRIER_CNAP_HIGH_RISK_KEYWORDS.any { normalized.contains(it) }) {
+        return RiskLevel.HIGH
+      }
+      if (CARRIER_CNAP_CAUTION_KEYWORDS.any { normalized.contains(it) }) {
+        return RiskLevel.CAUTION
+      }
+      return null
+    }
 
     fun normalizePhone(phone: String): String {
       return phone.filter { it.isDigit() }

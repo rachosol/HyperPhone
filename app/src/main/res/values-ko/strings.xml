@@ -63,8 +63,8 @@
     <string name="stir_chip_spoofing">스푸핑</string>
     <string name="pre_ring_dialog_start">필터 시작</string>
 
-    <string name="stir_badge_passed">STIR 인증</string>
-    <string name="stir_badge_failed">위조 번호 의심</string>
+    <string name="stir_badge_passed">✓ 통신사 인증됨</string>
+    <string name="stir_badge_failed">⚠️ 발신번호 변작 의심 (Spoofing)</string>
     <string name="stir_badge_unverified">미인증</string>
 
     <string name="dialpad_placeholder">번호 입력</string>
@@ -359,7 +359,7 @@
     <string name="ai_error_generic">Gemini AI 위험 분류기에 연결할 수 없습니다</string>
     <string name="ai_test_dialog_title">CallScreening AI 필터 테스트</string>
     <string name="ai_test_dialog_desc">CallScreeningService가 수신하는 메타데이터를 시뮬레이션합니다(최대 1.5초).</string>
-    <string name="ai_test_cnap_label">통신사 CNAP 라벨 (선택)</string>
+    <string name="ai_test_cnap_label">네트워크 라벨 / 발신자 표시 (선택)</string>
     <string name="ai_evaluating_status">Gemini AI로 평가 중 (최대 1.5초)…</string>
     <string name="ai_test_run_btn">위험 평가</string>
     <string name="verdict_contact_allowed">저장된 연락처 또는 로컬 화이트리스트</string>
@@ -603,4 +603,24 @@
     <string name="gemini_api_key_guide_step_3">3. 생성된 키(AIzaSy…로 시작)를 복사해 위 입력란에 붙여넣습니다.</string>
     <string name="gemini_api_key_guide_step_4" formatted="false">4. 100% 무료: 결제(Set up billing)를 활성화하지 않는 한 신용카드 없이 무료 등급으로 작동합니다. 비워 두면 HyperShield가 인터넷 없이 로컬에서 모든 통화를 필터링합니다.</string>
     <string name="gemini_api_key_get_free_btn">무료 API 키 받기</string>
+
+    <!-- 실시간 수신 전화 플로팅 경고 및 중간 위험 선택 차단 -->
+    <string name="overlay_title_suspicious">스팸 의심 / 영업성 전화</string>
+    <string name="overlay_title_blocked">전화 차단됨 (높은 위험)</string>
+    <string name="overlay_close_cd">경고 닫기</string>
+    <string name="notif_blocked_title">HyperShield • 전화 차단됨</string>
+    <string name="hyperos_overlay_title">실시간 수신 전화 플로팅 경고</string>
+    <string name="hyperos_overlay_status_granted">활성화됨 • 수신 전화 화면 위에 위험 경고를 표시합니다</string>
+    <string name="hyperos_overlay_status_missing">권한 필요 • 탭하여 \"다른 앱 위에 표시\"를 허용하세요</string>
+    <string name="hyperos_overlay_btn">오버레이 설정</string>
+    <string name="hyperos_overlay_xiaomi_note">Xiaomi / HyperOS에서는 앱 정보 &gt; 기타 권한에서 \"백그라운드에서 실행 중일 때 팝업 창 표시\"도 함께 켜 주세요.</string>
+    <string name="rules_block_suspicious_title">의심 전화도 함께 차단 (중간 위험)</string>
+    <string name="rules_block_suspicious_desc">높은 위험과 의심(중간 위험) 전화를 모두 무음 거절합니다 (오탐 방지를 위해 기본 꺼짐)</string>
+
+    <!-- 통신사 네트워크 라벨 (CNAP) 감지 -->
+    <string name="verdict_carrier_label">통신사 라벨: %1$s</string>
+    <string name="sim_stage_carrier_cnap">통신사 네트워크 라벨 (CNAP)</string>
+    <string name="sim_cnap_placeholder">예: 광고성 전화, 스팸 의심 알림</string>
+    <string name="sim_preset_cnap_ad">광고 라벨 (CNAP)</string>
+    <string name="sim_preset_cnap_fraud">사기 경고 (CNAP)</string>
 </resources>
