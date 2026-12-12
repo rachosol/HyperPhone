@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" alt="HyperShield Logo" width="96">
+
 # HyperShield
 
 **Android・Xiaomi HyperOS 向け超軽量 発信者番号通知＆サイレント迷惑電話フィルター (`ROLE_CALL_SCREENING`)**

@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" alt="HyperShield Logo" width="96">
+
 # HyperShield
 
 **Android 및 Xiaomi HyperOS용 초경량 발신자 식별 및 무음 스팸 필터 (`ROLE_CALL_SCREENING`)**

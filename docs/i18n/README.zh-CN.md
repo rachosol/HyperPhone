@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" alt="HyperShield Logo" width="96">
+
 # HyperShield
 
 **适用于 Android 与小米澎湃 OS (HyperOS) 的超轻量来电识别与静默防骚扰拦截器 (`ROLE_CALL_SCREENING`)**

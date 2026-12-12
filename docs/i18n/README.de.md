@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" alt="HyperShield Logo" width="96">
+
 # HyperShield
 
 **Ultraleichte Anrufer-ID & Stiller Spam-Filter (`ROLE_CALL_SCREENING`) für Android & Xiaomi HyperOS**

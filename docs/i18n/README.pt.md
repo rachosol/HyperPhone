@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" alt="HyperShield Logo" width="96">
+
 # HyperShield
 
 **Identificador de Chamadas e Filtro de Spam Silencioso (`ROLE_CALL_SCREENING`) para Android e Xiaomi HyperOS**
