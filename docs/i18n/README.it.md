@@ -43,7 +43,8 @@ Per impostazione predefinita, **HyperShield** funziona **100% offline e gratis**
 Puoi configurare opzionalmente due chiavi gratuite (senza carta di credito) in **Impostazioni** — entrambe salvate **esclusivamente in locale sul tuo telefono**:
 
 1. **Chiave API Gemini (`gemini-3.5-flash-lite`) — Chiamate e Scudo Anti-Smishing SMS:** Apri [Google AI Studio](https://aistudio.google.com/app/apikey), clicca **"Create API key"** e incolla la chiave (`AIzaSy...`) in **Impostazioni → Chiave API Gemini**. Senza fatturazione (*Set up billing*) è 100% gratis senza carta di credito.
-2. **Chiave API IPQualityScore (1.000 controlli gratis/mese) + Cache Locale 30 Giorni:** Crea un account gratuito senza carta su [IPQualityScore](https://www.ipqualityscore.com/create-account), copia la tua chiave (*Phone Number Validation API*) e incollala in **Impostazioni → Chiave API IPQualityScore**. Contatti, liste, etichette CNAP, prefissi Wangiri e numeri in cache (< **30 giorni**) usano **0 richieste API**; solo i numeri sconosciuti senza cache vengono verificati con timeout rigoroso di **1,2 s**.
+2. **Chiave API IPQualityScore (1.000 controlli gratis/mese) + Cache Locale 30 Giorni:** Crea un account gratuito senza carta su [IPQualityScore](https://www.ipqualityscore.com/create-account), copia la tua chiave (*Phone Number Validation API*) e incollala in **Impostazioni → Chiave API IPQualityScore**. Contatti, liste, etichette CNAP, prefissi Wangiri e numeri in cache (< **30 giorni**) usano **0 richieste API**; solo i numeri sconosciuti senza cache vengono verificati (timeout **2,5 s** in chiamata reale / **5 s** nel simulatore).
+   - **Nota importante (email personali):** Se ti registri con un'email personale (come Gmail) e inizi con `0` crediti o appare `"insufficient credits"` testando la chiave, scrivi a `support@ipqualityscore.com` (o da **Contact Us** sul portale) chiedendo di attivare i **1.000 crediti mensili** del piano gratuito.
 
 ---
 

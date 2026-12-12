@@ -665,10 +665,11 @@
     <string name="ipqs_cache_30d_badge">Cache 30 giorni: %1$d numeri</string>
     <string name="ipqs_api_key_hint">Incolla la tua chiave gratuita IPQualityScore</string>
     <string name="ipqs_api_key_note" formatted="false">100% opzionale e gratuita (senza carta di credito). Salvata solo sul tuo telefono. Contatti, liste e numeri in cache (&lt; 30 giorni) usano 0 richieste.</string>
-    <string name="ipqs_api_key_guide_title">Come ottenere la chiave gratuita IPQualityScore? (3 passaggi)</string>
+    <string name="ipqs_api_key_guide_title">Come ottenere la chiave gratuita IPQualityScore? (4 passaggi)</string>
     <string name="ipqs_api_key_guide_step_1">1. Apri ipqualityscore.com/create-account e registra un account gratuito senza carta di credito.</string>
     <string name="ipqs_api_key_guide_step_2">2. Copia la tua API Key privata dalla dashboard IPQualityScore (Phone Number Validation API).</string>
     <string name="ipqs_api_key_guide_step_3">3. Incollala sopra e tocca Salva. Ogni controllo resta in cache locale per 30 giorni per risparmiare la quota gratuita.</string>
+    <string name="ipqs_api_key_guide_step_4">4. Nota importante: Se ti registri con un\'email personale (come Gmail) e testando la chiave appare \"insufficient credits\", scrivi a support@ipqualityscore.com (o da Contact Us sul portale) chiedendo di attivare i 1.000 crediti mensili del piano gratuito.</string>
     <string name="ipqs_api_key_get_free_btn">Ottieni chiave IPQS gratis</string>
     <string name="ipqs_clear_cache_btn">Svuota cache 30 giorni</string>
 

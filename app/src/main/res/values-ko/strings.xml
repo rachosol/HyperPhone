@@ -652,10 +652,11 @@
     <string name="ipqs_cache_30d_badge">30일 캐시: %1$d개 번호</string>
     <string name="ipqs_api_key_hint">무료 IPQualityScore API 키 붙여넣기</string>
     <string name="ipqs_api_key_note" formatted="false">100% 선택 사항이며 무료입니다(신용카드 불필요). 기기에만 저장되며 연락처·목록·30일 이내 캐시 번호는 API를 0회 사용합니다.</string>
-    <string name="ipqs_api_key_guide_title">무료 IPQualityScore 키 발급 방법 (3단계)</string>
+    <string name="ipqs_api_key_guide_title">무료 IPQualityScore 키 발급 방법 (4단계)</string>
     <string name="ipqs_api_key_guide_step_1">1. ipqualityscore.com/create-account 에서 신용카드 없이 무료 계정을 만드세요.</string>
     <string name="ipqs_api_key_guide_step_2">2. IPQualityScore 대시보드(Phone Number Validation API)에서 개인 API 키를 복사하세요.</string>
     <string name="ipqs_api_key_guide_step_3">3. 위에 붙여넣고 저장을 누르세요. 조회 결과는 30일간 로컬 캐시되어 월 1,000회 무료 한도를 아껴 씁니다.</string>
+    <string name="ipqs_api_key_guide_step_4">4. 중요 안내: Gmail 등 개인 이메일로 가입 후 키 테스트 시 \"insufficient credits\"가 표시되면 support@ipqualityscore.com (또는 포털의 Contact Us)으로 무료 플랜의 월 1,000 크레딧 활성화를 요청하세요.</string>
     <string name="ipqs_api_key_get_free_btn">무료 IPQS 키 받기</string>
     <string name="ipqs_clear_cache_btn">30일 캐시 비우기</string>
 

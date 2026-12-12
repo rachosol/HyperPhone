@@ -43,7 +43,8 @@
 **설정**에서 신용카드 없이 100% 무료인 개인 API 키 2종을 선택적으로 추가할 수 있으며, 모두 **기기 내부에만 로컬로 저장**됩니다:
 
 1. **무료 Gemini API 키 (`gemini-3.5-flash-lite`) — 통화 분석 및 스미싱 방지 SMS 쉴드:** [Google AI Studio](https://aistudio.google.com/app/apikey)에서 **"Create API key"**를 생성하고 **설정 → Gemini API 키**에 붙여넣습니다. 결제(*Set up billing*)를 켜지 않는 한 신용카드 없이 100% 무료입니다.
-2. **무료 IPQualityScore API 키 (월 1,000회 무료) + 30일 로컬 Room 캐시:** [IPQualityScore](https://www.ipqualityscore.com/create-account)에서 신용카드 없이 무료 계정을 만들고 *Phone Number Validation API* 키를 **설정 → IPQualityScore API 키**에 붙여넣습니다. 연락처·목록·CNAP·Wangiri 및 **30일 이내 캐시된 번호**는 **API 호출 0회**로 즉시 판정하며, 미캐시 번호만 엄격한 **1.2초 타임아웃**으로 조회 후 30일간 캐시합니다.
+2. **무료 IPQualityScore API 키 (월 1,000회 무료) + 30일 로컬 Room 캐시:** [IPQualityScore](https://www.ipqualityscore.com/create-account)에서 신용카드 없이 무료 계정을 만들고 *Phone Number Validation API* 키를 **설정 → IPQualityScore API 키**에 붙여넣습니다. 연락처·목록·CNAP·Wangiri 및 **30일 이내 캐시된 번호**는 **API 호출 0회**로 즉시 판정하며, 미캐시 번호만 조회(실제 통화 **2.5초** / 시뮬레이터 **5초** 타임아웃) 후 30일간 캐시합니다.
+   - **중요 안내 (개인 이메일 가입 시):** Gmail 등 개인 이메일로 가입해 초기 크레딧이 `0`이거나 키 테스트 시 `"insufficient credits"`가 표시되면 `support@ipqualityscore.com`(또는 포털의 **Contact Us**)으로 무료 플랜의 월 **1,000 크레딧** 활성화를 요청하세요.
 
 ---
 

@@ -898,6 +898,19 @@ private fun IpqsApiKeySettingsPanel(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
+              Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = HyperAmber.copy(alpha = 0.12f),
+                border = BorderStroke(1.dp, HyperAmber.copy(alpha = 0.3f)),
+                modifier = Modifier.fillMaxWidth().testTag("ipqs_api_key_guide_step_4"),
+              ) {
+                Text(
+                  text = stringResource(R.string.ipqs_api_key_guide_step_4),
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurface,
+                  modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                )
+              }
             }
           }
         }

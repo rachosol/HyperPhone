@@ -88,6 +88,7 @@ class LocalizationRobolectricTest {
           localizedContext.getString(R.string.ipqs_api_key_title),
           localizedContext.getString(R.string.ipqs_cache_30d_badge, 12),
           localizedContext.getString(R.string.ipqs_api_key_guide_title),
+          localizedContext.getString(R.string.ipqs_api_key_guide_step_4),
           localizedContext.getString(R.string.ipqs_api_key_get_free_btn),
           localizedContext.getString(R.string.ipqs_clear_cache_btn),
           localizedContext.getString(R.string.sim_detail_ipqs_error, "Invalid key"),

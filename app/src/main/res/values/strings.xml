@@ -695,10 +695,11 @@
     <string name="ipqs_api_key_hint">Paste your free IPQualityScore API key</string>
     <string name="ipqs_api_key_note" formatted="false">100% optional and free (no credit card). Stored locally on your phone only. Known contacts, lists, and cached numbers (&lt; 30 days) use 0 API calls.</string>
     <string name="ipqs_api_key_signup_url" translatable="false">https://www.ipqualityscore.com/create-account</string>
-    <string name="ipqs_api_key_guide_title">How to get your free IPQualityScore key? (3 steps)</string>
+    <string name="ipqs_api_key_guide_title">How to get your free IPQualityScore key? (4 steps)</string>
     <string name="ipqs_api_key_guide_step_1">1. Open ipqualityscore.com/create-account and sign up for a free account (no credit card required).</string>
     <string name="ipqs_api_key_guide_step_2">2. Copy your private API Key from the IPQualityScore dashboard (Phone Number Validation API).</string>
     <string name="ipqs_api_key_guide_step_3">3. Paste it above and tap Save. Every lookup is cached locally for 30 days so you stay well within the 1,000 free monthly quota.</string>
+    <string name="ipqs_api_key_guide_step_4">4. Important note: If you sign up with a personal email (such as Gmail) and testing the key shows \"insufficient credits\", write to support@ipqualityscore.com (or via Contact Us in their portal) requesting activation of the 1,000 monthly credits on the free plan.</string>
     <string name="ipqs_api_key_get_free_btn">Get free IPQS Key</string>
     <string name="ipqs_clear_cache_btn">Clear 30-day cache</string>
 

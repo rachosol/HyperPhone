@@ -71,8 +71,9 @@ You can optionally add two **100% free (no credit card required)** personal API 
 ### 2. Free IPQualityScore API Key (1,000 free lookups/month) + 30-Day Local Room Cache
 1. Open [IPQualityScore](https://www.ipqualityscore.com/create-account) and create a free account (no credit card required).
 2. Copy your private API Key from the IPQualityScore dashboard (*Phone Number Validation API*).
-3. Paste it in **Settings → IPQualityScore API Key**.
-4. **Zero-Waste Cascade & 30-Day Cache:** Contacts, Whitelist, Blacklist, CNAP labels, Wangiri prefixes, and numbers already evaluated within the last **30 days** are decided locally with **0 API calls**. Only unknown uncached numbers query IPQualityScore with a strict **1.2-second timeout** (caching clean and fraudulent/VoIP results locally for 30 days).
+3. Paste it in **Settings → IPQualityScore API Key** and tap **Test IPQS key** to verify it.
+4. **Zero-Waste Cascade & 30-Day Cache:** Contacts, Whitelist, Blacklist, CNAP labels, Wangiri prefixes, and numbers already evaluated within the last **30 days** are decided locally with **0 API calls**. Only unknown uncached numbers query IPQualityScore (2.5-second timeout during real calls, 5-second timeout in the Simulator and manual checks), caching clean and fraudulent/VoIP results locally for 30 days.
+5. **Important note for personal email accounts:** If you sign up with a personal email (such as Gmail) and start with `0` credits or see `"insufficient credits"` when testing your key, write to `support@ipqualityscore.com` (or use **Contact Us** in their portal) requesting activation of the **1,000 monthly credits** on the free plan.
 
 ---
 

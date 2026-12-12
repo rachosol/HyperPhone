@@ -377,6 +377,9 @@ class HyperShieldEngineRobolectricTest {
       .onNodeWithTag("ipqs_api_key_guide_steps", useUnmergedTree = true)
       .assertIsDisplayed()
     composeRule
+      .onNodeWithTag("ipqs_api_key_guide_step_4", useUnmergedTree = true)
+      .assertExists()
+    composeRule
       .onNodeWithTag("settings_screen_list")
       .performScrollToNode(hasTestTag("hyperos_overlay_toggle"))
     composeRule.onNodeWithTag("ipqs_test_key_button").assertExists()

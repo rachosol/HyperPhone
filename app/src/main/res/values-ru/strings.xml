@@ -710,10 +710,11 @@
     <string name="ipqs_cache_30d_badge">Кэш 30 дней: %1$d номеров</string>
     <string name="ipqs_api_key_hint">Вставьте бесплатный API-ключ IPQualityScore</string>
     <string name="ipqs_api_key_note" formatted="false">100% опционально и бесплатно (без банковской карты). Хранится только на вашем телефоне. Контакты, списки и номера в кэше (&lt; 30 дней) тратят 0 запросов.</string>
-    <string name="ipqs_api_key_guide_title">Как получить бесплатный ключ IPQualityScore? (3 шага)</string>
+    <string name="ipqs_api_key_guide_title">Как получить бесплатный ключ IPQualityScore? (4 шага)</string>
     <string name="ipqs_api_key_guide_step_1">1. Откройте ipqualityscore.com/create-account и создайте бесплатный аккаунт без банковской карты.</string>
     <string name="ipqs_api_key_guide_step_2">2. Скопируйте личный API-ключ на панели IPQualityScore (Phone Number Validation API).</string>
     <string name="ipqs_api_key_guide_step_3">3. Вставьте его выше и нажмите Сохранить. Каждый результат кэшируется локально на 30 дней.</string>
+    <string name="ipqs_api_key_guide_step_4">4. Важное примечание: Если вы регистрируетесь с личной почтой (например, Gmail) и при проверке ключа появляется \"insufficient credits\", напишите на support@ipqualityscore.com (или через Contact Us на сайте) с просьбой активировать 1 000 бесплатных кредитов в месяц.</string>
     <string name="ipqs_api_key_get_free_btn">Получить бесплатный ключ IPQS</string>
     <string name="ipqs_clear_cache_btn">Очистить 30-дневный кэш</string>
 

@@ -43,7 +43,8 @@
 您可在 **设置** 中按需配置两把 **100% 免费（无需信用卡）**的个人 API 密钥——均**仅保存在本机**：
 
 1. **免费 Gemini API 密钥 (`gemini-3.5-flash-lite`) — 来电分析与防钓鱼短信护盾：** 打开 [Google AI Studio](https://aistudio.google.com/app/apikey)，点击 **「Create API key」** 并将密钥（`AIzaSy...`）粘贴到 **设置 → Gemini API 密钥**。不开启结算（*Set up billing*）即完全免费、免信用卡。
-2. **免费 IPQualityScore API 密钥（每月 1,000 次免费）+ 30 天本地 Room 缓存：** 前往 [IPQualityScore](https://www.ipqualityscore.com/create-account) 免费注册（免信用卡），复制 *Phone Number Validation API* 密钥并粘贴到 **设置 → IPQualityScore API 密钥**。联系人、黑白名单、CNAP 标签、Wangiri 前缀及 **30 天内已缓存号码** 均消耗 **0 次 API**；仅未知未缓存号码以严格 **1.2 秒超时** 查询并缓存结果 30 天。
+2. **免费 IPQualityScore API 密钥（每月 1,000 次免费）+ 30 天本地 Room 缓存：** 前往 [IPQualityScore](https://www.ipqualityscore.com/create-account) 免费注册（免信用卡），复制 *Phone Number Validation API* 密钥并粘贴到 **设置 → IPQualityScore API 密钥**。联系人、黑白名单、CNAP 标签、Wangiri 前缀及 **30 天内已缓存号码** 均消耗 **0 次 API**；仅未知未缓存号码会发起查询（实时来电 **2.5 秒**超时 / 模拟器 **5 秒**超时）并缓存结果 30 天。
+   - **重要提示（个人邮箱注册）：** 如果您使用个人邮箱（如 Gmail）注册后初始额度为 `0` 或测试密钥时提示 `"insufficient credits"`，请发送邮件至 `support@ipqualityscore.com`（或通过官网 **Contact Us**）申请激活免费计划的每月 **1,000 额度**。
 
 ---
 

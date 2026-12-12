@@ -66,8 +66,9 @@ Si deseas añadir inteligencia adicional a **$0 USD/mes (sin tarjeta de crédito
 ### 2. API Key Gratuita de IPQualityScore (1.000 consultas gratis/mes) + Caché Local de 30 Días
 1. Abre [IPQualityScore](https://www.ipqualityscore.com/create-account) y crea una cuenta gratuita sin tarjeta de crédito.
 2. Copia tu API Key privada desde el panel de IPQualityScore (*Phone Number Validation API*).
-3. Pégala en **Ajustes → IPQualityScore API Key**.
-4. **Cascada Sin Desperdicio y Caché de 30 Días:** Contactos, Lista Blanca, Lista Negra, etiquetas CNAP, prefijos Wangiri y números consultados en los últimos **30 días** se deciden al instante en tu dispositivo con **0 consumo de API**. Solo los números desconocidos sin caché consultan IPQualityScore con timeout estricto de **1.200 ms**, guardando el resultado (limpio o fraude/VoIP) en Room por 30 días.
+3. Pégala en **Ajustes → IPQualityScore API Key** y pulsa **Probar clave IPQS** para verificarla.
+4. **Cascada Sin Desperdicio y Caché de 30 Días:** Contactos, Lista Blanca, Lista Negra, etiquetas CNAP, prefijos Wangiri y números consultados en los últimos **30 días** se deciden al instante en tu dispositivo con **0 consumo de API**. Solo los números desconocidos sin caché consultan IPQualityScore (timeout de **2.500 ms** en llamadas reales y **5.000 ms** en el Simulador/pruebas), guardando el resultado (limpio o fraude/VoIP) en Room por 30 días.
+5. **Nota importante para correos personales:** Si te registras con un correo personal (como Gmail) e inicias con `0` créditos o al probar la clave aparece `"insufficient credits"`, escribe a `support@ipqualityscore.com` (o desde **Contact Us** en su portal) solicitando activar los **1.000 créditos mensuales** del plan gratuito.
 
 ---
 

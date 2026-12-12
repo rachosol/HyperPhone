@@ -43,7 +43,8 @@
 **設定** でクレジットカード不要・無料の個人 API キーを2種類まで任意登録できます（いずれも**端末内のみにローカル保存**）：
 
 1. **無料 Gemini API キー (`gemini-3.5-flash-lite`) — 着信分析＆スミッシング対策 SMS：** [Google AI Studio](https://aistudio.google.com/app/apikey) で **「Create API key」** を作成し、**設定 → Gemini API キー** に貼り付けます。請求設定（*Set up billing*）を有効にしない限りクレジットカード不要・完全無料です。
-2. **無料 IPQualityScore API キー（月 1,000 回無料）+ 30日ローカルキャッシュ：** [IPQualityScore](https://www.ipqualityscore.com/create-account) でクレジットカード不要の無料アカウントを作成し、*Phone Number Validation API* キーを **設定 → IPQualityScore API キー** に貼り付けます。連絡先・リスト・CNAP・ワンギリ・**30日以内のキャッシュ済み番号**は **API 消費 0 回** で即判定され、未キャッシュの不明番号のみ厳格な **1.2 秒タイムアウト** で照会・30日キャッシュします。
+2. **無料 IPQualityScore API キー（月 1,000 回無料）+ 30日ローカルキャッシュ：** [IPQualityScore](https://www.ipqualityscore.com/create-account) でクレジットカード不要の無料アカウントを作成し、*Phone Number Validation API* キーを **設定 → IPQualityScore API キー** に貼り付けます。連絡先・リスト・CNAP・ワンギリ・**30日以内のキャッシュ済み番号**は **API 消費 0 回** で即判定され、未キャッシュの不明番号のみ照会（実着信 **2.5 秒** / シミュレーター **5 秒** タイムアウト）して 30 日間キャッシュします。
+   - **重要な注意（個人メールで登録した場合）：** Gmail などの個人メールアドレスで登録して初期クレジットが `0` になっていたり、キーテスト時に `"insufficient credits"` と表示される場合は、`support@ipqualityscore.com`（またはポータルの **Contact Us**）へ無料プランの月間 **1,000 クレジット** 有効化を依頼してください。
 
 ---
 
