@@ -51,8 +51,9 @@ class HyperTypeConverters {
       CallLogEntity::class,
       SmartBlockRuleEntity::class,
       SpamReputationEntity::class,
+      PhoneReputationCacheEntity::class,
     ],
-  version = 1,
+  version = 2,
   exportSchema = false,
 )
 @TypeConverters(HyperTypeConverters::class)
@@ -63,8 +64,33 @@ abstract class HyperDatabase : RoomDatabase() {
 
   abstract fun spamReputationDao(): SpamReputationDao
 
+  abstract fun phoneReputationCacheDao(): PhoneReputationCacheDao
+
   companion object {
     @Volatile private var instance: HyperDatabase? = null
+
+    val MIGRATION_1_2 =
+      object : androidx.room.migration.Migration(1, 2) {
+        override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+          db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `phone_reputation_cache` (
+              `normalizedE164` TEXT NOT NULL,
+              `phoneNumber` TEXT NOT NULL,
+              `fraudScore` INTEGER NOT NULL,
+              `isVoip` INTEGER NOT NULL,
+              `carrier` TEXT,
+              `riskLevel` TEXT NOT NULL,
+              `reason` TEXT NOT NULL,
+              `cachedAt` INTEGER NOT NULL,
+              `expiresAt` INTEGER NOT NULL,
+              PRIMARY KEY(`normalizedE164`)
+            )
+            """
+              .trimIndent()
+          )
+        }
+      }
 
     fun getInstance(context: Context): HyperDatabase {
       return instance
@@ -75,6 +101,7 @@ abstract class HyperDatabase : RoomDatabase() {
                 HyperDatabase::class.java,
                 "hypershield_db",
               )
+              .addMigrations(MIGRATION_1_2)
               .fallbackToDestructiveMigration(dropAllTables = true)
               .build()
               .also { instance = it }

@@ -31,7 +31,7 @@
     <string name="unknown_label">알 수 없음</string>
 
     <string name="recents_title">전화</string>
-    <string name="recents_shield_active">HyperShield 활성 • 스마트 필터 및 스팸 차단</string>
+    <string name="recents_shield_active">HyperShield 활성 • 스마트 스팸 필터</string>
     <string name="recents_shield_paused">HyperShield 비활성 • 필터 꺼짐</string>
     <string name="recents_clear_logs">기록 지우기</string>
     <string name="recents_open_dialpad">키패드 열기</string>
@@ -623,4 +623,39 @@
     <string name="sim_cnap_placeholder">예: 광고성 전화, 스팸 의심 알림</string>
     <string name="sim_preset_cnap_ad">광고 라벨 (CNAP)</string>
     <string name="sim_preset_cnap_fraud">사기 경고 (CNAP)</string>
+
+    <!-- IPQualityScore (무료), 30일 로컬 캐시, 원링(Wangiri) 및 스미싱 방지 SMS 쉴드 -->
+    <string name="verdict_wangiri_intl">고위험 국제 원링(Wangiri) 접두사</string>
+    <string name="verdict_ipqs_high_voip">IPQualityScore 높은 사기 위험 + VoIP (점수 %1$d/100)</string>
+    <string name="verdict_ipqs_high">IPQualityScore 높은 사기 위험 (점수 %1$d/100)</string>
+    <string name="verdict_ipqs_voip">IPQualityScore 의심 VoIP 회선 (점수 %1$d/100)</string>
+    <string name="verdict_ipqs_caution">IPQualityScore 의심 발신자 (점수 %1$d/100)</string>
+    <string name="verdict_ipqs_safe">IPQualityScore 안전한 평판 (점수 %1$d/100)</string>
+    <string name="sim_stage_cache_30d">30일 로컬 평판 캐시</string>
+    <string name="sim_stage_ipqs">IPQualityScore 조회 (최대 1.2초)</string>
+    <string name="sim_detail_ipqs_timeout">IPQualityScore 응답 없음 또는 1.2초 초과 — 안전하게 계속 진행</string>
+    <string name="sim_detail_ipqs_no_key">IPQualityScore 키 미설정 — 건너뜀 (API 호출 0회)</string>
+    <string name="sms_smishing_local_reason">의심 링크 및 스미싱 유인 문구 감지 (%1$s)</string>
+    <string name="sms_smishing_default_reason">피싱 또는 사칭 의심 SMS가 감지되었습니다</string>
+    <string name="notif_sms_smishing_title">⚠️ 스미싱(문자 사기) 의심</string>
+    <string name="filtered_tab_sms_alerts">SMS 경고</string>
+    <string name="sms_smishing_badge">SMS 스미싱</string>
+    <string name="msg_cache_cleared">30일 로컬 캐시가 삭제되었습니다</string>
+    <string name="rules_sms_smishing_section">스미싱 방지 SMS 쉴드</string>
+    <string name="rules_sms_smishing_title">사기 문자(스미싱) 감지</string>
+    <string name="rules_sms_smishing_desc">의심 URL이나 택배·은행 사칭 문구가 포함된 모르는 SMS를 로컬에서 1차 필터링하고 무료 Gemini 키로 백그라운드 분석합니다</string>
+    <string name="rules_sms_smishing_note">연락처와 화이트리스트는 항상 제외됩니다. 일반 문자는 AI 할당량을 전혀 사용하지 않습니다.</string>
+    <string name="rules_sms_smishing_perm_missing">스미싱 알림을 켜려면 SMS 수신 권한을 허용해 주세요.</string>
+    <string name="ipqs_api_key_title">IPQualityScore API 키 (선택 - 월 1,000건 무료)</string>
+    <string name="ipqs_api_key_status_configured">IPQS 키 로컬 저장됨 • 30일 캐시 활성</string>
+    <string name="ipqs_api_key_status_optional" formatted="false">선택 사항 • 100% 무료 플랜 (월 1,000회 조회)</string>
+    <string name="ipqs_cache_30d_badge">30일 캐시: %1$d개 번호</string>
+    <string name="ipqs_api_key_hint">무료 IPQualityScore API 키 붙여넣기</string>
+    <string name="ipqs_api_key_note" formatted="false">100% 선택 사항이며 무료입니다(신용카드 불필요). 기기에만 저장되며 연락처·목록·30일 이내 캐시 번호는 API를 0회 사용합니다.</string>
+    <string name="ipqs_api_key_guide_title">무료 IPQualityScore 키 발급 방법 (3단계)</string>
+    <string name="ipqs_api_key_guide_step_1">1. ipqualityscore.com/create-account 에서 신용카드 없이 무료 계정을 만드세요.</string>
+    <string name="ipqs_api_key_guide_step_2">2. IPQualityScore 대시보드(Phone Number Validation API)에서 개인 API 키를 복사하세요.</string>
+    <string name="ipqs_api_key_guide_step_3">3. 위에 붙여넣고 저장을 누르세요. 조회 결과는 30일간 로컬 캐시되어 월 1,000회 무료 한도를 아껴 씁니다.</string>
+    <string name="ipqs_api_key_get_free_btn">무료 IPQS 키 받기</string>
+    <string name="ipqs_clear_cache_btn">30일 캐시 비우기</string>
 </resources>

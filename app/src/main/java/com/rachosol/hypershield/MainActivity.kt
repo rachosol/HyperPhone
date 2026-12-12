@@ -64,6 +64,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.rachosol.hypershield.ai.configureAppCheck
 import com.rachosol.hypershield.service.HyperCallScreeningService
+import com.rachosol.hypershield.service.SmsSmishingReceiver
+import com.rachosol.hypershield.ui.FilteredHistoryTab
 import com.rachosol.hypershield.ui.HyperShieldViewModel
 import com.rachosol.hypershield.ui.components.SuspiciousCallAlertDialog
 import com.rachosol.hypershield.ui.screens.FilteringScreen
@@ -85,6 +87,7 @@ private data class NavTab(
 
 class MainActivity : ComponentActivity() {
   private val openFilteredHistorySignal = mutableStateOf(false)
+  private val openSmsAlertsSignal = mutableStateOf(false)
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -96,7 +99,11 @@ class MainActivity : ComponentActivity() {
       HyperShieldTheme {
         HyperShieldRoot(
           openFilteredHistory = openFilteredHistorySignal.value,
-          onConsumedOpenFilteredHistory = { openFilteredHistorySignal.value = false },
+          openSmsAlerts = openSmsAlertsSignal.value,
+          onConsumedOpenFilteredHistory = {
+            openFilteredHistorySignal.value = false
+            openSmsAlertsSignal.value = false
+          },
         )
       }
     }
@@ -117,6 +124,10 @@ class MainActivity : ComponentActivity() {
     if (intent?.getBooleanExtra(HyperCallScreeningService.EXTRA_OPEN_FILTERED_HISTORY, false) == true) {
       openFilteredHistorySignal.value = true
     }
+    if (intent?.getBooleanExtra(SmsSmishingReceiver.EXTRA_OPEN_SMS_ALERTS, false) == true) {
+      openFilteredHistorySignal.value = true
+      openSmsAlertsSignal.value = true
+    }
   }
 }
 
@@ -124,6 +135,7 @@ class MainActivity : ComponentActivity() {
 fun HyperShieldRoot(
   viewModel: HyperShieldViewModel = viewModel(),
   openFilteredHistory: Boolean = false,
+  openSmsAlerts: Boolean = false,
   onConsumedOpenFilteredHistory: () -> Unit = {},
 ) {
   val context = LocalContext.current
@@ -138,6 +150,7 @@ fun HyperShieldRoot(
   val spamReputations by viewModel.spamReputations.collectAsStateWithLifecycle()
   val blockRules by viewModel.blockRules.collectAsStateWithLifecycle()
   val privacySettings by viewModel.privacySettings.collectAsStateWithLifecycle()
+  val activeReputationCacheCount by viewModel.activeReputationCacheCount.collectAsStateWithLifecycle()
   val suspiciousAlert by viewModel.suspiciousAlert.collectAsStateWithLifecycle()
   val aiDiagnosticState by viewModel.aiDiagnosticState.collectAsStateWithLifecycle()
   val statusMessage by viewModel.statusMessage.collectAsStateWithLifecycle()
@@ -234,8 +247,11 @@ fun HyperShieldRoot(
     }
   }
 
-  LaunchedEffect(openFilteredHistory) {
-    if (openFilteredHistory) {
+  LaunchedEffect(openFilteredHistory, openSmsAlerts) {
+    if (openFilteredHistory || openSmsAlerts) {
+      if (openSmsAlerts) {
+        viewModel.setHistoryTab(FilteredHistoryTab.SMS_ALERTS)
+      }
       navigateToTab(ROUTE_FILTERING)
       onConsumedOpenFilteredHistory()
     }
@@ -347,6 +363,8 @@ fun HyperShieldRoot(
               SettingsScreen(
                 privacySettings = privacySettings,
                 aiDiagnosticState = aiDiagnosticState,
+                cachedReputationCount = activeReputationCacheCount,
+                onClearReputationCache = viewModel::clearReputationCache,
                 onUpdatePrivacy = viewModel::updatePrivacy,
                 onTestAiScreening = viewModel::testAiCallScreening,
                 onClearAiDiagnostic = viewModel::clearAiDiagnosticState,

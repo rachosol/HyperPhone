@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.GppMaybe
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.SmsFailed
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -108,38 +109,41 @@ fun FilteringScreen(
   Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     LazyColumn(
       modifier = Modifier.fillMaxSize().widthIn(max = 680.dp).testTag("filtering_screen_list"),
-      contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+      contentPadding = PaddingValues(vertical = 12.dp),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       item {
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
+        Column(
+          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+          verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-          Column(modifier = Modifier.weight(1f)) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
             Text(
               text = stringResource(R.string.app_name),
               style = MaterialTheme.typography.headlineMedium,
+              modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.height(4.dp))
-            ShieldStatusPill(
-              isActive = isShieldActive,
-              onClick = onOpenSettings,
-            )
-          }
-          if (logs.isNotEmpty()) {
-            IconButton(
-              onClick = { showConfirmClearAll = true },
-              modifier = Modifier.testTag("filtering_clear_all_button"),
-            ) {
-              Icon(
-                imageVector = Icons.Filled.DeleteSweep,
-                contentDescription = stringResource(R.string.recents_clear_logs),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
+            if (logs.isNotEmpty()) {
+              IconButton(
+                onClick = { showConfirmClearAll = true },
+                modifier = Modifier.testTag("filtering_clear_all_button"),
+              ) {
+                Icon(
+                  imageVector = Icons.Filled.DeleteSweep,
+                  contentDescription = stringResource(R.string.recents_clear_logs),
+                  tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
             }
           }
+          ShieldStatusPill(
+            isActive = isShieldActive,
+            onClick = onOpenSettings,
+          )
         }
       }
 
@@ -149,7 +153,10 @@ fun FilteringScreen(
             shape = RoundedCornerShape(18.dp),
             color = HyperBlue.copy(alpha = 0.08f),
             border = BorderStroke(1.dp, HyperBlue.copy(alpha = 0.25f)),
-            modifier = Modifier.fillMaxWidth().testTag("contacts_permission_banner"),
+            modifier =
+              Modifier.fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .testTag("contacts_permission_banner"),
           ) {
             Row(
               modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
@@ -185,7 +192,7 @@ fun FilteringScreen(
 
       item {
         Row(
-          modifier = Modifier.fillMaxWidth(),
+          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
           horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
           ScreeningStatCard(
@@ -206,20 +213,50 @@ fun FilteringScreen(
       }
 
       item {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyRow(
+          modifier = Modifier.fillMaxWidth().testTag("filtering_chips_row"),
+          contentPadding = PaddingValues(horizontal = 16.dp),
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
           item {
             FilterChip(
               selected = activeTab == FilteredHistoryTab.ALERTS,
               onClick = { onSelectTab(FilteredHistoryTab.ALERTS) },
-              label = { Text(stringResource(R.string.filtered_tab_alerts)) },
+              label = {
+                Text(
+                  text = stringResource(R.string.filtered_tab_alerts),
+                  softWrap = false,
+                  maxLines = 1,
+                )
+              },
               modifier = Modifier.testTag("filtered_tab_alerts"),
+            )
+          }
+          item {
+            FilterChip(
+              selected = activeTab == FilteredHistoryTab.SMS_ALERTS,
+              onClick = { onSelectTab(FilteredHistoryTab.SMS_ALERTS) },
+              label = {
+                Text(
+                  text = stringResource(R.string.filtered_tab_sms_alerts),
+                  softWrap = false,
+                  maxLines = 1,
+                )
+              },
+              modifier = Modifier.testTag("filtered_tab_sms"),
             )
           }
           item {
             FilterChip(
               selected = activeTab == FilteredHistoryTab.BLOCKED,
               onClick = { onSelectTab(FilteredHistoryTab.BLOCKED) },
-              label = { Text(stringResource(R.string.filtered_tab_blocked)) },
+              label = {
+                Text(
+                  text = stringResource(R.string.filtered_tab_blocked),
+                  softWrap = false,
+                  maxLines = 1,
+                )
+              },
               modifier = Modifier.testTag("filtered_tab_blocked"),
             )
           }
@@ -227,7 +264,13 @@ fun FilteringScreen(
             FilterChip(
               selected = activeTab == FilteredHistoryTab.CAUTION,
               onClick = { onSelectTab(FilteredHistoryTab.CAUTION) },
-              label = { Text(stringResource(R.string.filtered_tab_suspicious)) },
+              label = {
+                Text(
+                  text = stringResource(R.string.filtered_tab_suspicious),
+                  softWrap = false,
+                  maxLines = 1,
+                )
+              },
               modifier = Modifier.testTag("filtered_tab_caution"),
             )
           }
@@ -235,7 +278,13 @@ fun FilteringScreen(
             FilterChip(
               selected = activeTab == FilteredHistoryTab.SAFE,
               onClick = { onSelectTab(FilteredHistoryTab.SAFE) },
-              label = { Text(stringResource(R.string.filtered_tab_safe)) },
+              label = {
+                Text(
+                  text = stringResource(R.string.filtered_tab_safe),
+                  softWrap = false,
+                  maxLines = 1,
+                )
+              },
               modifier = Modifier.testTag("filtered_tab_safe"),
             )
           }
@@ -243,7 +292,13 @@ fun FilteringScreen(
             FilterChip(
               selected = activeTab == FilteredHistoryTab.ALL,
               onClick = { onSelectTab(FilteredHistoryTab.ALL) },
-              label = { Text(stringResource(R.string.filter_all)) },
+              label = {
+                Text(
+                  text = stringResource(R.string.filter_all),
+                  softWrap = false,
+                  maxLines = 1,
+                )
+              },
               modifier = Modifier.testTag("filtered_tab_all"),
             )
           }
@@ -252,7 +307,9 @@ fun FilteringScreen(
 
       if (groupedLogs.isEmpty()) {
         item {
-          HyperCard(modifier = Modifier.testTag("filtered_empty_card")) {
+          HyperCard(
+            modifier = Modifier.padding(horizontal = 16.dp).testTag("filtered_empty_card")
+          ) {
             Column(
               modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp),
               horizontalAlignment = Alignment.CenterHorizontally,
@@ -278,11 +335,13 @@ fun FilteringScreen(
         }
       } else {
         items(groupedLogs, key = { it.groupKey }) { group ->
-          GroupedScreeningCard(
-            group = group,
-            onClick = { selectedGroupKey = group.groupKey },
-            onDeleteGroup = { pendingDeleteGroup = group },
-          )
+          Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+            GroupedScreeningCard(
+              group = group,
+              onClick = { selectedGroupKey = group.groupKey },
+              onDeleteGroup = { pendingDeleteGroup = group },
+            )
+          }
         }
       }
 
@@ -461,29 +520,29 @@ private fun ShieldStatusPill(
     else stringResource(R.string.recents_shield_paused)
   Surface(
     onClick = onClick,
-    shape = RoundedCornerShape(12.dp),
+    shape = RoundedCornerShape(14.dp),
     color = accent.copy(alpha = 0.12f),
     border = BorderStroke(1.dp, accent.copy(alpha = 0.35f)),
     modifier = Modifier.testTag("filtering_shield_status_pill"),
   ) {
     Row(
-      modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+      modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       Icon(
         imageVector = Icons.Filled.Shield,
         contentDescription = null,
         tint = accent,
-        modifier = Modifier.size(15.dp),
+        modifier = Modifier.size(16.dp),
       )
       Text(
         text = label,
         style = MaterialTheme.typography.labelMedium,
         color = accent,
         fontWeight = FontWeight.SemiBold,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+        maxLines = 2,
+        overflow = TextOverflow.Clip,
       )
     }
   }
@@ -540,6 +599,7 @@ private fun GroupedScreeningCard(
   onDeleteGroup: () -> Unit,
 ) {
   val latest = group.latestEvent
+  val isSmsAlert = latest.classificationSource?.startsWith("SMS_SMISHING") == true
   val isBlocked = latest.direction == CallDirection.BLOCKED || latest.riskLevel == RiskLevel.HIGH
   val isCaution =
     !isBlocked &&
@@ -553,6 +613,7 @@ private fun GroupedScreeningCard(
     }
   val riskLabel =
     when {
+      isSmsAlert -> stringResource(R.string.sms_smishing_badge)
       isBlocked -> stringResource(R.string.risk_high_badge)
       isCaution -> stringResource(R.string.risk_medium_badge)
       else -> stringResource(R.string.risk_low_badge)
@@ -575,6 +636,7 @@ private fun GroupedScreeningCard(
         Icon(
           imageVector =
             when {
+              isSmsAlert -> Icons.Filled.SmsFailed
               isBlocked -> Icons.Filled.Block
               isCaution -> Icons.Filled.GppMaybe
               else -> Icons.Filled.VerifiedUser

@@ -14,6 +14,8 @@ import com.rachosol.hypershield.ai.NoGeminiApiKeyException
 import com.rachosol.hypershield.data.local.CallDirection
 import com.rachosol.hypershield.data.local.CallLogDao
 import com.rachosol.hypershield.data.local.CallLogEntity
+import com.rachosol.hypershield.data.local.PhoneReputationCacheDao
+import com.rachosol.hypershield.data.local.PhoneReputationCacheEntity
 import com.rachosol.hypershield.data.local.ReputationStatus
 import com.rachosol.hypershield.data.local.RiskLevel
 import com.rachosol.hypershield.data.local.RuleAction
@@ -23,6 +25,7 @@ import com.rachosol.hypershield.data.local.SmartBlockRuleEntity
 import com.rachosol.hypershield.data.local.SpamReputationDao
 import com.rachosol.hypershield.data.local.SpamReputationEntity
 import com.rachosol.hypershield.data.local.StirShakenStatus
+import com.rachosol.hypershield.data.network.IpQualityScoreClient
 import com.rachosol.hypershield.data.preferences.PrivacyPreferences
 import com.rachosol.hypershield.data.preferences.PrivacySettings
 import java.text.Normalizer
@@ -31,6 +34,7 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withContext
 
 class HyperShieldRepository(
@@ -40,11 +44,55 @@ class HyperShieldRepository(
   private val reputationDao: SpamReputationDao,
   private val privacyPreferences: PrivacyPreferences,
   private val aiClassifier: GeminiCallRiskClassifier? = null,
+  private val reputationCacheDao: PhoneReputationCacheDao? = null,
+  private val ipqsClient: IpQualityScoreClient? = null,
 ) {
   val callLogs: Flow<List<CallLogEntity>> = callLogDao.observeAllLogs()
   val blockRules: Flow<List<SmartBlockRuleEntity>> = ruleDao.observeAllRules()
   val spamReputations: Flow<List<SpamReputationEntity>> = reputationDao.observeAllReputation()
   val privacySettings: Flow<PrivacySettings> = privacyPreferences.settingsFlow
+  val activeReputationCacheCount: Flow<Int> =
+    reputationCacheDao?.observeValidCount(System.currentTimeMillis()) ?: flowOf(0)
+
+  suspend fun clearReputationCache() = withContext(Dispatchers.IO) { reputationCacheDao?.clearAll() }
+
+  suspend fun isSenderWhitelisted(phoneNumber: String): Boolean =
+    withContext(Dispatchers.IO) {
+      val clean = phoneNumber.trim()
+      if (clean.isEmpty()) return@withContext false
+      val normalized = normalizePhone(clean)
+      findMatchingReputation(clean, normalized)?.status == ReputationStatus.WHITELISTED
+    }
+
+  suspend fun persistSmsSmishingAlert(
+    sender: String,
+    brandImpersonated: String?,
+    reason: String,
+    riskLevel: RiskLevel,
+    source: String,
+    messagePreview: String,
+    timestamp: Long = System.currentTimeMillis(),
+  ): Long =
+    withContext(Dispatchers.IO) {
+      val cleanSender = sender.trim().ifEmpty { context.getString(R.string.hidden_number_label) }
+      val direction =
+        if (riskLevel == RiskLevel.HIGH) CallDirection.BLOCKED else CallDirection.SCREENED_CAUTION
+      val log =
+        CallLogEntity(
+          phoneNumber = cleanSender,
+          contactName = null,
+          direction = direction,
+          timestamp = timestamp,
+          cnapLabel = brandImpersonated?.trim()?.takeIf { it.isNotBlank() },
+          countryRegion = GeminiCallRiskClassifier.inferCountryRegion(cleanSender, context),
+          classificationSource = source,
+          screeningReason = reason,
+          stirShakenStatus = StirShakenStatus.NOT_VERIFIED,
+          riskLevel = riskLevel,
+          blockReason = messagePreview.take(180),
+        )
+      callLogDao.insertLog(log)
+    }
 
   suspend fun updatePrivacySettings(transform: (PrivacySettings) -> PrivacySettings) {
     privacyPreferences.updateSettings(transform)
@@ -320,6 +368,18 @@ class HyperShieldRepository(
         )
       }
 
+      // 5c. High-risk Wangiri international prefixes (instant offline decision, 0 API usage)
+      if (isWangiriInternationalPrefix(cleanNumber)) {
+        return@withContext mapClassificationToVerdict(
+          riskLevel = RiskLevel.HIGH,
+          reason = context.getString(R.string.verdict_wangiri_intl),
+          source = "WANGIRI_SHIELD",
+          countryRegion = countryRegion,
+          cnapDisplayName = cnapDisplayName,
+          settings = settings,
+        )
+      }
+
       // 6. Smart Quiet Hours (non-contact unknown callers)
       if (
         settings.quietHoursEnabled &&
@@ -347,6 +407,69 @@ class HyperShieldRepository(
           countryRegion = countryRegion,
           cnapLabel = cnapDisplayName,
         )
+      }
+
+      // 7b. 30-Day Local Room Reputation Cache (0 API usage when valid entry exists)
+      val e164Key = IpQualityScoreClient.normalizeToE164(cleanNumber)
+      val nowMillis = System.currentTimeMillis()
+      val cachedEntry =
+        if (e164Key.isNotEmpty() && !isHiddenPhoneNumber(cleanNumber)) {
+          reputationCacheDao?.findValidByE164(e164Key, nowMillis)
+        } else {
+          null
+        }
+      if (cachedEntry != null) {
+        return@withContext mapClassificationToVerdict(
+          riskLevel = cachedEntry.riskLevel,
+          reason = cachedEntry.reason,
+          source = "CACHE_30D",
+          countryRegion = countryRegion,
+          cnapDisplayName = cnapDisplayName,
+          settings = settings,
+        )
+      }
+
+      // 7c. Optional IPQualityScore Free Tier lookup (strict 1,200 ms timeout; caches 30 days)
+      if (
+        e164Key.isNotEmpty() &&
+          !isHiddenPhoneNumber(cleanNumber) &&
+          settings.ipqsApiKey.isNotBlank() &&
+          ipqsClient != null
+      ) {
+        val ipqsResult =
+          try {
+            ipqsClient.lookupPhone(
+              normalizedE164 = e164Key,
+              apiKey = settings.ipqsApiKey,
+              timeoutMs = IpQualityScoreClient.IPQS_TIMEOUT_MS,
+            )
+          } catch (e: Exception) {
+            Log.w(TAG, "IPQualityScore lookup failed; continuing without blocking", e)
+            null
+          }
+        if (ipqsResult != null) {
+          reputationCacheDao?.upsert(
+            PhoneReputationCacheEntity(
+              normalizedE164 = e164Key,
+              phoneNumber = cleanNumber,
+              fraudScore = ipqsResult.fraudScore,
+              isVoip = ipqsResult.isVoip,
+              carrier = ipqsResult.carrier,
+              riskLevel = ipqsResult.riskLevel,
+              reason = ipqsResult.reason,
+              cachedAt = nowMillis,
+              expiresAt = nowMillis + IpQualityScoreClient.CACHE_TTL_30_DAYS_MS,
+            )
+          )
+          return@withContext mapClassificationToVerdict(
+            riskLevel = ipqsResult.riskLevel,
+            reason = ipqsResult.reason,
+            source = "IPQUALITYSCORE",
+            countryRegion = countryRegion,
+            cnapDisplayName = cnapDisplayName,
+            settings = settings,
+          )
+        }
       }
 
       val recent24hCount =
@@ -810,6 +933,129 @@ class HyperShieldRepository(
             outcome =
               if (settings.blockInternationalUnknown) ScreeningStepOutcome.PASSED
               else ScreeningStepOutcome.SKIPPED,
+          )
+        )
+      }
+
+      // Step 6b: High-risk Wangiri international prefixes
+      if (isWangiriInternationalPrefix(cleanNumber)) {
+        val wangiriReason = context.getString(R.string.verdict_wangiri_intl)
+        val verdict =
+          mapClassificationToVerdict(
+            riskLevel = RiskLevel.HIGH,
+            reason = wangiriReason,
+            source = "WANGIRI_SHIELD",
+            countryRegion = countryRegion,
+            cnapDisplayName = cnapDisplayName,
+            settings = settings,
+          )
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "WANGIRI_SHIELD",
+            title = context.getString(R.string.sim_stage_international),
+            detail = wangiriReason,
+            outcome = outcomeForVerdict(verdict),
+          )
+        )
+        return@withContext finish(verdict)
+      }
+
+      // Step 6c: 30-Day Local Room Reputation Cache (0 API usage)
+      val e164Key = IpQualityScoreClient.normalizeToE164(cleanNumber)
+      val nowMillis = System.currentTimeMillis()
+      val cachedEntry =
+        if (e164Key.isNotEmpty() && !isHiddenPhoneNumber(cleanNumber)) {
+          reputationCacheDao?.findValidByE164(e164Key, nowMillis)
+        } else {
+          null
+        }
+      if (cachedEntry != null) {
+        val verdict =
+          mapClassificationToVerdict(
+            riskLevel = cachedEntry.riskLevel,
+            reason = cachedEntry.reason,
+            source = "CACHE_30D",
+            countryRegion = countryRegion,
+            cnapDisplayName = cnapDisplayName,
+            settings = settings,
+          )
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "CACHE_30D",
+            title = context.getString(R.string.sim_stage_cache_30d),
+            detail = cachedEntry.reason,
+            outcome = outcomeForVerdict(verdict),
+          )
+        )
+        return@withContext finish(verdict)
+      }
+
+      // Step 6d: Optional IPQualityScore Free Tier lookup (strict 1,200 ms timeout)
+      if (
+        e164Key.isNotEmpty() &&
+          !isHiddenPhoneNumber(cleanNumber) &&
+          settings.ipqsApiKey.isNotBlank() &&
+          ipqsClient != null
+      ) {
+        val ipqsResult =
+          try {
+            ipqsClient.lookupPhone(
+              normalizedE164 = e164Key,
+              apiKey = settings.ipqsApiKey,
+              timeoutMs = IpQualityScoreClient.IPQS_TIMEOUT_MS,
+            )
+          } catch (_: Exception) {
+            null
+          }
+        if (ipqsResult != null) {
+          reputationCacheDao?.upsert(
+            PhoneReputationCacheEntity(
+              normalizedE164 = e164Key,
+              phoneNumber = cleanNumber,
+              fraudScore = ipqsResult.fraudScore,
+              isVoip = ipqsResult.isVoip,
+              carrier = ipqsResult.carrier,
+              riskLevel = ipqsResult.riskLevel,
+              reason = ipqsResult.reason,
+              cachedAt = nowMillis,
+              expiresAt = nowMillis + IpQualityScoreClient.CACHE_TTL_30_DAYS_MS,
+            )
+          )
+          val verdict =
+            mapClassificationToVerdict(
+              riskLevel = ipqsResult.riskLevel,
+              reason = ipqsResult.reason,
+              source = "IPQUALITYSCORE",
+              countryRegion = countryRegion,
+              cnapDisplayName = cnapDisplayName,
+              settings = settings,
+            )
+          steps.add(
+            ScreeningTraceStep(
+              stageKey = "IPQUALITYSCORE",
+              title = context.getString(R.string.sim_stage_ipqs),
+              detail = ipqsResult.reason,
+              outcome = outcomeForVerdict(verdict),
+            )
+          )
+          return@withContext finish(verdict)
+        } else {
+          steps.add(
+            ScreeningTraceStep(
+              stageKey = "IPQUALITYSCORE",
+              title = context.getString(R.string.sim_stage_ipqs),
+              detail = context.getString(R.string.sim_detail_ipqs_timeout),
+              outcome = ScreeningStepOutcome.ERROR,
+            )
+          )
+        }
+      } else {
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "IPQUALITYSCORE",
+            title = context.getString(R.string.sim_stage_ipqs),
+            detail = context.getString(R.string.sim_detail_ipqs_no_key),
+            outcome = ScreeningStepOutcome.SKIPPED,
           )
         )
       }
@@ -1282,6 +1528,27 @@ class HyperShieldRepository(
         "marketing",
         "telecom",
       )
+
+    private val WANGIRI_PREFIXES =
+      listOf(
+        "+216",
+        "+224",
+        "+231",
+        "+252",
+        "+257",
+        "+269",
+        "+371",
+        "+375",
+        "+675",
+        "+881",
+        "+882",
+      )
+
+    internal fun isWangiriInternationalPrefix(phoneNumber: String): Boolean {
+      val compact = phoneNumber.trim().replace(Regex("[\\s\\-().]"), "")
+      val normalizedPlus = if (compact.startsWith("00")) "+${compact.drop(2)}" else compact
+      return WANGIRI_PREFIXES.any { normalizedPlus.startsWith(it) }
+    }
 
     internal fun classifyCarrierCnapLabel(cnapDisplayName: String?): RiskLevel? {
       val raw = cnapDisplayName?.trim()?.takeIf { it.isNotBlank() } ?: return null

@@ -36,7 +36,7 @@
 
     <!-- Недавние и журнал вызовов -->
     <string name="recents_title">Телефон</string>
-    <string name="recents_shield_active">HyperShield активен • Умный фильтр и защита от спама</string>
+    <string name="recents_shield_active">HyperShield активен • Умный спам-фильтр</string>
     <string name="recents_shield_paused">HyperShield неактивен • Фильтр отключён</string>
     <string name="recents_clear_logs">Очистить историю</string>
     <string name="recents_open_dialpad">Открыть клавиатуру</string>
@@ -681,4 +681,39 @@
     <string name="sim_cnap_placeholder">Напр.: Рекламный звонок, Подозрение на спам</string>
     <string name="sim_preset_cnap_ad">Реклама (CNAP)</string>
     <string name="sim_preset_cnap_fraud">Угроза мошенничества (CNAP)</string>
+
+    <!-- IPQualityScore (Бесплатно), Локальный кэш 30 дней, Wangiri и Анти-Смишинг SMS -->
+    <string name="verdict_wangiri_intl">Международный префикс высокого риска (Wangiri)</string>
+    <string name="verdict_ipqs_high_voip">IPQualityScore высокий риск мошенничества + VoIP (балл %1$d/100)</string>
+    <string name="verdict_ipqs_high">IPQualityScore высокий риск мошенничества (балл %1$d/100)</string>
+    <string name="verdict_ipqs_voip">IPQualityScore подозрительная VoIP-линия (балл %1$d/100)</string>
+    <string name="verdict_ipqs_caution">IPQualityScore подозрительный вызов (балл %1$d/100)</string>
+    <string name="verdict_ipqs_safe">IPQualityScore чистая репутация (балл %1$d/100)</string>
+    <string name="sim_stage_cache_30d">Локальный кэш репутации (30 дней)</string>
+    <string name="sim_stage_ipqs">Запрос IPQualityScore (макс. 1,2 с)</string>
+    <string name="sim_detail_ipqs_timeout">IPQualityScore недоступен или превысил 1,2 с — продолжение без блокировки</string>
+    <string name="sim_detail_ipqs_no_key">Ключ IPQualityScore не задан — пропущено (0 запросов API)</string>
+    <string name="sms_smishing_local_reason">Обнаружена подозрительная ссылка и приманка мошенников (%1$s)</string>
+    <string name="sms_smishing_default_reason">Обнаружено возможное фишинговое или мошенническое SMS</string>
+    <string name="notif_sms_smishing_title">⚠️ Возможное мошенническое SMS (Смишинг)</string>
+    <string name="filtered_tab_sms_alerts">SMS-угрозы</string>
+    <string name="sms_smishing_badge">SMS-смишинг</string>
+    <string name="msg_cache_cleared">Локальный 30-дневный кэш очищен</string>
+    <string name="rules_sms_smishing_section">Щит Анти-Смишинг (SMS)</string>
+    <string name="rules_sms_smishing_title">Обнаруживать мошеннические SMS (Смишинг)</string>
+    <string name="rules_sms_smishing_desc">Локально отфильтровывает неизвестные SMS со ссылками или приманками (посылки, банки) и анализирует их в фоне через ваш бесплатный ключ Gemini</string>
+    <string name="rules_sms_smishing_note">Контакты и белый список всегда игнорируются. Обычные SMS не расходуют квоту ИИ.</string>
+    <string name="rules_sms_smishing_perm_missing">Предоставьте разрешение на приём SMS для включения уведомлений Анти-Смишинг.</string>
+    <string name="ipqs_api_key_title">IPQualityScore API-ключ (Опционально - 1 000 бесплатно/мес)</string>
+    <string name="ipqs_api_key_status_configured">Ключ IPQS сохранён локально • Кэш 30 дней активен</string>
+    <string name="ipqs_api_key_status_optional" formatted="false">Опционально • 100% бесплатный тариф (1 000 проверок/мес)</string>
+    <string name="ipqs_cache_30d_badge">Кэш 30 дней: %1$d номеров</string>
+    <string name="ipqs_api_key_hint">Вставьте бесплатный API-ключ IPQualityScore</string>
+    <string name="ipqs_api_key_note" formatted="false">100% опционально и бесплатно (без банковской карты). Хранится только на вашем телефоне. Контакты, списки и номера в кэше (&lt; 30 дней) тратят 0 запросов.</string>
+    <string name="ipqs_api_key_guide_title">Как получить бесплатный ключ IPQualityScore? (3 шага)</string>
+    <string name="ipqs_api_key_guide_step_1">1. Откройте ipqualityscore.com/create-account и создайте бесплатный аккаунт без банковской карты.</string>
+    <string name="ipqs_api_key_guide_step_2">2. Скопируйте личный API-ключ на панели IPQualityScore (Phone Number Validation API).</string>
+    <string name="ipqs_api_key_guide_step_3">3. Вставьте его выше и нажмите Сохранить. Каждый результат кэшируется локально на 30 дней.</string>
+    <string name="ipqs_api_key_get_free_btn">Получить бесплатный ключ IPQS</string>
+    <string name="ipqs_clear_cache_btn">Очистить 30-дневный кэш</string>
 </resources>

@@ -16,15 +16,20 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.rachosol.hypershield.ai.GeminiCallRiskClassifier
+import com.rachosol.hypershield.ai.SmsSmishingAnalyzer
+import com.rachosol.hypershield.ai.SmsSmishingVerdict
 import com.rachosol.hypershield.data.local.CallDirection
 import com.rachosol.hypershield.data.local.CallLogEntity
 import com.rachosol.hypershield.data.local.HyperDatabase
+import com.rachosol.hypershield.data.local.PhoneReputationCacheEntity
 import com.rachosol.hypershield.data.local.ReputationStatus
 import com.rachosol.hypershield.data.local.RiskLevel
 import com.rachosol.hypershield.data.local.RuleAction
 import com.rachosol.hypershield.data.local.RuleType
 import com.rachosol.hypershield.data.local.SpamReputationEntity
 import com.rachosol.hypershield.data.local.StirShakenStatus
+import com.rachosol.hypershield.data.network.IpQualityScoreClient
+import com.rachosol.hypershield.data.network.IpqsPhoneReputation
 import com.rachosol.hypershield.data.preferences.PrivacyPreferences
 import com.rachosol.hypershield.data.preferences.PrivacySettings
 import com.rachosol.hypershield.data.repository.HyperShieldRepository
@@ -33,6 +38,7 @@ import com.rachosol.hypershield.data.repository.groupFilteredHistoryLogs
 import com.rachosol.hypershield.service.CallerAlertOverlayService
 import com.rachosol.hypershield.service.HyperCallScreeningService
 import com.rachosol.hypershield.service.LiveOverlayWindowController
+import com.rachosol.hypershield.service.SmsSmishingReceiver
 import com.rachosol.hypershield.service.SuspiciousCallAlert
 import com.rachosol.hypershield.ui.AiDiagnosticUiState
 import com.rachosol.hypershield.ui.FilteredHistoryTab
@@ -78,6 +84,8 @@ class HyperShieldEngineRobolectricTest {
         reputationDao = database.spamReputationDao(),
         privacyPreferences = preferences,
         aiClassifier = GeminiCallRiskClassifier(context),
+        reputationCacheDao = database.phoneReputationCacheDao(),
+        ipqsClient = IpQualityScoreClient(context),
       )
   }
 
@@ -91,7 +99,9 @@ class HyperShieldEngineRobolectricTest {
     val pkgInfo =
       context.packageManager.getPackageInfo(
         context.packageName,
-        PackageManager.GET_PERMISSIONS or PackageManager.GET_SERVICES,
+        PackageManager.GET_PERMISSIONS or
+          PackageManager.GET_SERVICES or
+          PackageManager.GET_RECEIVERS,
       )
     val requestedPermissions = pkgInfo.requestedPermissions?.toSet().orEmpty()
     assertTrue(requestedPermissions.contains(Manifest.permission.INTERNET))
@@ -99,18 +109,23 @@ class HyperShieldEngineRobolectricTest {
     assertTrue(requestedPermissions.contains(Manifest.permission.POST_NOTIFICATIONS))
     assertTrue(requestedPermissions.contains(Manifest.permission.SYSTEM_ALERT_WINDOW))
     assertTrue(requestedPermissions.contains(Manifest.permission.READ_PHONE_STATE))
+    assertTrue(requestedPermissions.contains(Manifest.permission.RECEIVE_SMS))
 
-    // Forbidden dialer / recording / contact-write permissions must be absent
+    // Forbidden dialer / recording / contact-write / SMS-history permissions must be absent
     assertFalse(requestedPermissions.contains(Manifest.permission.WRITE_CONTACTS))
     assertFalse(requestedPermissions.contains(Manifest.permission.CALL_PHONE))
     assertFalse(requestedPermissions.contains(Manifest.permission.RECORD_AUDIO))
     assertFalse(requestedPermissions.contains(Manifest.permission.USE_BIOMETRIC))
+    assertFalse(requestedPermissions.contains(Manifest.permission.READ_SMS))
 
     val serviceNames = pkgInfo.services?.map { it.name }.orEmpty()
     assertTrue(serviceNames.any { it.endsWith("HyperCallScreeningService") })
     assertTrue(serviceNames.any { it.endsWith("CallerAlertOverlayService") })
     assertFalse(serviceNames.any { it.contains("InCallService") })
     assertFalse(serviceNames.any { it.contains("AccessibilityService") })
+
+    val receiverNames = pkgInfo.receivers?.map { it.name }.orEmpty()
+    assertTrue(receiverNames.any { it.endsWith("SmsSmishingReceiver") })
   }
 
   @Test
@@ -252,8 +267,11 @@ class HyperShieldEngineRobolectricTest {
     }
 
     val expectedGroupKey = groupFilteredHistoryLogs(logs).first().groupKey
+    composeRule.onNodeWithTag("filtering_shield_status_pill").assertIsDisplayed()
+    composeRule.onNodeWithTag("filtering_chips_row").assertIsDisplayed()
     composeRule.onNodeWithTag("stat_blocked_card").assertIsDisplayed()
     composeRule.onNodeWithTag("stat_suspicious_card").assertIsDisplayed()
+    composeRule.onNodeWithTag("filtered_tab_sms").assertIsDisplayed()
     composeRule
       .onNodeWithTag("filtered_attempt_badge_$expectedGroupKey", useUnmergedTree = true)
       .assertIsDisplayed()
@@ -289,7 +307,18 @@ class HyperShieldEngineRobolectricTest {
 
     composeRule.onNodeWithTag("smart_blocking_card").assertIsDisplayed()
     composeRule.onNodeWithTag("toggle_block_suspicious").assertIsDisplayed()
+    composeRule
+      .onNodeWithTag("rules_screen_list")
+      .performScrollToNode(hasTestTag("sms_smishing_shield_card"))
+    composeRule.onNodeWithTag("sms_smishing_shield_card").assertIsDisplayed()
+    composeRule.onNodeWithTag("toggle_sms_smishing_shield").assertIsDisplayed()
+    composeRule
+      .onNodeWithTag("rules_screen_list")
+      .performScrollToNode(hasTestTag("quiet_hours_card"))
     composeRule.onNodeWithTag("quiet_hours_card").assertIsDisplayed()
+    composeRule
+      .onNodeWithTag("rules_screen_list")
+      .performScrollToNode(hasTestTag("reputation_lists_card"))
     composeRule.onNodeWithTag("reputation_lists_card").assertIsDisplayed()
     composeRule.onNodeWithTag("add_reputation_button").assertIsDisplayed()
     composeRule.onNodeWithTag("delete_reputation_34902104820").assertIsDisplayed()
@@ -313,6 +342,8 @@ class HyperShieldEngineRobolectricTest {
           onTestAiScreening = { _, _, _ -> },
           onClearAiDiagnostic = {},
           onOpenFilteringTab = {},
+          cachedReputationCount = 4,
+          onClearReputationCache = {},
           initialRoleHeldOverride = true,
         )
       }
@@ -331,6 +362,21 @@ class HyperShieldEngineRobolectricTest {
       .onNodeWithTag("settings_screen_list")
       .performScrollToNode(hasTestTag("gemini_api_key_get_free_button"))
     composeRule.onNodeWithTag("gemini_api_key_get_free_button").assertIsDisplayed()
+    // Collapse Gemini guide so IPQS panel fits comfortably in the viewport
+    composeRule.onNodeWithTag("gemini_api_key_guide_toggle").performClick()
+    composeRule
+      .onNodeWithTag("settings_screen_list")
+      .performScrollToNode(hasTestTag("ipqs_api_key_section"))
+    composeRule.onNodeWithTag("ipqs_api_key_section").assertIsDisplayed()
+    composeRule.onNodeWithTag("ipqs_cache_count_badge", useUnmergedTree = true).assertIsDisplayed()
+    composeRule.onNodeWithTag("ipqs_api_key_guide_toggle").assertIsDisplayed().performClick()
+    composeRule
+      .onNodeWithTag("ipqs_api_key_guide_steps", useUnmergedTree = true)
+      .assertIsDisplayed()
+    composeRule
+      .onNodeWithTag("settings_screen_list")
+      .performScrollToNode(hasTestTag("hyperos_overlay_toggle"))
+    composeRule.onNodeWithTag("ipqs_api_key_get_free_button").assertExists()
     composeRule
       .onNodeWithTag("settings_screen_list")
       .performScrollToNode(hasTestTag("hyperos_overlay_toggle"))
@@ -606,5 +652,249 @@ class HyperShieldEngineRobolectricTest {
       )
     assertTrue(adBlocked is ScreeningVerdict.Block)
     assertEquals("CARRIER_CNAP", (adBlocked as ScreeningVerdict.Block).source)
+  }
+
+  @Test
+  fun ipQualityScoreNormalizesParsesCaches30DaysAndPreservesZeroWasteCascade() = runTest {
+    // 1. E.164 normalization & JSON parsing
+    assertEquals("+573105550144", IpQualityScoreClient.normalizeToE164("310 555 0144"))
+    assertEquals("+573105550144", IpQualityScoreClient.normalizeToE164("+57 310-555-0144"))
+    assertEquals("+21622555111", IpQualityScoreClient.normalizeToE164("0021622555111"))
+
+    val realClient = IpQualityScoreClient(context)
+    val highRep =
+      realClient.parseResponseJson(
+        "+573001112233",
+        """{"success":true,"fraud_score":92,"VOIP":true,"carrier":"VoIP Transit","recent_abuse":true}""",
+      )
+    assertNotNull(highRep)
+    assertEquals(RiskLevel.HIGH, highRep!!.riskLevel)
+    assertEquals(92, highRep.fraudScore)
+    assertTrue(highRep.isVoip)
+
+    val voipRep =
+      realClient.parseResponseJson(
+        "+573001112244",
+        """{"success":true,"fraud_score":45,"VOIP":true,"carrier":"CloudSIP"}""",
+      )
+    assertEquals(RiskLevel.CAUTION, voipRep?.riskLevel)
+
+    val cleanRep =
+      realClient.parseResponseJson(
+        "+573001112255",
+        """{"success":true,"fraud_score":10,"VOIP":false,"carrier":"Claro"}""",
+      )
+    assertEquals(RiskLevel.SAFE, cleanRep?.riskLevel)
+
+    // 2. Fake IPQS client tracking exact API call count
+    var apiCalls = 0
+    var nextResponse: IpqsPhoneReputation? = highRep
+    val fakeIpqsClient =
+      object : IpQualityScoreClient(context) {
+        override suspend fun lookupPhone(
+          normalizedE164: String,
+          apiKey: String,
+          timeoutMs: Long,
+        ): IpqsPhoneReputation? {
+          apiCalls++
+          assertEquals(IPQS_TIMEOUT_MS, timeoutMs)
+          return nextResponse?.copy(normalizedE164 = normalizedE164)
+        }
+      }
+
+    val repoWithIpqs =
+      HyperShieldRepository(
+        context = context,
+        callLogDao = database.callLogDao(),
+        ruleDao = database.smartBlockRuleDao(),
+        reputationDao = database.spamReputationDao(),
+        privacyPreferences = preferences,
+        aiClassifier = GeminiCallRiskClassifier(context),
+        reputationCacheDao = database.phoneReputationCacheDao(),
+        ipqsClient = fakeIpqsClient,
+      )
+
+    preferences.updateSettings {
+      it.copy(
+        ipqsApiKey = "test-ipqs-key-123",
+        geminiApiKey = "",
+        autoBlockHighRisk = true,
+        blockSuspiciousCalls = false,
+      )
+    }
+
+    // First unknown lookup calls IPQS once and stores 30-day Room cache entry
+    val firstVerdict =
+      repoWithIpqs.evaluateIncomingCall("+57 300 111 2233", StirShakenStatus.NOT_VERIFIED)
+    assertTrue(firstVerdict is ScreeningVerdict.Block)
+    assertEquals("IPQUALITYSCORE", (firstVerdict as ScreeningVerdict.Block).source)
+    assertEquals(1, apiCalls)
+
+    val cachedEntries = database.phoneReputationCacheDao().getAllOnce()
+    assertEquals(1, cachedEntries.size)
+    assertEquals("+573001112233", cachedEntries.first().normalizedE164)
+    assertEquals(
+      IpQualityScoreClient.CACHE_TTL_30_DAYS_MS,
+      cachedEntries.first().expiresAt - cachedEntries.first().cachedAt,
+    )
+
+    // Second lookup within 30 days hits CACHE_30D with 0 extra API calls!
+    val secondVerdict =
+      repoWithIpqs.evaluateIncomingCall("+57 300 111 2233", StirShakenStatus.NOT_VERIFIED)
+    assertTrue(secondVerdict is ScreeningVerdict.Block)
+    assertEquals("CACHE_30D", (secondVerdict as ScreeningVerdict.Block).source)
+    assertEquals(1, apiCalls)
+
+    // Expired cache entry triggers a fresh lookup
+    database.phoneReputationCacheDao().upsert(
+      PhoneReputationCacheEntity(
+        normalizedE164 = "+573001112233",
+        phoneNumber = "+57 300 111 2233",
+        fraudScore = 92,
+        isVoip = true,
+        carrier = "VoIP Transit",
+        riskLevel = RiskLevel.HIGH,
+        reason = "Expired entry",
+        cachedAt = 1_000L,
+        expiresAt = 2_000L,
+      )
+    )
+    nextResponse = cleanRep
+    val refreshedVerdict =
+      repoWithIpqs.evaluateIncomingCall("+57 300 111 2233", StirShakenStatus.NOT_VERIFIED)
+    assertTrue(refreshedVerdict is ScreeningVerdict.Allow)
+    assertEquals(2, apiCalls)
+
+    // Zero-waste cascade: Whitelisted, Blacklisted, CNAP, and Wangiri (+216) consume 0 IPQS calls!
+    repoWithIpqs.markNumberAsSafe("+57 311 222 3344", "Trusted")
+    val safeVerdict =
+      repoWithIpqs.evaluateIncomingCall("+57 311 222 3344", StirShakenStatus.NOT_VERIFIED)
+    assertTrue(safeVerdict is ScreeningVerdict.Allow)
+    assertEquals(2, apiCalls)
+
+    val wangiriVerdict =
+      repoWithIpqs.evaluateIncomingCall("+216 22 555 111", StirShakenStatus.NOT_VERIFIED)
+    assertTrue(wangiriVerdict is ScreeningVerdict.Block)
+    assertEquals("WANGIRI_SHIELD", (wangiriVerdict as ScreeningVerdict.Block).source)
+    assertEquals(2, apiCalls)
+
+    val cnapVerdict =
+      repoWithIpqs.evaluateIncomingCall(
+        phoneNumber = "+57 312 888 9999",
+        stirShakenStatus = StirShakenStatus.NOT_VERIFIED,
+        cnapDisplayName = "Alerta de llamada sospechosa",
+      )
+    assertTrue(cnapVerdict is ScreeningVerdict.Block)
+    assertEquals("CARRIER_CNAP", (cnapVerdict as ScreeningVerdict.Block).source)
+    assertEquals(2, apiCalls)
+
+    // Timeout / null from IPQS gracefully continues without blocking
+    nextResponse = null
+    val fallbackVerdict =
+      repoWithIpqs.evaluateIncomingCall("+57 315 444 5566", StirShakenStatus.NOT_VERIFIED)
+    assertFalse(fallbackVerdict is ScreeningVerdict.Block)
+    assertEquals(3, apiCalls)
+  }
+
+  @Test
+  fun antiSmishingPreFilterJsonParsingAndReceiverWorkWithZeroWaste() = runTest {
+    // 1. Local pre-filter skips normal chat SMS (0 AI calls)
+    val normal = SmsSmishingAnalyzer.runLocalPreFilter("Hola, nos vemos a las 6pm en la oficina?")
+    assertFalse(normal.shouldAnalyze)
+    assertFalse(normal.hasSuspiciousUrl)
+    assertTrue(normal.matchedKeywords.isEmpty())
+
+    // 2. Local pre-filter detects Colombia lures & risky links
+    val parcelScam =
+      SmsSmishingAnalyzer.runLocalPreFilter(
+        "4-72: Su paquete retenido requiere pago de aduana en https://envios-472.xyz/pagar"
+      )
+    assertTrue(parcelScam.shouldAnalyze)
+    assertTrue(parcelScam.hasSuspiciousUrl)
+    assertTrue(parcelScam.matchedKeywords.contains("4-72"))
+    assertTrue(parcelScam.matchedKeywords.contains("paquete retenido"))
+
+    val bankScam =
+      SmsSmishingAnalyzer.runLocalPreFilter(
+        "Nequi alerta: tu cuenta suspendida, actualiza tus datos en bit.ly/nequi-seguro"
+      )
+    assertTrue(bankScam.shouldAnalyze)
+    assertTrue(bankScam.hasSuspiciousUrl)
+    assertTrue(bankScam.matchedKeywords.contains("nequi"))
+    assertTrue(bankScam.matchedKeywords.contains("cuenta suspendida"))
+
+    // 3. Strict JSON parsing from Gemini smishing response
+    val analyzer = SmsSmishingAnalyzer(context, GeminiCallRiskClassifier(context))
+    val parsed =
+      analyzer.parseSmishingJson(
+        """{"is_smishing":true,"risk_level":"HIGH","brand_impersonated":"4-72","reason":"Enlace falso suplantando a 4-72 para robar datos."}""",
+        fromAi = true,
+      )
+    assertTrue(parsed.isSmishing)
+    assertEquals(RiskLevel.HIGH, parsed.riskLevel)
+    assertEquals("4-72", parsed.brandImpersonated)
+    assertTrue(parsed.fromAi)
+
+    // 4. Receiver helper skips when disabled or whitelisted, persists & notifies when enabled
+    val fakeAnalyzer =
+      object : SmsSmishingAnalyzer(context, GeminiCallRiskClassifier(context)) {
+        var calls = 0
+        override suspend fun analyzeIncomingSms(
+          sender: String,
+          body: String,
+          geminiApiKey: String,
+        ): SmsSmishingVerdict? {
+          calls++
+          return parsed
+        }
+      }
+
+    var notifiedCount = 0
+    // Disabled -> 0 calls, 0 logs
+    SmsSmishingReceiver.processIncomingSmsWithSettings(
+      enabled = false,
+      geminiApiKey = "fake-key",
+      repository = repository,
+      analyzer = fakeAnalyzer,
+      sender = "890123",
+      body = "4-72 paquete retenido https://envios-472.xyz/pagar",
+      onNotifySmishing = { notifiedCount++ },
+    )
+    assertEquals(0, fakeAnalyzer.calls)
+    assertEquals(0, notifiedCount)
+
+    // Whitelisted sender -> 0 calls, 0 logs
+    repository.markNumberAsSafe("890999", "Official bank alert")
+    SmsSmishingReceiver.processIncomingSmsWithSettings(
+      enabled = true,
+      geminiApiKey = "fake-key",
+      repository = repository,
+      analyzer = fakeAnalyzer,
+      sender = "890999",
+      body = "Bancolombia enlace https://ejemplo.xyz",
+      onNotifySmishing = { notifiedCount++ },
+    )
+    assertEquals(0, fakeAnalyzer.calls)
+    assertEquals(0, notifiedCount)
+
+    // Enabled + unknown sender -> analyzes, persists SMS_SMISHING_AI to Room, fires alert
+    SmsSmishingReceiver.processIncomingSmsWithSettings(
+      enabled = true,
+      geminiApiKey = "fake-key",
+      repository = repository,
+      analyzer = fakeAnalyzer,
+      sender = "+573009998877",
+      body = "4-72 paquete retenido https://envios-472.xyz/pagar",
+      timestamp = 1_700_000_050_000L,
+      onNotifySmishing = { notifiedCount++ },
+    )
+    assertEquals(1, fakeAnalyzer.calls)
+    assertEquals(1, notifiedCount)
+
+    val persisted = database.callLogDao().getAllLogsOnce()
+    assertEquals(1, persisted.size)
+    assertEquals(SmsSmishingReceiver.SOURCE_SMS_AI, persisted.first().classificationSource)
+    assertEquals("4-72", persisted.first().cnapLabel)
+    assertEquals(RiskLevel.HIGH, persisted.first().riskLevel)
   }
 }

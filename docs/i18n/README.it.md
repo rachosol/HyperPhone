@@ -30,23 +30,20 @@
 
 ## Funzionalità Principali
 
-- **Scheda Filtraggio:** Stato live del ruolo `ROLE_CALL_SCREENING`, contatori in tempo reale, cronologia raggruppata per numero (`MAX(timestamp) DESC`) con timeline cronologica e Simulatore di Chiamate integrato. Le chiamate in uscita (`DIRECTION_OUTGOING`) vengono sempre ignorate.
-- **Scheda Regole e Liste:** Lista Nera e Lista Bianca, blocco intelligente (numeri nascosti, internazionali, sconosciuti e spoofing STIR/SHAKEN), Orario Silenzioso e regole per prefissi personalizzati.
-- **Scheda Impostazioni:** Attivazione rapida di `ROLE_CALL_SCREENING`, scelta tra modalità offline e Gemini IA, e scorciatoie per Avvio Automatico e Batteria su Xiaomi HyperOS.
+- **Scheda Filtraggio:** Stato live del ruolo `ROLE_CALL_SCREENING`, contatori in tempo reale, cronologia raggruppata (`MAX(timestamp) DESC`) con filtro **Avvisi SMS**, avviso flottante dal vivo (Overlay) e Simulatore di Chiamate integrato. Le chiamate in uscita (`DIRECTION_OUTGOING`) vengono sempre ignorate.
+- **Scheda Regole e Liste:** Lista Nera e Lista Bianca, blocco intelligente (numeri nascosti, internazionali/Wangiri, STIR/SHAKEN, chiamate sospette), **Scudo Anti-Smishing SMS** (pre-filtro locale + Gemini in background), Orario Silenzioso e regole per prefissi personalizzati.
+- **Scheda Impostazioni:** Attivazione rapida di `ROLE_CALL_SCREENING`, chiavi gratuite opzionali (Gemini + IPQualityScore con cache locale 30 giorni) e scorciatoie per Avvio Automatico, Batteria e Sovrapposizione su Xiaomi HyperOS.
 
 ---
 
-## 🤖 Analisi IA Opzionale (API Key Gemini gratuita)
+## 🤖 Potenziamenti Opzionali 0 €/mese (Chiavi Gratuite Gemini & IPQualityScore + Cache 30 Giorni)
 
-Per impostazione predefinita, **HyperShield** funziona **100% offline e gratis** tramite il proprio motore locale di regole intelligenti (prefissi, lista nera/bianca, STIR/SHAKEN e parole chiave commerciali).
+Per impostazione predefinita, **HyperShield** funziona **100% offline e gratis** tramite il proprio motore locale di regole intelligenti (prefissi, lista nera/bianca, Wangiri, STIR/SHAKEN ed etichette operatore CNAP).
 
-Se desideri potenziare opzionalmente l'analisi contestuale con la tua chiave gratuita, segui questi 3 passaggi:
+Puoi configurare opzionalmente due chiavi gratuite (senza carta di credito) in **Impostazioni** — entrambe salvate **esclusivamente in locale sul tuo telefono**:
 
-1. Apri [Google AI Studio](https://aistudio.google.com/app/apikey) e accedi con il tuo account Google.
-2. Fai clic su **"Create API key"** (Crea chiave API) e scegli un progetto nuovo o esistente.
-3. Copia la chiave generata (`AIzaSy...`) e incollala in **Impostazioni → Chiave API Gemini** su HyperShield.
-
-> **100% Gratis e Privato:** Finché non attivi la fatturazione (*Set up billing*), la chiave funziona gratuitamente senza carta di credito. La chiave viene salvata **esclusivamente in locale sul tuo dispositivo**.
+1. **Chiave API Gemini (`gemini-3.5-flash-lite`) — Chiamate e Scudo Anti-Smishing SMS:** Apri [Google AI Studio](https://aistudio.google.com/app/apikey), clicca **"Create API key"** e incolla la chiave (`AIzaSy...`) in **Impostazioni → Chiave API Gemini**. Senza fatturazione (*Set up billing*) è 100% gratis senza carta di credito.
+2. **Chiave API IPQualityScore (1.000 controlli gratis/mese) + Cache Locale 30 Giorni:** Crea un account gratuito senza carta su [IPQualityScore](https://www.ipqualityscore.com/create-account), copia la tua chiave (*Phone Number Validation API*) e incollala in **Impostazioni → Chiave API IPQualityScore**. Contatti, liste, etichette CNAP, prefissi Wangiri e numeri in cache (< **30 giorni**) usano **0 richieste API**; solo i numeri sconosciuti senza cache vengono verificati con timeout rigoroso di **1,2 s**.
 
 ---
 
@@ -56,10 +53,12 @@ Se desideri potenziare opzionalmente l'analisi contestuale con la tua chiave gra
 | :--- | :--- | :---: |
 | `BIND_SCREENING_SERVICE` (`ROLE_CALL_SCREENING`) | Consente ad Android di delegare a HyperShield il filtraggio silenzioso delle chiamate in arrivo. | Sì |
 | `READ_CONTACTS` | Consultazione rigorosamente in **sola lettura** (`ContactsContract.PhoneLookup`) per riconoscere i contatti salvati come sicuri. | Consigliato |
-| `POST_NOTIFICATIONS` | Mostra avvisi discreti per chiamate sospette o bloccate. | Opzionale |
-| `INTERNET` | Usato esclusivamente se si attiva la classificazione opzionale Gemini IA. | Opzionale |
+| `POST_NOTIFICATIONS` | Mostra avvisi discreti per chiamate sospette o SMS di smishing. | Opzionale |
+| `SYSTEM_ALERT_WINDOW` | Mostra l'avviso flottante dal vivo sopra le chiamate in arrivo (anche a schermo bloccato). | Opzionale |
+| `RECEIVE_SMS` | Richiesto solo se attivi lo **Scudo Anti-Smishing SMS** in Regole. Non legge mai i vecchi SMS (`READ_SMS` assente). | Opzionale |
+| `INTERNET` | Usato esclusivamente se configuri le chiavi opzionali Gemini o IPQualityScore. | Opzionale |
 
-> **Mai richiesti:** Nessun `CALL_PHONE`, `WRITE_CONTACTS`, `RECORD_AUDIO`, `READ_CALL_LOG` o Servizio di Accessibilità.
+> **Mai richiesti:** Nessun `CALL_PHONE`, `WRITE_CONTACTS`, `RECORD_AUDIO`, `READ_CALL_LOG`, `READ_SMS` o Servizio di Accessibilità.
 
 ---
 
@@ -69,9 +68,9 @@ Se desideri potenziare opzionalmente l'analisi contestuale con la tua chiave gra
 app/src/main/java/com/rachosol/hypershield/
 ├── HyperShieldApp.kt
 ├── MainActivity.kt
-├── ai/ (AppCheckConfig, GeminiCallRiskClassifier)
-├── data/ (Room DB, DataStore preferences, repository)
-├── service/ (HyperCallScreeningService)
+├── ai/ (GeminiCallRiskClassifier, SmsSmishingAnalyzer)
+├── data/ (Room DB v2 + PhoneReputationCache, IpQualityScoreClient, DataStore, repository)
+├── service/ (HyperCallScreeningService, CallerAlertOverlayService, SmsSmishingReceiver)
 └── ui/ (HyperShieldViewModel, components, screens, theme)
 ```
 

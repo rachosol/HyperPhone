@@ -36,7 +36,7 @@
 
     <!-- Recents & Call Log -->
     <string name="recents_title">Teléfono</string>
-    <string name="recents_shield_active">HyperShield activo • Filtro inteligente y bloqueo de spam</string>
+    <string name="recents_shield_active">HyperShield activo • Filtro y bloqueo de spam</string>
     <string name="recents_shield_paused">HyperShield inactivo • Filtro desactivado</string>
     <string name="recents_clear_logs">Limpiar historial</string>
     <string name="recents_open_dialpad">Abrir teclado numérico</string>
@@ -655,4 +655,39 @@
     <string name="sim_cnap_placeholder">Ej. Llamada con fines publicitarios, Alerta de llamada sospechosa</string>
     <string name="sim_preset_cnap_ad">Publicidad (CNAP)</string>
     <string name="sim_preset_cnap_fraud">Alerta fraude (CNAP)</string>
+
+    <!-- IPQualityScore (Gratis), Caché Local 30 Días, Wangiri y Escudo Anti-Smishing SMS -->
+    <string name="verdict_wangiri_intl">Prefijo internacional de alto riesgo (Wangiri)</string>
+    <string name="verdict_ipqs_high_voip">IPQualityScore fraude alto + VoIP (puntaje %1$d/100)</string>
+    <string name="verdict_ipqs_high">IPQualityScore alto riesgo de fraude (puntaje %1$d/100)</string>
+    <string name="verdict_ipqs_voip">IPQualityScore línea VoIP sospechosa (puntaje %1$d/100)</string>
+    <string name="verdict_ipqs_caution">IPQualityScore llamada sospechosa (puntaje %1$d/100)</string>
+    <string name="verdict_ipqs_safe">IPQualityScore reputación limpia (puntaje %1$d/100)</string>
+    <string name="sim_stage_cache_30d">Caché local de reputación (30 días)</string>
+    <string name="sim_stage_ipqs">Consulta IPQualityScore (máx. 1.2 s)</string>
+    <string name="sim_detail_ipqs_timeout">IPQualityScore no disponible o superó 1.2 s — continúa sin bloquear</string>
+    <string name="sim_detail_ipqs_no_key">Sin API Key de IPQualityScore — omitida (0 consumo de API)</string>
+    <string name="sms_smishing_local_reason">Enlace sospechoso y señuelo de estafa detectados (%1$s)</string>
+    <string name="sms_smishing_default_reason">Posible SMS de estafa o suplantación detectado</string>
+    <string name="notif_sms_smishing_title">⚠️ Posible Estafa por SMS (Smishing)</string>
+    <string name="filtered_tab_sms_alerts">Alertas SMS</string>
+    <string name="sms_smishing_badge">SMS Smishing</string>
+    <string name="msg_cache_cleared">Caché local de 30 días limpiado</string>
+    <string name="rules_sms_smishing_section">Escudo Anti-Smishing (SMS)</string>
+    <string name="rules_sms_smishing_title">Detectar SMS de estafa (Smishing)</string>
+    <string name="rules_sms_smishing_desc">Pre-filtra localmente SMS desconocidos con enlaces sospechosos o señuelos (4-72, DIAN, bancos) y los analiza en segundo plano con tu clave gratuita de Gemini</string>
+    <string name="rules_sms_smishing_note">Los contactos y la lista blanca se ignoran siempre. Los SMS normales no consumen cuota de IA.</string>
+    <string name="rules_sms_smishing_perm_missing">Concede el permiso de recepción de SMS para activar las alertas Anti-Smishing.</string>
+    <string name="ipqs_api_key_title">IPQualityScore API Key (Opcional - 1.000 gratis/mes)</string>
+    <string name="ipqs_api_key_status_configured">Clave IPQS guardada localmente • Caché 30 días activo</string>
+    <string name="ipqs_api_key_status_optional" formatted="false">Opcional • Nivel 100% gratis (1.000 consultas/mes)</string>
+    <string name="ipqs_cache_30d_badge">Caché 30 días: %1$d números</string>
+    <string name="ipqs_api_key_hint">Pega tu clave gratuita de IPQualityScore</string>
+    <string name="ipqs_api_key_note" formatted="false">100% opcional y gratuita (sin tarjeta de crédito). Se guarda solo en tu teléfono. Contactos, listas y números en caché (&lt; 30 días) consumen 0 consultas.</string>
+    <string name="ipqs_api_key_guide_title">¿Cómo obtener tu clave gratuita de IPQualityScore? (3 pasos)</string>
+    <string name="ipqs_api_key_guide_step_1">1. Abre ipqualityscore.com/create-account y crea tu cuenta gratuita sin tarjeta de crédito.</string>
+    <string name="ipqs_api_key_guide_step_2">2. Copia tu API Key privada desde el panel de IPQualityScore (Phone Number Validation API).</string>
+    <string name="ipqs_api_key_guide_step_3">3. Pégala arriba y pulsa Guardar. Cada resultado se guarda en caché local 30 días para no repetir consultas.</string>
+    <string name="ipqs_api_key_get_free_btn">Obtener clave IPQS gratis</string>
+    <string name="ipqs_clear_cache_btn">Limpiar caché 30 días</string>
 </resources>

@@ -30,23 +30,20 @@
 
 ## 主な機能
 
-- **フィルタリングタブ：** `ROLE_CALL_SCREENING` の稼働状況とリアルタイム統計、番号別に集約された履歴（`MAX(timestamp) DESC` 順）と時系列タイムライン、アプリ内着信シミュレーター。発信通話 (`DIRECTION_OUTGOING`) は常に除外されます。
-- **ルール＆リストタブ：** ブラックリスト/ホワイトリスト、スマートブロック（非通知・国際・未登録・STIR/SHAKEN 失敗）、サイレント時間帯、カスタムプレフィックスルール。
-- **設定タブ：** `ROLE_CALL_SCREENING` のワンタップ有効化、オフライン/Gemini AI 切替、Xiaomi HyperOS の自動起動・バッテリー最適化ショートカット。
+- **フィルタリングタブ：** `ROLE_CALL_SCREENING` 稼働状況と統計、番号別集約履歴（`MAX(timestamp) DESC`）と **SMS警告** フィルター、着信画面上のリアルタイム警告オーバーレイ、内蔵シミュレーター。発信通話 (`DIRECTION_OUTGOING`) は常に除外されます。
+- **ルール＆リストタブ：** ブラック/ホワイトリスト、スマートブロック（非通知・国際/ワンギリ・STIR/SHAKEN 失敗・不審着信）、**スミッシング対策 SMSシールド**（ローカル事前フィルタ＋バックグラウンド Gemini 解析）、サイレント時間帯、カスタムプレフィックス。
+- **設定タブ：** `ROLE_CALL_SCREENING` のワンタップ有効化、任意の無料 API キー（Gemini＋IPQualityScore 30日ローカルキャッシュ）、Xiaomi HyperOS の自動起動・バッテリー・オーバーレイ設定ショートカット。
 
 ---
 
-## 🤖 オプションの AI 分析（無料 Gemini API キー）
+## 🤖 任意の無料強化（Gemini & IPQualityScore 無料キー + 30日ローカルキャッシュ）
 
-デフォルトでは、**HyperShield** はローカルのインテリジェントルールエンジン（プレフィックス、ブラック/ホワイトリスト、STIR/SHAKEN、商用キーワード）により **100% オフライン・無料**で動作します。
+デフォルトでは、**HyperShield** はローカルルールエンジン（プレフィックス、ブラック/ホワイトリスト、ワンギリ、STIR/SHAKEN、キャリア CNAP ラベル）により **100% オフライン・無料**で動作します。
 
-必要に応じてご自身の無料 API キーで文脈判定を強化するには、次の 3 ステップで設定できます：
+**設定** でクレジットカード不要・無料の個人 API キーを2種類まで任意登録できます（いずれも**端末内のみにローカル保存**）：
 
-1. [Google AI Studio](https://aistudio.google.com/app/apikey) を開き、Google アカウントでログインします。
-2. **「Create API key」** をクリックし、新規または既存のプロジェクトでキーを作成します。
-3. 生成されたキー（`AIzaSy...`）をコピーし、HyperShield 内の **設定 → Gemini API キー** に貼り付けます。
-
-> **100% 無料＆プライバシー重視：** 請求設定（*Set up billing*）を有効にしない限り、クレジットカード不要・無料で利用できます。キーは**端末内にのみローカル保存**されます。
+1. **無料 Gemini API キー (`gemini-3.5-flash-lite`) — 着信分析＆スミッシング対策 SMS：** [Google AI Studio](https://aistudio.google.com/app/apikey) で **「Create API key」** を作成し、**設定 → Gemini API キー** に貼り付けます。請求設定（*Set up billing*）を有効にしない限りクレジットカード不要・完全無料です。
+2. **無料 IPQualityScore API キー（月 1,000 回無料）+ 30日ローカルキャッシュ：** [IPQualityScore](https://www.ipqualityscore.com/create-account) でクレジットカード不要の無料アカウントを作成し、*Phone Number Validation API* キーを **設定 → IPQualityScore API キー** に貼り付けます。連絡先・リスト・CNAP・ワンギリ・**30日以内のキャッシュ済み番号**は **API 消費 0 回** で即判定され、未キャッシュの不明番号のみ厳格な **1.2 秒タイムアウト** で照会・30日キャッシュします。
 
 ---
 
@@ -56,10 +53,12 @@
 | :--- | :--- | :---: |
 | `BIND_SCREENING_SERVICE` (`ROLE_CALL_SCREENING`) | 着信のサイレント審査を HyperShield に委譲するために使用します。 | はい |
 | `READ_CONTACTS` | 保存済み連絡先を安全と認識するための**読み取り専用**照合 (`ContactsContract.PhoneLookup`)。変更や外部送信は一切行いません。 | 推奨 |
-| `POST_NOTIFICATIONS` | 不審またはブロックされた着信を控えめに通知します。 | 任意 |
-| `INTERNET` | オプションの Gemini AI 判定を有効にした場合のみ使用します。 | 任意 |
+| `POST_NOTIFICATIONS` | 不審着信や詐欺 SMS（スミッシング）の検出時に通知します。 | 任意 |
+| `SYSTEM_ALERT_WINDOW` | 着信画面（ロック画面含む）の上にライブ警告ピルを表示します。 | 任意 |
+| `RECEIVE_SMS` | ルールで **スミッシング対策 SMSシールド** を有効にした場合のみ要求されます。過去 SMS は一切読み取りません（`READ_SMS` 不使用）。 | 任意 |
+| `INTERNET` | 任意の Gemini または IPQualityScore キーを設定した場合のみ使用します。 | 任意 |
 
-> **要求しない権限：** `CALL_PHONE`、`WRITE_CONTACTS`、`RECORD_AUDIO`、`READ_CALL_LOG`、ユーザー補助サービスは一切要求しません。
+> **要求しない権限：** `CALL_PHONE`、`WRITE_CONTACTS`、`RECORD_AUDIO`、`READ_CALL_LOG`、`READ_SMS`、ユーザー補助サービスは一切要求しません。
 
 ---
 
@@ -69,9 +68,9 @@
 app/src/main/java/com/rachosol/hypershield/
 ├── HyperShieldApp.kt
 ├── MainActivity.kt
-├── ai/ (AppCheckConfig, GeminiCallRiskClassifier)
-├── data/ (Room DB, DataStore preferences, repository)
-├── service/ (HyperCallScreeningService)
+├── ai/ (GeminiCallRiskClassifier, SmsSmishingAnalyzer)
+├── data/ (Room DB v2 + PhoneReputationCache, IpQualityScoreClient, DataStore, repository)
+├── service/ (HyperCallScreeningService, CallerAlertOverlayService, SmsSmishingReceiver)
 └── ui/ (HyperShieldViewModel, components, screens, theme)
 ```
 

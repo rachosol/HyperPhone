@@ -79,3 +79,30 @@ interface SmartBlockRuleDao {
   @Query("DELETE FROM smart_block_rules WHERE id = :id")
   suspend fun deleteRuleById(id: Long)
 }
+
+@Dao
+interface PhoneReputationCacheDao {
+  @Query(
+    "SELECT * FROM phone_reputation_cache WHERE normalizedE164 = :normalizedE164 AND expiresAt > :nowMillis LIMIT 1"
+  )
+  suspend fun findValidByE164(
+    normalizedE164: String,
+    nowMillis: Long = System.currentTimeMillis(),
+  ): PhoneReputationCacheEntity?
+
+  @Query("SELECT COUNT(*) FROM phone_reputation_cache WHERE expiresAt > :nowMillis")
+  fun observeValidCount(nowMillis: Long): Flow<Int>
+
+  @Query("SELECT * FROM phone_reputation_cache ORDER BY cachedAt DESC")
+  suspend fun getAllOnce(): List<PhoneReputationCacheEntity>
+
+  @Insert(onConflict = OnConflictStrategy.REPLACE)
+  suspend fun upsert(entry: PhoneReputationCacheEntity)
+
+  @Query("DELETE FROM phone_reputation_cache WHERE expiresAt <= :nowMillis")
+  suspend fun deleteExpired(nowMillis: Long = System.currentTimeMillis())
+
+  @Query("DELETE FROM phone_reputation_cache")
+  suspend fun clearAll()
+}
+

@@ -107,6 +107,8 @@ fun SettingsScreen(
   onClearAiDiagnostic: () -> Unit,
   onOpenFilteringTab: () -> Unit,
   onSaveSimulatedCall: () -> Unit = {},
+  cachedReputationCount: Int = 0,
+  onClearReputationCache: () -> Unit = {},
   initialRoleHeldOverride: Boolean? = null,
   initialOverlayGrantedOverride: Boolean? = null,
 ) {
@@ -117,6 +119,10 @@ fun SettingsScreen(
     mutableStateOf(privacySettings.geminiApiKey)
   }
   var showGeminiKeyPlain by remember { mutableStateOf(false) }
+  var ipqsKeyDraft by remember(privacySettings.ipqsApiKey) {
+    mutableStateOf(privacySettings.ipqsApiKey)
+  }
+  var showIpqsKeyPlain by remember { mutableStateOf(false) }
 
   var isScreeningRoleHeld by remember {
     mutableStateOf(initialRoleHeldOverride ?: isCallScreeningRoleHeld(context))
@@ -348,6 +354,21 @@ fun SettingsScreen(
               geminiKeyDraft = ""
               onUpdatePrivacy { it.copy(geminiApiKey = "") }
             },
+          )
+
+          IpqsApiKeySettingsPanel(
+            savedApiKey = privacySettings.ipqsApiKey,
+            draftApiKey = ipqsKeyDraft,
+            showPlain = showIpqsKeyPlain,
+            cachedCount = cachedReputationCount,
+            onDraftChange = { ipqsKeyDraft = it },
+            onTogglePlain = { showIpqsKeyPlain = !showIpqsKeyPlain },
+            onSave = { onUpdatePrivacy { it.copy(ipqsApiKey = ipqsKeyDraft.trim()) } },
+            onClear = {
+              ipqsKeyDraft = ""
+              onUpdatePrivacy { it.copy(ipqsApiKey = "") }
+            },
+            onClearCache = onClearReputationCache,
           )
 
           Button(
@@ -679,6 +700,235 @@ private fun GeminiApiKeySettingsPanel(
             modifier = Modifier.testTag("gemini_api_key_clear_button"),
           ) {
             Text(stringResource(R.string.privacy_gemini_api_key_clear_btn))
+          }
+        }
+      }
+    }
+  }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun IpqsApiKeySettingsPanel(
+  savedApiKey: String,
+  draftApiKey: String,
+  showPlain: Boolean,
+  cachedCount: Int,
+  onDraftChange: (String) -> Unit,
+  onTogglePlain: () -> Unit,
+  onSave: () -> Unit,
+  onClear: () -> Unit,
+  onClearCache: () -> Unit,
+) {
+  val hasSavedKey = savedApiKey.isNotBlank()
+  val isDirty = draftApiKey.trim() != savedApiKey.trim()
+  val statusColor = if (hasSavedKey) HyperBlue else HyperEmerald
+  val statusText =
+    if (hasSavedKey) stringResource(R.string.ipqs_api_key_status_configured)
+    else stringResource(R.string.ipqs_api_key_status_optional)
+
+  Surface(
+    shape = RoundedCornerShape(16.dp),
+    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+    border = BorderStroke(1.dp, statusColor.copy(alpha = 0.35f)),
+    modifier = Modifier.fillMaxWidth().testTag("ipqs_api_key_section"),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(12.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Filled.Shield,
+          contentDescription = null,
+          tint = statusColor,
+          modifier = Modifier.size(18.dp),
+        )
+        Text(
+          text = stringResource(R.string.ipqs_api_key_title),
+          style = MaterialTheme.typography.titleSmall,
+          fontWeight = FontWeight.SemiBold,
+        )
+      }
+
+      FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+      ) {
+        Surface(
+          shape = RoundedCornerShape(8.dp),
+          color = statusColor.copy(alpha = 0.14f),
+          modifier = Modifier.testTag("ipqs_api_key_status_badge"),
+        ) {
+          Text(
+            text = statusText,
+            style = MaterialTheme.typography.labelSmall,
+            color = statusColor,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+          )
+        }
+        Surface(
+          shape = RoundedCornerShape(8.dp),
+          color = HyperBlue.copy(alpha = 0.12f),
+          modifier = Modifier.testTag("ipqs_cache_count_badge"),
+        ) {
+          Text(
+            text = stringResource(R.string.ipqs_cache_30d_badge, cachedCount),
+            style = MaterialTheme.typography.labelSmall,
+            color = HyperBlue,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+          )
+        }
+      }
+
+      OutlinedTextField(
+        value = draftApiKey,
+        onValueChange = onDraftChange,
+        label = { Text(stringResource(R.string.ipqs_api_key_hint)) },
+        singleLine = true,
+        visualTransformation =
+          if (showPlain) VisualTransformation.None else PasswordVisualTransformation(),
+        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = JetBrainsMono),
+        trailingIcon = {
+          IconButton(
+            onClick = onTogglePlain,
+            modifier = Modifier.testTag("ipqs_api_key_toggle_visibility"),
+          ) {
+            Icon(
+              imageVector = if (showPlain) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+              contentDescription = stringResource(R.string.cd_toggle_api_key_visibility),
+            )
+          }
+        },
+        modifier = Modifier.fillMaxWidth().testTag("ipqs_api_key_input"),
+      )
+
+      val context = LocalContext.current
+      val ipqsUrl = stringResource(R.string.ipqs_api_key_signup_url)
+      var guideExpanded by remember { mutableStateOf(false) }
+
+      Text(
+        text = stringResource(R.string.ipqs_api_key_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+
+      Surface(
+        onClick = { guideExpanded = !guideExpanded },
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier =
+          Modifier.fillMaxWidth()
+            .minimumInteractiveComponentSize()
+            .testTag("ipqs_api_key_guide_toggle"),
+      ) {
+        Column(
+          modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Icon(
+              imageVector = Icons.AutoMirrored.Filled.HelpOutline,
+              contentDescription = null,
+              tint = HyperBlue,
+              modifier = Modifier.size(18.dp),
+            )
+            Text(
+              text = stringResource(R.string.ipqs_api_key_guide_title),
+              style = MaterialTheme.typography.labelLarge,
+              fontWeight = FontWeight.SemiBold,
+              color = MaterialTheme.colorScheme.onSurface,
+              modifier = Modifier.weight(1f),
+            )
+            Icon(
+              imageVector = if (guideExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+              contentDescription = stringResource(R.string.ipqs_api_key_guide_title),
+              tint = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.size(20.dp),
+            )
+          }
+
+          AnimatedVisibility(visible = guideExpanded) {
+            Column(
+              modifier = Modifier.fillMaxWidth().padding(top = 2.dp).testTag("ipqs_api_key_guide_steps"),
+              verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+              HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+              Text(
+                text = stringResource(R.string.ipqs_api_key_guide_step_1),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              Text(
+                text = stringResource(R.string.ipqs_api_key_guide_step_2),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              Text(
+                text = stringResource(R.string.ipqs_api_key_guide_step_3),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+          }
+        }
+      }
+
+      FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        Button(
+          onClick = onSave,
+          enabled = isDirty,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier.testTag("ipqs_api_key_save_button"),
+        ) {
+          Text(stringResource(R.string.action_save))
+        }
+        FilledTonalButton(
+          onClick = { openExternalUrl(context, ipqsUrl) },
+          shape = RoundedCornerShape(12.dp),
+          contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+          modifier = Modifier.testTag("ipqs_api_key_get_free_button"),
+        ) {
+          Icon(
+            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+          )
+          Spacer(Modifier.width(6.dp))
+          Text(stringResource(R.string.ipqs_api_key_get_free_btn))
+        }
+        if (hasSavedKey || draftApiKey.isNotBlank()) {
+          OutlinedButton(
+            onClick = onClear,
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.testTag("ipqs_api_key_clear_button"),
+          ) {
+            Text(stringResource(R.string.privacy_gemini_api_key_clear_btn))
+          }
+        }
+        if (cachedCount > 0) {
+          OutlinedButton(
+            onClick = onClearCache,
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.testTag("ipqs_clear_cache_button"),
+          ) {
+            Text(stringResource(R.string.ipqs_clear_cache_btn))
           }
         }
       }

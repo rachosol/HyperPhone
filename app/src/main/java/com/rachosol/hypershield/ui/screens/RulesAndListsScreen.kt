@@ -1,5 +1,9 @@
 package com.rachosol.hypershield.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +31,7 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.DoNotDisturbOn
 import androidx.compose.material.icons.filled.GppBad
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.SmsFailed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -48,12 +53,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.rachosol.hypershield.R
 import com.rachosol.hypershield.data.local.ReputationStatus
 import com.rachosol.hypershield.data.local.RuleAction
@@ -82,10 +89,23 @@ fun RulesAndListsScreen(
   onToggleRule: (SmartBlockRuleEntity) -> Unit,
   onDeleteRule: (Long) -> Unit,
 ) {
+  val context = LocalContext.current
   var showAddRuleDialog by remember { mutableStateOf(false) }
   var showAddReputationDialog by remember { mutableStateOf(false) }
   var pendingDeleteRule by remember { mutableStateOf<SmartBlockRuleEntity?>(null) }
   var pendingDeleteReputation by remember { mutableStateOf<SpamReputationEntity?>(null) }
+
+  var hasSmsPermission by remember {
+    mutableStateOf(
+      ContextCompat.checkSelfPermission(context, Manifest.permission.RECEIVE_SMS) ==
+        PackageManager.PERMISSION_GRANTED
+    )
+  }
+  val smsPermissionLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+      hasSmsPermission = granted
+      onUpdatePrivacy { it.copy(smsSmishingShieldEnabled = granted) }
+    }
 
   val preset902Label = stringResource(R.string.privacy_preset_902_label)
   val preset803Label = stringResource(R.string.privacy_preset_803_label)
@@ -162,6 +182,61 @@ fun RulesAndListsScreen(
               onUpdatePrivacy { it.copy(blockSuspiciousCalls = enabled) }
             },
           )
+        }
+      }
+
+      // Optional Anti-Smishing SMS Shield
+      item {
+        HyperCard(modifier = Modifier.testTag("sms_smishing_shield_card")) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Icon(Icons.Filled.SmsFailed, contentDescription = null, tint = HyperBlue)
+            Text(
+              text = stringResource(R.string.rules_sms_smishing_section),
+              style = MaterialTheme.typography.titleMedium,
+            )
+          }
+          SettingToggleRow(
+            title = stringResource(R.string.rules_sms_smishing_title),
+            subtitle = stringResource(R.string.rules_sms_smishing_desc),
+            checked = privacySettings.smsSmishingShieldEnabled,
+            testTag = "toggle_sms_smishing_shield",
+            onCheckedChange = { enabled ->
+              if (!enabled) {
+                onUpdatePrivacy { it.copy(smsSmishingShieldEnabled = false) }
+              } else {
+                val granted =
+                  ContextCompat.checkSelfPermission(context, Manifest.permission.RECEIVE_SMS) ==
+                    PackageManager.PERMISSION_GRANTED
+                hasSmsPermission = granted
+                if (granted) {
+                  onUpdatePrivacy { it.copy(smsSmishingShieldEnabled = true) }
+                } else {
+                  smsPermissionLauncher.launch(Manifest.permission.RECEIVE_SMS)
+                }
+              }
+            },
+          )
+          Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = HyperBlue.copy(alpha = 0.08f),
+            border = BorderStroke(1.dp, HyperBlue.copy(alpha = 0.24f)),
+            modifier = Modifier.fillMaxWidth(),
+          ) {
+            Text(
+              text =
+                if (privacySettings.smsSmishingShieldEnabled && !hasSmsPermission) {
+                  stringResource(R.string.rules_sms_smishing_perm_missing)
+                } else {
+                  stringResource(R.string.rules_sms_smishing_note)
+                },
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            )
+          }
         }
       }
 

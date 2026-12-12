@@ -28,6 +28,8 @@ data class PrivacySettings(
   val quietHoursEndHour: Int = 7,
   val allowContactsInQuietHours: Boolean = true,
   val geminiApiKey: String = "",
+  val ipqsApiKey: String = "",
+  val smsSmishingShieldEnabled: Boolean = false,
 )
 
 class PrivacyPreferences(private val context: Context) {
@@ -45,6 +47,8 @@ class PrivacyPreferences(private val context: Context) {
     val QUIET_END = intPreferencesKey("quiet_hours_end")
     val ALLOW_CONTACTS_QUIET = booleanPreferencesKey("allow_contacts_in_quiet")
     val GEMINI_API_KEY = stringPreferencesKey("gemini_api_key")
+    val IPQS_API_KEY = stringPreferencesKey("ipqs_api_key")
+    val SMS_SMISHING_SHIELD_ENABLED = booleanPreferencesKey("sms_smishing_shield_enabled")
   }
 
   val settingsFlow: Flow<PrivacySettings> =
@@ -62,6 +66,8 @@ class PrivacyPreferences(private val context: Context) {
         quietHoursEndHour = prefs[Keys.QUIET_END] ?: 7,
         allowContactsInQuietHours = prefs[Keys.ALLOW_CONTACTS_QUIET] ?: true,
         geminiApiKey = prefs[Keys.GEMINI_API_KEY] ?: "",
+        ipqsApiKey = prefs[Keys.IPQS_API_KEY] ?: "",
+        smsSmishingShieldEnabled = prefs[Keys.SMS_SMISHING_SHIELD_ENABLED] ?: false,
       )
     }
 
@@ -83,6 +89,8 @@ class PrivacyPreferences(private val context: Context) {
           quietHoursEndHour = prefs[Keys.QUIET_END] ?: 7,
           allowContactsInQuietHours = prefs[Keys.ALLOW_CONTACTS_QUIET] ?: true,
           geminiApiKey = prefs[Keys.GEMINI_API_KEY] ?: "",
+          ipqsApiKey = prefs[Keys.IPQS_API_KEY] ?: "",
+          smsSmishingShieldEnabled = prefs[Keys.SMS_SMISHING_SHIELD_ENABLED] ?: false,
         )
       val next = transform(current)
       prefs[Keys.AI_SCREENING_ENABLED] = next.aiScreeningEnabled
@@ -97,6 +105,8 @@ class PrivacyPreferences(private val context: Context) {
       prefs[Keys.QUIET_END] = next.quietHoursEndHour
       prefs[Keys.ALLOW_CONTACTS_QUIET] = next.allowContactsInQuietHours
       prefs[Keys.GEMINI_API_KEY] = next.geminiApiKey.trim()
+      prefs[Keys.IPQS_API_KEY] = next.ipqsApiKey.trim()
+      prefs[Keys.SMS_SMISHING_SHIELD_ENABLED] = next.smsSmishingShieldEnabled
     }
   }
 }

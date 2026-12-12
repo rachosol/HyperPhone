@@ -30,23 +30,20 @@
 
 ## 核心特性
 
-- **过滤主页：** 实时展示 `ROLE_CALL_SCREENING` 防护状态与拦截/可疑/放行计数；按号码分组的历史记录（按 `MAX(timestamp) DESC` 排序）及完整时间轴；内置来电模拟器。去电 (`DIRECTION_OUTGOING`) 始终跳过检测。
-- **规则与列表：** 黑名单/白名单一键管理、智能拦截开关（隐藏号码、国际来电、陌生来电、STIR/SHAKEN 校验失败）、静音时段与自定义前缀规则。
-- **设置与 HyperOS 优化：** 一键申请 `ROLE_CALL_SCREENING` 角色、纯离线 / Gemini AI 切换、小米 HyperOS 自启动与省电策略快捷入口。
+- **过滤主页：** 实时展示 `ROLE_CALL_SCREENING` 状态与计数；按号码分组的历史记录（`MAX(timestamp) DESC`），支持 **短信预警** 筛选、来电实时悬浮预警条（Overlay）与内置来电模拟器。去电 (`DIRECTION_OUTGOING`) 始终跳过。
+- **规则与列表：** 黑白名单、智能拦截（隐藏号码、国际/Wangiri 字冠、STIR/SHAKEN 校验失败、可选拦截可疑来电）、**防钓鱼短信护盾 (Anti-Smishing)**（本地零消耗预筛 + 后台 Gemini 研判）、静音时段与自定义前缀规则。
+- **设置与 HyperOS 优化：** 一键申请 `ROLE_CALL_SCREENING` 角色、可选免费密钥（Gemini + IPQualityScore 与 30 天本地缓存）及小米 HyperOS 自启动、省电策略和悬浮窗快捷入口。
 
 ---
 
-## 🤖 可选 AI 智能分析（免费 Gemini API 密钥）
+## 🤖 可选 $0/月云端增强（免费 Gemini & IPQualityScore 密钥 + 30 天本地缓存）
 
-默认情况下，**HyperShield** 通过本地智能规则引擎 **100% 离线且免费**运行（支持自定义前缀、黑白名单、STIR/SHAKEN 校验与商业关键词识别）。
+默认情况下，**HyperShield** 通过本地智能规则引擎 **100% 离线且免费**运行（自定义前缀、黑白名单、Wangiri 字冠、STIR/SHAKEN 与运营商 CNAP 标签）。
 
-如需可选启用 Gemini AI 上下文分析，仅需 3 步即可配置您自己的免费密钥：
+您可在 **设置** 中按需配置两把 **100% 免费（无需信用卡）**的个人 API 密钥——均**仅保存在本机**：
 
-1. 打开 [Google AI Studio](https://aistudio.google.com/app/apikey) 并使用您的 Google 账号登录。
-2. 点击 **「Create API key」** 按钮，在新项目或现有项目中生成密钥。
-3. 复制生成的密钥（`AIzaSy...`），粘贴到 HyperShield 的 **设置 → Gemini API 密钥** 中。
-
-> **100% 免费且隐私安全：** 只要不开启结算（*Set up billing*），即可零费用、免信用卡在免费额度内使用。您的 API 密钥**仅保存在设备本地**，绝不上传或共享。
+1. **免费 Gemini API 密钥 (`gemini-3.5-flash-lite`) — 来电分析与防钓鱼短信护盾：** 打开 [Google AI Studio](https://aistudio.google.com/app/apikey)，点击 **「Create API key」** 并将密钥（`AIzaSy...`）粘贴到 **设置 → Gemini API 密钥**。不开启结算（*Set up billing*）即完全免费、免信用卡。
+2. **免费 IPQualityScore API 密钥（每月 1,000 次免费）+ 30 天本地 Room 缓存：** 前往 [IPQualityScore](https://www.ipqualityscore.com/create-account) 免费注册（免信用卡），复制 *Phone Number Validation API* 密钥并粘贴到 **设置 → IPQualityScore API 密钥**。联系人、黑白名单、CNAP 标签、Wangiri 前缀及 **30 天内已缓存号码** 均消耗 **0 次 API**；仅未知未缓存号码以严格 **1.2 秒超时** 查询并缓存结果 30 天。
 
 ---
 
@@ -56,10 +53,12 @@
 | :--- | :--- | :---: |
 | `BIND_SCREENING_SERVICE` (`ROLE_CALL_SCREENING`) | 允许 Android 将来电静默评估委托给 HyperShield。 | 必需 |
 | `READ_CONTACTS` | 严格**只读**查询 (`ContactsContract.PhoneLookup`)，用于识别已保存联系人并放行，绝不写入或导出。 | 推荐 |
-| `POST_NOTIFICATIONS` | 在拦截或发现可疑来电时显示轻量化通知。 | 可选 |
-| `INTERNET` | 仅在主动开启可选 Gemini AI 识别时使用，离线模式下零网络访问。 | 可选 |
+| `POST_NOTIFICATIONS` | 在拦截可疑来电或检测到钓鱼短信时显示通知。 | 可选 |
+| `SYSTEM_ALERT_WINDOW` | 在来电界面（含锁屏）顶部显示实时悬浮风险提示。 | 可选 |
+| `RECEIVE_SMS` | 仅当您在「规则」中主动开启 **防钓鱼短信护盾** 时申请。不读取历史短信（未声明 `READ_SMS`）。 | 可选 |
+| `INTERNET` | 仅在配置可选 Gemini 或 IPQualityScore 密钥时使用，离线模式下零网络访问。 | 可选 |
 
-> **绝不申请：** 不申请 `CALL_PHONE`、`WRITE_CONTACTS`、`RECORD_AUDIO`、`READ_CALL_LOG` 或无障碍权限。
+> **绝不申请：** 不申请 `CALL_PHONE`、`WRITE_CONTACTS`、`RECORD_AUDIO`、`READ_CALL_LOG`、`READ_SMS` 或无障碍权限。
 
 ---
 
@@ -69,9 +68,9 @@
 app/src/main/java/com/rachosol/hypershield/
 ├── HyperShieldApp.kt
 ├── MainActivity.kt
-├── ai/ (AppCheckConfig, GeminiCallRiskClassifier)
-├── data/ (Room DB, DataStore preferences, repository)
-├── service/ (HyperCallScreeningService)
+├── ai/ (GeminiCallRiskClassifier, SmsSmishingAnalyzer)
+├── data/ (Room DB v2 + PhoneReputationCache, IpQualityScoreClient, DataStore, repository)
+├── service/ (HyperCallScreeningService, CallerAlertOverlayService, SmsSmishingReceiver)
 └── ui/ (HyperShieldViewModel, components, screens, theme)
 ```
 

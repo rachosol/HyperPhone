@@ -31,7 +31,7 @@
     <string name="unknown_label">未知号码</string>
 
     <string name="recents_title">电话</string>
-    <string name="recents_shield_active">HyperShield 已开启 • 智能过滤与骚扰拦截</string>
+    <string name="recents_shield_active">HyperShield 已开启 • 智能防骚扰过滤</string>
     <string name="recents_shield_paused">HyperShield 未开启 • 过滤已关闭</string>
     <string name="recents_clear_logs">清空记录</string>
     <string name="recents_open_dialpad">打开拨号盘</string>
@@ -623,4 +623,39 @@
     <string name="sim_cnap_placeholder">例如：广告推销、疑似诈骗来电</string>
     <string name="sim_preset_cnap_ad">广告标签 (CNAP)</string>
     <string name="sim_preset_cnap_fraud">诈骗预警 (CNAP)</string>
+
+    <!-- IPQualityScore（免费版）、30天本地缓存、Wangiri 与防钓鱼短信护盾 -->
+    <string name="verdict_wangiri_intl">高风险国际响一声号码前缀 (Wangiri)</string>
+    <string name="verdict_ipqs_high_voip">IPQualityScore 高诈骗风险 + VoIP（评分 %1$d/100）</string>
+    <string name="verdict_ipqs_high">IPQualityScore 高诈骗风险（评分 %1$d/100）</string>
+    <string name="verdict_ipqs_voip">IPQualityScore 可疑 VoIP 虚拟号（评分 %1$d/100）</string>
+    <string name="verdict_ipqs_caution">IPQualityScore 可疑来电（评分 %1$d/100）</string>
+    <string name="verdict_ipqs_safe">IPQualityScore 信誉正常（评分 %1$d/100）</string>
+    <string name="sim_stage_cache_30d">30 天本地信誉缓存</string>
+    <string name="sim_stage_ipqs">IPQualityScore 查询（最长 1.2 秒）</string>
+    <string name="sim_detail_ipqs_timeout">IPQualityScore 不可用或超时（1.2 秒）— 安全放行继续</string>
+    <string name="sim_detail_ipqs_no_key">未配置 IPQualityScore 密钥 — 已跳过（0 API 消耗）</string>
+    <string name="sms_smishing_local_reason">检测到可疑链接与诈骗诱饵（%1$s）</string>
+    <string name="sms_smishing_default_reason">检测到疑似钓鱼或仿冒诈骗短信</string>
+    <string name="notif_sms_smishing_title">⚠️ 疑似诈骗短信 (Smishing)</string>
+    <string name="filtered_tab_sms_alerts">短信预警</string>
+    <string name="sms_smishing_badge">诈骗短信</string>
+    <string name="msg_cache_cleared">已清除 30 天本地信誉缓存</string>
+    <string name="rules_sms_smishing_section">防钓鱼短信护盾 (Anti-Smishing)</string>
+    <string name="rules_sms_smishing_title">识别诈骗短信 (Smishing)</string>
+    <string name="rules_sms_smishing_desc">在本地预筛含可疑链接或快递/银行诱饵的陌生短信，并可选用免费 Gemini 密钥在后台研判</string>
+    <string name="rules_sms_smishing_note">通讯录联系人和白名单始终跳过。普通短信消耗 0 次 AI 额度。</string>
+    <string name="rules_sms_smishing_perm_missing">请授予接收短信权限以启用防钓鱼短信预警。</string>
+    <string name="ipqs_api_key_title">IPQualityScore API 密钥（可选 - 每月 1,000 次免费）</string>
+    <string name="ipqs_api_key_status_configured">IPQS 密钥已本地保存 • 30 天缓存生效中</string>
+    <string name="ipqs_api_key_status_optional" formatted="false">可选 • 100% 免费层级（1,000 次/月）</string>
+    <string name="ipqs_cache_30d_badge">30 天缓存：%1$d 个号码</string>
+    <string name="ipqs_api_key_hint">粘贴您的免费 IPQualityScore API 密钥</string>
+    <string name="ipqs_api_key_note" formatted="false">100% 可选且免费（无需信用卡），仅保存在本机。联系人、黑白名单及 30 天内缓存号码均消耗 0 次额度。</string>
+    <string name="ipqs_api_key_guide_title">如何获取免费 IPQualityScore 密钥？（3 步）</string>
+    <string name="ipqs_api_key_guide_step_1">1. 打开 ipqualityscore.com/create-account 注册免费账号（无需信用卡）。</string>
+    <string name="ipqs_api_key_guide_step_2">2. 在 IPQualityScore 控制台复制您的专属 API Key（Phone Number Validation API）。</string>
+    <string name="ipqs_api_key_guide_step_3">3. 粘贴到上方并点击保存。每次查询自动在本地缓存 30 天，避免重复消耗免费额度。</string>
+    <string name="ipqs_api_key_get_free_btn">免费获取 IPQS 密钥</string>
+    <string name="ipqs_clear_cache_btn">清除 30 天缓存</string>
 </resources>

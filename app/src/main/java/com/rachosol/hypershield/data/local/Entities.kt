@@ -75,3 +75,17 @@ data class SmartBlockRuleEntity(
   val hitCount: Int = 0,
   val createdAt: Long = System.currentTimeMillis(),
 )
+
+@Entity(tableName = "phone_reputation_cache")
+data class PhoneReputationCacheEntity(
+  @PrimaryKey val normalizedE164: String,
+  val phoneNumber: String,
+  val fraudScore: Int,
+  val isVoip: Boolean,
+  val carrier: String? = null,
+  val riskLevel: RiskLevel,
+  val reason: String,
+  val cachedAt: Long,
+  val expiresAt: Long,
+)
+

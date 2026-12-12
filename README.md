@@ -36,51 +36,60 @@
 ## Key Features
 
 ### 1. Filtering Dashboard (Main Tab)
-- **Live Protection Status & KPIs:** Instant visibility into active `ROLE_CALL_SCREENING` status alongside Blocked, Suspicious, and Allowed counters.
-- **Grouped Call History:** Incoming screened numbers are grouped by phone number and ordered by most recent attempt (`MAX(timestamp) DESC`), showing an attempt-count badge and a full chronological detail sheet per number.
-- **Interactive Call Simulator:** Test any phone number, CNAP label, or STIR/SHAKEN verification status directly in-app. Displays the verdict, triggered rule, and AI/local reasoning inline and persists the result to the Filtering history.
+- **Live Protection Status & KPIs:** Instant visibility into active `ROLE_CALL_SCREENING` status alongside Blocked, Suspicious, Allowed, and **SMS Alerts** filters.
+- **Grouped Call & SMS History:** Incoming screened numbers and detected smishing SMS alerts are grouped cleanly and ordered by most recent event (`MAX(timestamp) DESC`), showing an attempt-count badge and a full chronological detail sheet.
+- **Live Floating Call Alert (Overlay):** Optional non-intrusive floating pill over incoming calls (even on lock screen) warning immediately on Medium/High Risk calls.
+- **Interactive Call Simulator:** Test any phone number, CNAP carrier label, or STIR/SHAKEN status directly in-app through the exact real pipeline (including 30-day cache, IPQualityScore, and Gemini AI).
 - **Outgoing Calls Ignored:** `DIRECTION_OUTGOING` calls are always excluded from screening.
 
 ### 2. Rules & Lists
 - **Blacklist & Whitelist:** Block repeat spammers or permanently trust important numbers with one tap.
-- **Smart Blocking Toggles:** Block hidden/private numbers, international numbers, unknown callers (not in your contacts), and STIR/SHAKEN failed spoofing attempts.
-- **Quiet Hours:** Silence unknown callers automatically during configurable sleep/focus schedules.
-- **Custom Prefix Rules:** Create wildcard rules (e.g., `+34 902*`, `800*`) with Allow, Warn, or Block actions.
+- **Smart Blocking Toggles:** Block hidden/private numbers, international/Wangiri prefixes, STIR/SHAKEN spoofing failures, and optionally Medium Risk suspicious calls.
+- **Anti-Smishing SMS Shield (Opt-in):** Lightweight background SMS receiver that ignores saved contacts/whitelist and runs an instant local pre-filter (URLs, shorteners, bank/parcel/government lures). Only suspicious messages are optionally sent to `gemini-3.5-flash-lite` in the background, posting a high-priority warning and logging under **SMS Alerts**.
+- **Quiet Hours & Custom Prefix Rules:** Silence unknown callers during sleep schedules and create wildcard prefix rules (`+34 902*`, `800*`).
 
 ### 3. Settings & HyperOS Optimization
 - **One-Tap `ROLE_CALL_SCREENING` Activation:** Request Android's native Caller ID & Spam role cleanly.
-- **Optional Gemini AI & Offline Mode:** Toggle AI screening or run completely offline with zero network calls.
-- **Xiaomi HyperOS Quick Guide:** Direct shortcuts to Autostart and Battery Saver exclusions so HyperOS keeps `CallScreeningService` responsive in the background.
+- **Optional Free APIs ($0/month) + 30-Day Local Cache:** Configure your own free Gemini API key (`gemini-3.5-flash-lite`) and/or free IPQualityScore API key (1,000 lookups/month) with a 30-day Room cache so known contacts, lists, and cached numbers consume **0 API calls**.
+- **Xiaomi HyperOS Quick Guide:** Direct shortcuts to Autostart, Unrestricted Battery, and Display Over Other Apps permissions.
 - **10 Languages Supported:** English, Spanish, Portuguese, French, German, Italian, Simplified Chinese, Japanese, Korean, and Russian.
 
 ---
 
-## 🤖 Optional AI Analysis (Free Gemini API Key)
+## 🤖 Optional $0/Month Cloud Boosts (Free Gemini & IPQualityScore Keys + 30-Day Cache)
 
-By default, **HyperShield** works **100% offline and free** using its local intelligent rule engine (custom prefixes, Blacklist/Whitelist, hidden/international blocking, STIR/SHAKEN verification, and commercial CNAP keywords).
+By default, **HyperShield** works **100% offline and free** using its local intelligent rule engine (custom prefixes, Blacklist/Whitelist, hidden/international/Wangiri blocking, STIR/SHAKEN verification, and carrier CNAP labels).
 
-If you want to optionally enhance contextual spam detection with Gemini AI, you can configure your own free personal key in 3 quick steps:
+You can optionally add two **100% free (no credit card required)** personal API keys in **Settings** — both are stored **strictly locally on your device**:
 
+### 1. Free Gemini API Key (`gemini-3.5-flash-lite`) — Contextual Call & Anti-Smishing SMS Analysis
 1. Open [Google AI Studio](https://aistudio.google.com/app/apikey) and sign in with your Google account.
 2. Click **"Create API key"** and create it in a new or existing project.
 3. Copy the generated key (`AIzaSy...`) and paste it in **Settings → Gemini API Key** inside HyperShield.
+4. **100% Free:** As long as you do not enable billing (*Set up billing*), Google AI Studio works on the free tier with no credit card. Powers both optional call screening (1.5s timeout) and the **Anti-Smishing SMS Shield**.
 
-> **100% Free & Private:** As long as you do not enable billing (*Set up billing*), Google AI Studio works on the free tier with no credit card required. Your API key is stored **strictly locally on your device** and is never shared with any third party.
+### 2. Free IPQualityScore API Key (1,000 free lookups/month) + 30-Day Local Room Cache
+1. Open [IPQualityScore](https://www.ipqualityscore.com/create-account) and create a free account (no credit card required).
+2. Copy your private API Key from the IPQualityScore dashboard (*Phone Number Validation API*).
+3. Paste it in **Settings → IPQualityScore API Key**.
+4. **Zero-Waste Cascade & 30-Day Cache:** Contacts, Whitelist, Blacklist, CNAP labels, Wangiri prefixes, and numbers already evaluated within the last **30 days** are decided locally with **0 API calls**. Only unknown uncached numbers query IPQualityScore with a strict **1.2-second timeout** (caching clean and fraudulent/VoIP results locally for 30 days).
 
 ---
 
 ## Minimal & Transparent Permissions
 
-HyperShield requests only the bare minimum permissions required for silent call screening:
+HyperShield requests only the bare minimum permissions required for silent call screening and optional shields:
 
 | Permission | Purpose | Required? |
 | :--- | :--- | :---: |
 | `BIND_SCREENING_SERVICE` (`ROLE_CALL_SCREENING`) | Allows Android to delegate incoming call evaluation to HyperShield silently. | Yes |
 | `READ_CONTACTS` | Strictly **read-only** lookup via `ContactsContract.PhoneLookup` so saved contacts are recognized as safe. Never writes or exports contacts. | Recommended |
-| `POST_NOTIFICATIONS` | Displays non-intrusive alerts when a suspicious or blocked call is intercepted. | Optional |
-| `INTERNET` | Used solely when optional Gemini AI screening is enabled. Not used in offline mode. | Optional |
+| `POST_NOTIFICATIONS` | Displays non-intrusive alerts when a suspicious call or smishing SMS is detected. | Optional |
+| `SYSTEM_ALERT_WINDOW` | Displays the live floating warning pill over incoming calls (including lock screen). | Optional |
+| `RECEIVE_SMS` | Requested at runtime **only** if you enable the opt-in **Anti-Smishing SMS Shield** in Rules. Never reads past SMS history (`READ_SMS` is not declared). | Optional |
+| `INTERNET` | Used solely when optional Gemini AI or IPQualityScore keys are configured. Not used in offline mode. | Optional |
 
-> **What HyperShield NEVER requests:** No `CALL_PHONE`, no `WRITE_CONTACTS`, no `RECORD_AUDIO`, no `READ_CALL_LOG`, no Accessibility Service, and no foreground call-recording services.
+> **What HyperShield NEVER requests:** No `CALL_PHONE`, no `WRITE_CONTACTS`, no `RECORD_AUDIO`, no `READ_CALL_LOG`, no `READ_SMS`, no Accessibility Service, and no foreground call-recording services.
 
 ---
 
@@ -88,19 +97,22 @@ HyperShield requests only the bare minimum permissions required for silent call 
 
 ```text
 app/src/main/java/com/rachosol/hypershield/
-├── HyperShieldApp.kt                 # Notification channel setup & app initialization
+├── HyperShieldApp.kt                 # Notification channels, DB & client initialization
 ├── MainActivity.kt                   # Adaptive 3-tab NavigationBar / NavigationRail host
 ├── ai/
-│   ├── AppCheckConfig.kt             # Firebase App Check integration
-│   └── GeminiCallRiskClassifier.kt   # Optional Gemini AI (1.5s timeout + offline fallback)
+│   ├── GeminiCallRiskClassifier.kt   # Optional Gemini AI (gemini-3.5-flash-lite, 1.5s timeout)
+│   └── SmsSmishingAnalyzer.kt        # Local zero-cost SMS pre-filter + background Gemini JSON analyzer
 ├── data/
-│   ├── local/                        # Room DB (CallLogEntity, SmartBlockRuleEntity, SpamReputationEntity)
-│   ├── preferences/                  # DataStore PrivacyPreferences
-│   └── repository/                   # HyperShieldRepository & 8-step screening pipeline
+│   ├── local/                        # Room DB v2 (CallLog, SmartBlockRule, SpamReputation, PhoneReputationCache)
+│   ├── network/                      # IpQualityScoreClient (1.2s strict timeout, E.164 normalization)
+│   ├── preferences/                  # DataStore PrivacyPreferences (local-only API keys & toggles)
+│   └── repository/                   # HyperShieldRepository & zero-waste screening cascade
 ├── service/
-│   └── HyperCallScreeningService.kt  # Official Android CallScreeningService
+│   ├── HyperCallScreeningService.kt  # Official Android CallScreeningService
+│   ├── CallerAlertOverlayService.kt  # Floating live alert pill over incoming calls
+│   └── SmsSmishingReceiver.kt        # Opt-in Anti-Smishing SMS BroadcastReceiver
 └── ui/
-    ├── HyperShieldViewModel.kt       # Unidirectional state & simulator execution
+    ├── HyperShieldViewModel.kt       # Unidirectional state, SMS alerts filter & call simulator
     ├── components/                   # Reusable Material 3 cards & DeveloperCreditsFooterCard
     ├── screens/                      # FilteringScreen, RulesAndListsScreen, SettingsScreen
     └── theme/                        # Material 3 Color, Typography & HyperShieldTheme

@@ -120,6 +120,7 @@ class GeminiCallRiskClassifier(private val context: Context) {
     apiKey: String,
     prompt: String,
     perAttemptTimeoutMs: Int = SCREENING_AI_TIMEOUT_MS.toInt(),
+    systemInstructionText: String = DEFAULT_CALL_SYSTEM_INSTRUCTION,
   ): String {
     var lastError: GeminiApiHttpException? = null
     for (spec in SCREENING_MODEL_CANDIDATES) {
@@ -129,6 +130,7 @@ class GeminiCallRiskClassifier(private val context: Context) {
           prompt = prompt,
           modelSpec = spec,
           timeoutMs = perAttemptTimeoutMs,
+          systemInstructionText = systemInstructionText,
         )
       } catch (e: GeminiApiHttpException) {
         lastError = e
@@ -146,6 +148,7 @@ class GeminiCallRiskClassifier(private val context: Context) {
     prompt: String,
     modelSpec: GeminiModelSpec = SCREENING_MODEL_CANDIDATES.first(),
     timeoutMs: Int = SCREENING_AI_TIMEOUT_MS.toInt(),
+    systemInstructionText: String = DEFAULT_CALL_SYSTEM_INSTRUCTION,
   ): String {
     val endpoint = "$GEMINI_API_BASE_URL/${modelSpec.modelId}:generateContent"
     val connection = (URL(endpoint).openConnection() as HttpURLConnection)
@@ -157,7 +160,12 @@ class GeminiCallRiskClassifier(private val context: Context) {
       connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8")
       connection.setRequestProperty("x-goog-api-key", apiKey)
 
-      val payload = buildRestRequestBody(prompt = prompt, thinkingLevel = modelSpec.thinkingLevel)
+      val payload =
+        buildRestRequestBody(
+          prompt = prompt,
+          thinkingLevel = modelSpec.thinkingLevel,
+          systemInstructionText = systemInstructionText,
+        )
       OutputStreamWriter(connection.outputStream, StandardCharsets.UTF_8).use { writer ->
         writer.write(payload)
         writer.flush()
@@ -186,13 +194,12 @@ class GeminiCallRiskClassifier(private val context: Context) {
     }
   }
 
-  internal fun buildRestRequestBody(prompt: String, thinkingLevel: String = "minimal"): String {
-    val systemPart =
-      JSONObject()
-        .put(
-          "text",
-          "You are a mobile call-screening risk classifier. Evaluate ONLY the call metadata and return valid JSON with keys riskLevel (LOW, MEDIUM, or HIGH), category (short label), and reason (brief 1-sentence reason in the language matching the prompt locale).",
-        )
+  internal fun buildRestRequestBody(
+    prompt: String,
+    thinkingLevel: String = "minimal",
+    systemInstructionText: String = DEFAULT_CALL_SYSTEM_INSTRUCTION,
+  ): String {
+    val systemPart = JSONObject().put("text", systemInstructionText)
     val systemInstruction = JSONObject().put("parts", JSONArray().put(systemPart))
     val userContent =
       JSONObject()
@@ -294,6 +301,8 @@ class GeminiCallRiskClassifier(private val context: Context) {
     private const val DIAGNOSTIC_PER_ATTEMPT_TIMEOUT_MS = 2_500
     private const val GEMINI_API_BASE_URL =
       "https://generativelanguage.googleapis.com/v1beta/models"
+    internal const val DEFAULT_CALL_SYSTEM_INSTRUCTION =
+      "You are a mobile call-screening risk classifier. Evaluate ONLY the call metadata and return valid JSON with keys riskLevel (LOW, MEDIUM, or HIGH), category (short label), and reason (brief 1-sentence reason in the language matching the prompt locale)."
 
     internal val SCREENING_MODEL_CANDIDATES: List<GeminiModelSpec> =
       listOf(

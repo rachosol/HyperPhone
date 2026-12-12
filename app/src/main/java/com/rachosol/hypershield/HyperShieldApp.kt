@@ -8,7 +8,9 @@ import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
 import com.rachosol.hypershield.ai.GeminiCallRiskClassifier
+import com.rachosol.hypershield.ai.SmsSmishingAnalyzer
 import com.rachosol.hypershield.data.local.HyperDatabase
+import com.rachosol.hypershield.data.network.IpQualityScoreClient
 import com.rachosol.hypershield.data.preferences.PrivacyPreferences
 import com.rachosol.hypershield.data.repository.HyperShieldRepository
 import java.util.Locale
@@ -24,6 +26,8 @@ class HyperShieldApp : Application() {
   val database: HyperDatabase by lazy { HyperDatabase.getInstance(this) }
   val privacyPreferences: PrivacyPreferences by lazy { PrivacyPreferences(this) }
   val aiClassifier: GeminiCallRiskClassifier by lazy { GeminiCallRiskClassifier(this) }
+  val ipqsClient: IpQualityScoreClient by lazy { IpQualityScoreClient(this) }
+  val smsSmishingAnalyzer: SmsSmishingAnalyzer by lazy { SmsSmishingAnalyzer(this, aiClassifier) }
   val repository: HyperShieldRepository by lazy {
     HyperShieldRepository(
       context = this,
@@ -32,6 +36,8 @@ class HyperShieldApp : Application() {
       reputationDao = database.spamReputationDao(),
       privacyPreferences = privacyPreferences,
       aiClassifier = aiClassifier,
+      reputationCacheDao = database.phoneReputationCacheDao(),
+      ipqsClient = ipqsClient,
     )
   }
 

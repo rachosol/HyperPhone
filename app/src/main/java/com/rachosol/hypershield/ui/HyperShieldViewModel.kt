@@ -31,6 +31,7 @@ import kotlinx.coroutines.launch
 
 enum class FilteredHistoryTab {
   ALERTS,
+  SMS_ALERTS,
   BLOCKED,
   CAUTION,
   SAFE,
@@ -74,6 +75,13 @@ class HyperShieldViewModel(application: Application) : AndroidViewModel(applicat
       PrivacySettings(),
     )
 
+  val activeReputationCacheCount: StateFlow<Int> =
+    repository.activeReputationCacheCount.stateIn(
+      viewModelScope,
+      SharingStarted.WhileSubscribed(5000),
+      0,
+    )
+
   val suspiciousAlert: StateFlow<SuspiciousCallAlert?> = ScreeningEventBus.suspiciousAlert
 
   private val _historyTab = MutableStateFlow(FilteredHistoryTab.ALERTS)
@@ -111,6 +119,8 @@ class HyperShieldViewModel(application: Application) : AndroidViewModel(applicat
                 it.riskLevel == RiskLevel.HIGH ||
                 it.riskLevel == RiskLevel.CAUTION
             }
+          FilteredHistoryTab.SMS_ALERTS ->
+            logs.filter { it.classificationSource?.startsWith("SMS_SMISHING") == true }
           FilteredHistoryTab.BLOCKED ->
             logs.filter {
               it.direction == CallDirection.BLOCKED || it.riskLevel == RiskLevel.HIGH
@@ -212,6 +222,13 @@ class HyperShieldViewModel(application: Application) : AndroidViewModel(applicat
     viewModelScope.launch {
       repository.clearAllLogs()
       _statusMessage.value = app.getString(R.string.msg_logs_cleared)
+    }
+  }
+
+  fun clearReputationCache() {
+    viewModelScope.launch {
+      repository.clearReputationCache()
+      _statusMessage.value = app.getString(R.string.msg_cache_cleared)
     }
   }
 

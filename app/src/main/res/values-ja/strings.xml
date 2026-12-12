@@ -31,7 +31,7 @@
     <string name="unknown_label">不明</string>
 
     <string name="recents_title">電話</string>
-    <string name="recents_shield_active">HyperShield 有効 • スマートフィルター＆迷惑電話ブロック</string>
+    <string name="recents_shield_active">HyperShield 有効 • 迷惑電話フィルター</string>
     <string name="recents_shield_paused">HyperShield 無効 • フィルター停止中</string>
     <string name="recents_clear_logs">履歴を削除</string>
     <string name="recents_open_dialpad">ダイヤルを開く</string>
@@ -623,4 +623,39 @@
     <string name="sim_cnap_placeholder">例: 広告・営業電話、迷惑電話の疑い</string>
     <string name="sim_preset_cnap_ad">広告ラベル (CNAP)</string>
     <string name="sim_preset_cnap_fraud">詐欺警告 (CNAP)</string>
+
+    <!-- IPQualityScore（無料枠）、30日ローカルキャッシュ、ワンギリ＆スミッシング対策SMSシールド -->
+    <string name="verdict_wangiri_intl">高リスク国際ワンギリ番号プレフィックス</string>
+    <string name="verdict_ipqs_high_voip">IPQualityScore 高詐欺リスク + VoIP（スコア %1$d/100）</string>
+    <string name="verdict_ipqs_high">IPQualityScore 高詐欺リスク（スコア %1$d/100）</string>
+    <string name="verdict_ipqs_voip">IPQualityScore 不審な VoIP 回線（スコア %1$d/100）</string>
+    <string name="verdict_ipqs_caution">IPQualityScore 不審な発信元（スコア %1$d/100）</string>
+    <string name="verdict_ipqs_safe">IPQualityScore 安全な評価（スコア %1$d/100）</string>
+    <string name="sim_stage_cache_30d">30日間ローカル評価キャッシュ</string>
+    <string name="sim_stage_ipqs">IPQualityScore 照会（最大 1.2秒）</string>
+    <string name="sim_detail_ipqs_timeout">IPQualityScore が利用不可またはタイムアウト（1.2秒）— 安全に続行</string>
+    <string name="sim_detail_ipqs_no_key">IPQualityScore キー未設定 — スキップ（API消費 0）</string>
+    <string name="sms_smishing_local_reason">不審なリンクと詐欺誘引キーワードを検出（%1$s）</string>
+    <string name="sms_smishing_default_reason">フィッシングまたはなりすましSMSの疑いを検出</string>
+    <string name="notif_sms_smishing_title">⚠️ 詐欺SMSの疑い (Smishing)</string>
+    <string name="filtered_tab_sms_alerts">SMS警告</string>
+    <string name="sms_smishing_badge">SMS詐欺</string>
+    <string name="msg_cache_cleared">30日間ローカルキャッシュを消去しました</string>
+    <string name="rules_sms_smishing_section">スミッシング対策 SMSシールド</string>
+    <string name="rules_sms_smishing_title">詐欺SMSを検出 (Smishing)</string>
+    <string name="rules_sms_smishing_desc">不審なURLや宅配・銀行のなりすまし文言を含む不明SMSをローカルで事前フィルタし、無料のGeminiキーでバックグラウンド解析します</string>
+    <string name="rules_sms_smishing_note">連絡先とホワイトリストは常に除外されます。通常のSMSはAI枠を一切消費しません。</string>
+    <string name="rules_sms_smishing_perm_missing">スミッシング警告を有効にするにはSMS受信権限を許可してください。</string>
+    <string name="ipqs_api_key_title">IPQualityScore APIキー（任意・月1,000回無料）</string>
+    <string name="ipqs_api_key_status_configured">IPQSキーをローカル保存済み • 30日キャッシュ有効</string>
+    <string name="ipqs_api_key_status_optional" formatted="false">任意 • 100%無料プラン（月1,000回照会）</string>
+    <string name="ipqs_cache_30d_badge">30日キャッシュ: %1$d 件</string>
+    <string name="ipqs_api_key_hint">無料の IPQualityScore APIキーを貼り付け</string>
+    <string name="ipqs_api_key_note" formatted="false">100%任意かつ無料（クレジットカード不要）。端末内のみに保存されます。連絡先・リスト・30日以内のキャッシュ番号はAPI消費0回です。</string>
+    <string name="ipqs_api_key_guide_title">無料 IPQualityScore キーの取得方法（3ステップ）</string>
+    <string name="ipqs_api_key_guide_step_1">1. ipqualityscore.com/create-account を開き、クレジットカード不要で無料アカウントを作成します。</string>
+    <string name="ipqs_api_key_guide_step_2">2. IPQualityScore ダッシュボード（Phone Number Validation API）からAPIキーをコピーします。</string>
+    <string name="ipqs_api_key_guide_step_3">3. 上の欄に貼り付けて保存します。照会結果は30日間ローカルキャッシュされ、月1,000回の無料枠を節約します。</string>
+    <string name="ipqs_api_key_get_free_btn">無料 IPQS キーを取得</string>
+    <string name="ipqs_clear_cache_btn">30日キャッシュを消去</string>
 </resources>
