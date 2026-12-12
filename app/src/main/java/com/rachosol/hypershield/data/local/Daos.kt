@@ -28,6 +28,17 @@ interface CallLogDao {
     reason: String,
   )
 
+  @Query(
+    "UPDATE call_logs SET direction = :newDirection, riskLevel = :newRisk, screeningReason = :reason, blockReason = :reason, classificationSource = :source WHERE phoneNumber = :number AND direction != :newDirection"
+  )
+  suspend fun promoteSuspiciousLogsToBlocked(
+    number: String,
+    newDirection: CallDirection,
+    newRisk: RiskLevel,
+    reason: String,
+    source: String,
+  )
+
   @Insert(onConflict = OnConflictStrategy.REPLACE)
   suspend fun insertLog(log: CallLogEntity): Long
 

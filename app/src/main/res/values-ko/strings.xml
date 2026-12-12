@@ -632,7 +632,7 @@
     <string name="verdict_ipqs_caution">IPQualityScore 의심 발신자 (점수 %1$d/100)</string>
     <string name="verdict_ipqs_safe">IPQualityScore 안전한 평판 (점수 %1$d/100)</string>
     <string name="sim_stage_cache_30d">30일 로컬 평판 캐시</string>
-    <string name="sim_stage_ipqs">IPQualityScore 조회 (최대 1.2초)</string>
+    <string name="sim_stage_ipqs">IPQualityScore 조회 (2.5초 / 5초)</string>
     <string name="sim_detail_ipqs_timeout">IPQualityScore 응답 없음 또는 1.2초 초과 — 안전하게 계속 진행</string>
     <string name="sim_detail_ipqs_no_key">IPQualityScore 키 미설정 — 건너뜀 (API 호출 0회)</string>
     <string name="sms_smishing_local_reason">의심 링크 및 스미싱 유인 문구 감지 (%1$s)</string>
@@ -658,4 +658,20 @@
     <string name="ipqs_api_key_guide_step_3">3. 위에 붙여넣고 저장을 누르세요. 조회 결과는 30일간 로컬 캐시되어 월 1,000회 무료 한도를 아껴 씁니다.</string>
     <string name="ipqs_api_key_get_free_btn">무료 IPQS 키 받기</string>
     <string name="ipqs_clear_cache_btn">30일 캐시 비우기</string>
+
+    <!-- IPQualityScore 진단, 재평가 및 자동 차단 -->
+    <string name="sim_detail_ipqs_error">IPQualityScore: %1$s</string>
+    <string name="filtering_analyze_pending_btn">대기 중인 의심 통화 분석 (%1$d)</string>
+    <string name="filtering_analyzing_pending">의심 통화 분석 중…</string>
+    <string name="msg_reevaluate_summary">%1$d건 분석 • %2$d건 차단됨으로 이동</string>
+    <string name="msg_reevaluate_none">분석할 대기 중인 의심 통화가 없습니다</string>
+    <string name="ipqs_test_key_btn">IPQS 키 테스트</string>
+    <string name="ipqs_testing_key">테스트 중…</string>
+    <string name="ipqs_test_key_missing">먼저 IPQualityScore API 키를 입력하세요</string>
+    <string name="ipqs_test_success">IPQS 정상 • 점수 %1$d/100 • VoIP: %2$s • 30일 캐시</string>
+    <string name="ipqs_test_error">IPQS 오류: %1$s</string>
+    <string name="ipqs_voip_yes">예</string>
+    <string name="ipqs_voip_no">아니요</string>
+    <string name="rules_autoblock_ipqs_ai_title">IPQS / AI가 사기를 감지하면 자동 차단</string>
+    <string name="rules_autoblock_ipqs_ai_desc">사기 점수 &gt;= 85, 의심스러운 VoIP 또는 AI 고위험 감지 시 실시간으로 자동 거절합니다</string>
 </resources>

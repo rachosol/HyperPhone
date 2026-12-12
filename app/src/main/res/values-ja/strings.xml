@@ -632,7 +632,7 @@
     <string name="verdict_ipqs_caution">IPQualityScore 不審な発信元（スコア %1$d/100）</string>
     <string name="verdict_ipqs_safe">IPQualityScore 安全な評価（スコア %1$d/100）</string>
     <string name="sim_stage_cache_30d">30日間ローカル評価キャッシュ</string>
-    <string name="sim_stage_ipqs">IPQualityScore 照会（最大 1.2秒）</string>
+    <string name="sim_stage_ipqs">IPQualityScore 照会（2.5秒 / 5秒）</string>
     <string name="sim_detail_ipqs_timeout">IPQualityScore が利用不可またはタイムアウト（1.2秒）— 安全に続行</string>
     <string name="sim_detail_ipqs_no_key">IPQualityScore キー未設定 — スキップ（API消費 0）</string>
     <string name="sms_smishing_local_reason">不審なリンクと詐欺誘引キーワードを検出（%1$s）</string>
@@ -658,4 +658,20 @@
     <string name="ipqs_api_key_guide_step_3">3. 上の欄に貼り付けて保存します。照会結果は30日間ローカルキャッシュされ、月1,000回の無料枠を節約します。</string>
     <string name="ipqs_api_key_get_free_btn">無料 IPQS キーを取得</string>
     <string name="ipqs_clear_cache_btn">30日キャッシュを消去</string>
+
+    <!-- IPQualityScore 診断・再評価・自動ブロック -->
+    <string name="sim_detail_ipqs_error">IPQualityScore: %1$s</string>
+    <string name="filtering_analyze_pending_btn">未判定の要注意着信を分析（%1$d）</string>
+    <string name="filtering_analyzing_pending">要注意着信を分析中…</string>
+    <string name="msg_reevaluate_summary">%1$d件を分析 • %2$d件をブロック済みへ移動</string>
+    <string name="msg_reevaluate_none">分析待ちの要注意着信はありません</string>
+    <string name="ipqs_test_key_btn">IPQS キーをテスト</string>
+    <string name="ipqs_testing_key">テスト中…</string>
+    <string name="ipqs_test_key_missing">先に IPQualityScore API キーを入力してください</string>
+    <string name="ipqs_test_success">IPQS OK • スコア %1$d/100 • VoIP: %2$s • 30日保存</string>
+    <string name="ipqs_test_error">IPQS エラー: %1$s</string>
+    <string name="ipqs_voip_yes">はい</string>
+    <string name="ipqs_voip_no">いいえ</string>
+    <string name="rules_autoblock_ipqs_ai_title">IPQS / AI が詐欺を検出したら自動ブロック</string>
+    <string name="rules_autoblock_ipqs_ai_desc">詐欺スコア &gt;= 85、不審な VoIP、または AI 高リスク判定時にリアルタイムで自動拒否します</string>
 </resources>

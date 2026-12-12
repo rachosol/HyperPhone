@@ -632,7 +632,7 @@
     <string name="verdict_ipqs_caution">IPQualityScore 可疑来电（评分 %1$d/100）</string>
     <string name="verdict_ipqs_safe">IPQualityScore 信誉正常（评分 %1$d/100）</string>
     <string name="sim_stage_cache_30d">30 天本地信誉缓存</string>
-    <string name="sim_stage_ipqs">IPQualityScore 查询（最长 1.2 秒）</string>
+    <string name="sim_stage_ipqs">IPQualityScore 查询（2.5 秒 / 5 秒）</string>
     <string name="sim_detail_ipqs_timeout">IPQualityScore 不可用或超时（1.2 秒）— 安全放行继续</string>
     <string name="sim_detail_ipqs_no_key">未配置 IPQualityScore 密钥 — 已跳过（0 API 消耗）</string>
     <string name="sms_smishing_local_reason">检测到可疑链接与诈骗诱饵（%1$s）</string>
@@ -658,4 +658,20 @@
     <string name="ipqs_api_key_guide_step_3">3. 粘贴到上方并点击保存。每次查询自动在本地缓存 30 天，避免重复消耗免费额度。</string>
     <string name="ipqs_api_key_get_free_btn">免费获取 IPQS 密钥</string>
     <string name="ipqs_clear_cache_btn">清除 30 天缓存</string>
+
+    <!-- IPQualityScore 诊断、待处理复查与自动拦截 -->
+    <string name="sim_detail_ipqs_error">IPQualityScore：%1$s</string>
+    <string name="filtering_analyze_pending_btn">分析待处理可疑来电（%1$d）</string>
+    <string name="filtering_analyzing_pending">正在分析待处理可疑来电…</string>
+    <string name="msg_reevaluate_summary">已分析 %1$d 条 • 已移至已拦截 %2$d 条</string>
+    <string name="msg_reevaluate_none">没有待处理的可疑来电</string>
+    <string name="ipqs_test_key_btn">测试 IPQS 密钥</string>
+    <string name="ipqs_testing_key">测试中…</string>
+    <string name="ipqs_test_key_missing">请先输入 IPQualityScore API 密钥</string>
+    <string name="ipqs_test_success">IPQS 正常 • 风险分 %1$d/100 • VoIP：%2$s • 已缓存 30 天</string>
+    <string name="ipqs_test_error">IPQS 错误：%1$s</string>
+    <string name="ipqs_voip_yes">是</string>
+    <string name="ipqs_voip_no">否</string>
+    <string name="rules_autoblock_ipqs_ai_title">IPQS / AI 检测到诈骗时自动拦截</string>
+    <string name="rules_autoblock_ipqs_ai_desc">当欺诈分 &gt;= 85、可疑 VoIP 或 AI 判定高风险时，实时静默拒接来电</string>
 </resources>

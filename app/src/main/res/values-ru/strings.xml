@@ -690,7 +690,7 @@
     <string name="verdict_ipqs_caution">IPQualityScore подозрительный вызов (балл %1$d/100)</string>
     <string name="verdict_ipqs_safe">IPQualityScore чистая репутация (балл %1$d/100)</string>
     <string name="sim_stage_cache_30d">Локальный кэш репутации (30 дней)</string>
-    <string name="sim_stage_ipqs">Запрос IPQualityScore (макс. 1,2 с)</string>
+    <string name="sim_stage_ipqs">Запрос IPQualityScore (2,5 с / 5 с)</string>
     <string name="sim_detail_ipqs_timeout">IPQualityScore недоступен или превысил 1,2 с — продолжение без блокировки</string>
     <string name="sim_detail_ipqs_no_key">Ключ IPQualityScore не задан — пропущено (0 запросов API)</string>
     <string name="sms_smishing_local_reason">Обнаружена подозрительная ссылка и приманка мошенников (%1$s)</string>
@@ -716,4 +716,20 @@
     <string name="ipqs_api_key_guide_step_3">3. Вставьте его выше и нажмите Сохранить. Каждый результат кэшируется локально на 30 дней.</string>
     <string name="ipqs_api_key_get_free_btn">Получить бесплатный ключ IPQS</string>
     <string name="ipqs_clear_cache_btn">Очистить 30-дневный кэш</string>
+
+    <!-- Диагностика IPQualityScore, переоценка и автоблокировка -->
+    <string name="sim_detail_ipqs_error">IPQualityScore: %1$s</string>
+    <string name="filtering_analyze_pending_btn">Проверить подозрительные (%1$d)</string>
+    <string name="filtering_analyzing_pending">Проверка подозрительных звонков…</string>
+    <string name="msg_reevaluate_summary">Проверено: %1$d • Перенесено в Заблокированные: %2$d</string>
+    <string name="msg_reevaluate_none">Нет ожидающих подозрительных звонков</string>
+    <string name="ipqs_test_key_btn">Проверить ключ IPQS</string>
+    <string name="ipqs_testing_key">Проверка…</string>
+    <string name="ipqs_test_key_missing">Сначала введите API-ключ IPQualityScore</string>
+    <string name="ipqs_test_success">IPQS OK • Балл %1$d/100 • VoIP: %2$s • Кэш 30 д</string>
+    <string name="ipqs_test_error">Ошибка IPQS: %1$s</string>
+    <string name="ipqs_voip_yes">Да</string>
+    <string name="ipqs_voip_no">Нет</string>
+    <string name="rules_autoblock_ipqs_ai_title">Автоблокировка при обнаружении мошенничества IPQS / ИИ</string>
+    <string name="rules_autoblock_ipqs_ai_desc">Бесшумно отклоняет звонки в реальном времени при риске &gt;= 85, подозрительном VoIP или высоком риске ИИ</string>
 </resources>

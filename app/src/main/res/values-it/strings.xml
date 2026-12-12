@@ -645,7 +645,7 @@
     <string name="verdict_ipqs_caution">IPQualityScore chiamata sospetta (punteggio %1$d/100)</string>
     <string name="verdict_ipqs_safe">IPQualityScore reputazione pulita (punteggio %1$d/100)</string>
     <string name="sim_stage_cache_30d">Cache locale di reputazione (30 giorni)</string>
-    <string name="sim_stage_ipqs">Controllo IPQualityScore (max 1,2 s)</string>
+    <string name="sim_stage_ipqs">Controllo IPQualityScore (2,5 s / 5 s)</string>
     <string name="sim_detail_ipqs_timeout">IPQualityScore non disponibile o timeout (1,2 s) — prosegue senza bloccare</string>
     <string name="sim_detail_ipqs_no_key">Nessuna chiave IPQualityScore configurata — saltata (0 chiamate API)</string>
     <string name="sms_smishing_local_reason">Link sospetto ed esca truffa rilevati (%1$s)</string>
@@ -671,4 +671,20 @@
     <string name="ipqs_api_key_guide_step_3">3. Incollala sopra e tocca Salva. Ogni controllo resta in cache locale per 30 giorni per risparmiare la quota gratuita.</string>
     <string name="ipqs_api_key_get_free_btn">Ottieni chiave IPQS gratis</string>
     <string name="ipqs_clear_cache_btn">Svuota cache 30 giorni</string>
+
+    <!-- Diagnostica IPQualityScore, Rivalutazione e Blocco Automatico -->
+    <string name="sim_detail_ipqs_error">IPQualityScore: %1$s</string>
+    <string name="filtering_analyze_pending_btn">Analizza sospette in attesa (%1$d)</string>
+    <string name="filtering_analyzing_pending">Analisi chiamate sospette in corso…</string>
+    <string name="msg_reevaluate_summary">%1$d analizzate • %2$d spostate in Bloccate</string>
+    <string name="msg_reevaluate_none">Nessuna chiamata sospetta in attesa</string>
+    <string name="ipqs_test_key_btn">Testa chiave IPQS</string>
+    <string name="ipqs_testing_key">Test in corso…</string>
+    <string name="ipqs_test_key_missing">Inserisci prima una chiave API IPQualityScore</string>
+    <string name="ipqs_test_success">IPQS OK • Punteggio %1$d/100 • VoIP: %2$s • Cache 30 g</string>
+    <string name="ipqs_test_error">Errore IPQS: %1$s</string>
+    <string name="ipqs_voip_yes">Sì</string>
+    <string name="ipqs_voip_no">No</string>
+    <string name="rules_autoblock_ipqs_ai_title">Blocca automaticamente se IPQS / IA rileva frode</string>
+    <string name="rules_autoblock_ipqs_ai_desc">Rifiuta silenziosamente in tempo reale chiamate con frode &gt;= 85, VoIP sospetto o IA Alto Rischio</string>
 </resources>

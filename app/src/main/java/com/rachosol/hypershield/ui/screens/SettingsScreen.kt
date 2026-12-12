@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -88,6 +89,7 @@ import com.rachosol.hypershield.data.local.StirShakenStatus
 import com.rachosol.hypershield.data.preferences.PrivacySettings
 import com.rachosol.hypershield.service.CallerAlertOverlayService
 import com.rachosol.hypershield.ui.AiDiagnosticUiState
+import com.rachosol.hypershield.ui.IpqsTestUiState
 import com.rachosol.hypershield.ui.components.AiDiagnosticTestDialog
 import com.rachosol.hypershield.ui.components.DeveloperCreditsFooterCard
 import com.rachosol.hypershield.ui.components.HyperCard
@@ -95,6 +97,7 @@ import com.rachosol.hypershield.ui.components.SettingToggleRow
 import com.rachosol.hypershield.ui.theme.HyperAmber
 import com.rachosol.hypershield.ui.theme.HyperBlue
 import com.rachosol.hypershield.ui.theme.HyperEmerald
+import com.rachosol.hypershield.ui.theme.HyperRed
 import com.rachosol.hypershield.ui.theme.JetBrainsMono
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -109,6 +112,9 @@ fun SettingsScreen(
   onSaveSimulatedCall: () -> Unit = {},
   cachedReputationCount: Int = 0,
   onClearReputationCache: () -> Unit = {},
+  ipqsTestState: IpqsTestUiState = IpqsTestUiState.Idle,
+  onTestIpqsKey: (String) -> Unit = {},
+  onClearIpqsTestState: () -> Unit = {},
   initialRoleHeldOverride: Boolean? = null,
   initialOverlayGrantedOverride: Boolean? = null,
 ) {
@@ -361,13 +367,22 @@ fun SettingsScreen(
             draftApiKey = ipqsKeyDraft,
             showPlain = showIpqsKeyPlain,
             cachedCount = cachedReputationCount,
-            onDraftChange = { ipqsKeyDraft = it },
+            testState = ipqsTestState,
+            onDraftChange = {
+              ipqsKeyDraft = it
+              onClearIpqsTestState()
+            },
             onTogglePlain = { showIpqsKeyPlain = !showIpqsKeyPlain },
-            onSave = { onUpdatePrivacy { it.copy(ipqsApiKey = ipqsKeyDraft.trim()) } },
+            onSave = {
+              onClearIpqsTestState()
+              onUpdatePrivacy { it.copy(ipqsApiKey = ipqsKeyDraft.trim()) }
+            },
             onClear = {
               ipqsKeyDraft = ""
+              onClearIpqsTestState()
               onUpdatePrivacy { it.copy(ipqsApiKey = "") }
             },
+            onTestKey = { onTestIpqsKey(ipqsKeyDraft.trim().ifBlank { privacySettings.ipqsApiKey }) },
             onClearCache = onClearReputationCache,
           )
 
@@ -714,10 +729,12 @@ private fun IpqsApiKeySettingsPanel(
   draftApiKey: String,
   showPlain: Boolean,
   cachedCount: Int,
+  testState: IpqsTestUiState,
   onDraftChange: (String) -> Unit,
   onTogglePlain: () -> Unit,
   onSave: () -> Unit,
   onClear: () -> Unit,
+  onTestKey: () -> Unit,
   onClearCache: () -> Unit,
 ) {
   val hasSavedKey = savedApiKey.isNotBlank()
@@ -886,6 +903,9 @@ private fun IpqsApiKeySettingsPanel(
         }
       }
 
+      val isTesting = testState is IpqsTestUiState.Loading
+      val hasAnyKey = hasSavedKey || draftApiKey.isNotBlank()
+
       FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -898,6 +918,38 @@ private fun IpqsApiKeySettingsPanel(
           modifier = Modifier.testTag("ipqs_api_key_save_button"),
         ) {
           Text(stringResource(R.string.action_save))
+        }
+        FilledTonalButton(
+          onClick = onTestKey,
+          enabled = !isTesting && hasAnyKey,
+          shape = RoundedCornerShape(12.dp),
+          contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+          modifier = Modifier.testTag("ipqs_test_key_button"),
+        ) {
+          if (isTesting) {
+            CircularProgressIndicator(
+              modifier = Modifier.size(16.dp),
+              strokeWidth = 2.dp,
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.ipqs_testing_key))
+          } else {
+            Icon(
+              imageVector = Icons.Filled.PlayArrow,
+              contentDescription = null,
+              modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.ipqs_test_key_btn))
+          }
+        }
+        OutlinedButton(
+          onClick = onClearCache,
+          enabled = cachedCount > 0,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier.testTag("ipqs_clear_cache_button"),
+        ) {
+          Text(stringResource(R.string.ipqs_clear_cache_btn))
         }
         FilledTonalButton(
           onClick = { openExternalUrl(context, ipqsUrl) },
@@ -913,7 +965,7 @@ private fun IpqsApiKeySettingsPanel(
           Spacer(Modifier.width(6.dp))
           Text(stringResource(R.string.ipqs_api_key_get_free_btn))
         }
-        if (hasSavedKey || draftApiKey.isNotBlank()) {
+        if (hasAnyKey) {
           OutlinedButton(
             onClick = onClear,
             shape = RoundedCornerShape(12.dp),
@@ -922,14 +974,28 @@ private fun IpqsApiKeySettingsPanel(
             Text(stringResource(R.string.privacy_gemini_api_key_clear_btn))
           }
         }
-        if (cachedCount > 0) {
-          OutlinedButton(
-            onClick = onClearCache,
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.testTag("ipqs_clear_cache_button"),
-          ) {
-            Text(stringResource(R.string.ipqs_clear_cache_btn))
+      }
+
+      if (testState !is IpqsTestUiState.Idle && testState !is IpqsTestUiState.Loading) {
+        val bannerColor = if (testState is IpqsTestUiState.Success) HyperEmerald else HyperRed
+        val bannerText =
+          when (testState) {
+            is IpqsTestUiState.Success -> testState.message
+            is IpqsTestUiState.Error -> testState.message
+            else -> ""
           }
+        Surface(
+          shape = RoundedCornerShape(12.dp),
+          color = bannerColor.copy(alpha = 0.12f),
+          border = BorderStroke(1.dp, bannerColor.copy(alpha = 0.35f)),
+          modifier = Modifier.fillMaxWidth().testTag("ipqs_test_result_banner"),
+        ) {
+          Text(
+            text = bannerText,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+          )
         }
       }
     }

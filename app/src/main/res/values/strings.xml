@@ -674,7 +674,7 @@
     <string name="verdict_ipqs_caution">IPQualityScore suspicious caller (score %1$d/100)</string>
     <string name="verdict_ipqs_safe">IPQualityScore clean reputation (score %1$d/100)</string>
     <string name="sim_stage_cache_30d">30-day local reputation cache</string>
-    <string name="sim_stage_ipqs">IPQualityScore lookup (max 1.2s)</string>
+    <string name="sim_stage_ipqs">IPQualityScore lookup (2.5s / 5s)</string>
     <string name="sim_detail_ipqs_timeout">IPQualityScore unavailable or timed out (1.2s) — continuing safely</string>
     <string name="sim_detail_ipqs_no_key">No IPQualityScore key configured — skipped (0 API usage)</string>
     <string name="sms_smishing_local_reason">Suspicious link and smishing lure detected (%1$s)</string>
@@ -701,4 +701,20 @@
     <string name="ipqs_api_key_guide_step_3">3. Paste it above and tap Save. Every lookup is cached locally for 30 days so you stay well within the 1,000 free monthly quota.</string>
     <string name="ipqs_api_key_get_free_btn">Get free IPQS Key</string>
     <string name="ipqs_clear_cache_btn">Clear 30-day cache</string>
+
+    <!-- IPQualityScore Diagnostics, Re-evaluation & Real-time Auto-Block -->
+    <string name="sim_detail_ipqs_error">IPQualityScore: %1$s</string>
+    <string name="filtering_analyze_pending_btn">Analyze pending suspicious (%1$d)</string>
+    <string name="filtering_analyzing_pending">Analyzing pending suspicious calls…</string>
+    <string name="msg_reevaluate_summary">%1$d analyzed • %2$d moved to Blocked</string>
+    <string name="msg_reevaluate_none">No pending suspicious calls to analyze</string>
+    <string name="ipqs_test_key_btn">Test IPQS key</string>
+    <string name="ipqs_testing_key">Testing…</string>
+    <string name="ipqs_test_key_missing">Enter an IPQualityScore API key first</string>
+    <string name="ipqs_test_success">IPQS OK • Score %1$d/100 • VoIP: %2$s • Cached 30d</string>
+    <string name="ipqs_test_error">IPQS error: %1$s</string>
+    <string name="ipqs_voip_yes">Yes</string>
+    <string name="ipqs_voip_no">No</string>
+    <string name="rules_autoblock_ipqs_ai_title">Auto-block if IPQS / AI detects fraud</string>
+    <string name="rules_autoblock_ipqs_ai_desc">Silently rejects calls in real time when fraud score &gt;= 85, suspicious VoIP, or High Risk AI is detected</string>
 </resources>

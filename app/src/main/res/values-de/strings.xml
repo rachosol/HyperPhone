@@ -645,7 +645,7 @@
     <string name="verdict_ipqs_caution">IPQualityScore verdächtiger Anrufer (Score %1$d/100)</string>
     <string name="verdict_ipqs_safe">IPQualityScore saubere Reputation (Score %1$d/100)</string>
     <string name="sim_stage_cache_30d">Lokaler 30-Tage-Reputationscache</string>
-    <string name="sim_stage_ipqs">IPQualityScore-Abfrage (max. 1,2 s)</string>
+    <string name="sim_stage_ipqs">IPQualityScore-Abfrage (2,5 s / 5 s)</string>
     <string name="sim_detail_ipqs_timeout">IPQualityScore nicht erreichbar oder Zeitlimit (1,2 s) — sicher weiter</string>
     <string name="sim_detail_ipqs_no_key">Kein IPQualityScore-Schlüssel konfiguriert — übersprungen (0 API-Aufrufe)</string>
     <string name="sms_smishing_local_reason">Verdächtiger Link und Betrugsköder erkannt (%1$s)</string>
@@ -671,4 +671,20 @@
     <string name="ipqs_api_key_guide_step_3">3. Fügen Sie ihn oben ein und tippen Sie auf Speichern. Jedes Ergebnis wird 30 Tage lokal zwischengespeichert.</string>
     <string name="ipqs_api_key_get_free_btn">Kostenlosen IPQS-Schlüssel holen</string>
     <string name="ipqs_clear_cache_btn">30-Tage-Cache leeren</string>
+
+    <!-- IPQualityScore-Diagnose, Neubewertung & Auto-Block -->
+    <string name="sim_detail_ipqs_error">IPQualityScore: %1$s</string>
+    <string name="filtering_analyze_pending_btn">Ausstehende Verdächtige prüfen (%1$d)</string>
+    <string name="filtering_analyzing_pending">Prüfe ausstehende verdächtige Anrufe…</string>
+    <string name="msg_reevaluate_summary">%1$d geprüft • %2$d zu Blockiert verschoben</string>
+    <string name="msg_reevaluate_none">Keine ausstehenden verdächtigen Anrufe</string>
+    <string name="ipqs_test_key_btn">IPQS-Schlüssel testen</string>
+    <string name="ipqs_testing_key">Teste…</string>
+    <string name="ipqs_test_key_missing">Geben Sie zuerst einen IPQualityScore-API-Schlüssel ein</string>
+    <string name="ipqs_test_success">IPQS OK • Score %1$d/100 • VoIP: %2$s • 30-Tage-Cache</string>
+    <string name="ipqs_test_error">IPQS-Fehler: %1$s</string>
+    <string name="ipqs_voip_yes">Ja</string>
+    <string name="ipqs_voip_no">Nein</string>
+    <string name="rules_autoblock_ipqs_ai_title">Automatisch blockieren, wenn IPQS / KI Betrug erkennt</string>
+    <string name="rules_autoblock_ipqs_ai_desc">Lehnt Anrufe in Echtzeit lautlos ab bei Betrugswert &gt;= 85, verdächtigem VoIP oder KI-Hochrisiko</string>
 </resources>

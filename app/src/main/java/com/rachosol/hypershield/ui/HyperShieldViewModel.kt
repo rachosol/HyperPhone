@@ -15,7 +15,9 @@ import com.rachosol.hypershield.data.local.RuleType
 import com.rachosol.hypershield.data.local.SmartBlockRuleEntity
 import com.rachosol.hypershield.data.local.SpamReputationEntity
 import com.rachosol.hypershield.data.local.StirShakenStatus
+import com.rachosol.hypershield.data.network.IpqsLookupResult
 import com.rachosol.hypershield.data.preferences.PrivacySettings
+import com.rachosol.hypershield.data.repository.HyperShieldRepository
 import com.rachosol.hypershield.data.repository.ScreeningSimulationResult
 import com.rachosol.hypershield.service.ScreeningEventBus
 import com.rachosol.hypershield.service.SuspiciousCallAlert
@@ -49,6 +51,16 @@ sealed interface AiDiagnosticUiState {
   ) : AiDiagnosticUiState
 
   data class Error(val message: String) : AiDiagnosticUiState
+}
+
+sealed interface IpqsTestUiState {
+  data object Idle : IpqsTestUiState
+
+  data object Loading : IpqsTestUiState
+
+  data class Success(val message: String) : IpqsTestUiState
+
+  data class Error(val message: String) : IpqsTestUiState
 }
 
 class HyperShieldViewModel(application: Application) : AndroidViewModel(application) {
@@ -90,8 +102,20 @@ class HyperShieldViewModel(application: Application) : AndroidViewModel(applicat
   private val _aiDiagnosticState = MutableStateFlow<AiDiagnosticUiState>(AiDiagnosticUiState.Idle)
   val aiDiagnosticState: StateFlow<AiDiagnosticUiState> = _aiDiagnosticState.asStateFlow()
 
+  private val _ipqsTestState = MutableStateFlow<IpqsTestUiState>(IpqsTestUiState.Idle)
+  val ipqsTestState: StateFlow<IpqsTestUiState> = _ipqsTestState.asStateFlow()
+
+  private val _isReevaluatingSuspicious = MutableStateFlow(false)
+  val isReevaluatingSuspicious: StateFlow<Boolean> = _isReevaluatingSuspicious.asStateFlow()
+
   private val _statusMessage = MutableStateFlow<String?>(null)
   val statusMessage: StateFlow<String?> = _statusMessage.asStateFlow()
+
+  val pendingSuspiciousCount: StateFlow<Int> =
+    combine(callLogs, spamReputations) { logs, reputations ->
+        HyperShieldRepository.countPendingSuspiciousNumbers(logs, reputations)
+      }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
   val totalBlockedCount: StateFlow<Int> =
     callLogs
@@ -229,6 +253,63 @@ class HyperShieldViewModel(application: Application) : AndroidViewModel(applicat
     viewModelScope.launch {
       repository.clearReputationCache()
       _statusMessage.value = app.getString(R.string.msg_cache_cleared)
+    }
+  }
+
+  fun clearIpqsTestState() {
+    _ipqsTestState.value = IpqsTestUiState.Idle
+  }
+
+  fun testIpqsApiKey(draftApiKey: String) {
+    val effectiveKey = draftApiKey.trim().ifBlank { privacySettings.value.ipqsApiKey.trim() }
+    if (effectiveKey.isBlank()) {
+      _ipqsTestState.value = IpqsTestUiState.Error(app.getString(R.string.ipqs_test_key_missing))
+      return
+    }
+    viewModelScope.launch(Dispatchers.IO) {
+      _ipqsTestState.value = IpqsTestUiState.Loading
+      when (val outcome = repository.testIpqsApiKey(effectiveKey)) {
+        is IpqsLookupResult.Success -> {
+          val rep = outcome.reputation
+          val voipLabel =
+            if (rep.isVoip) app.getString(R.string.ipqs_voip_yes)
+            else app.getString(R.string.ipqs_voip_no)
+          val baseMsg = app.getString(R.string.ipqs_test_success, rep.fraudScore, voipLabel)
+          val fullMsg = if (!rep.carrier.isNullOrBlank()) "$baseMsg • ${rep.carrier}" else baseMsg
+          _ipqsTestState.value = IpqsTestUiState.Success(fullMsg)
+        }
+        is IpqsLookupResult.Failure -> {
+          _ipqsTestState.value =
+            IpqsTestUiState.Error(app.getString(R.string.ipqs_test_error, outcome.errorMessage))
+        }
+      }
+    }
+  }
+
+  fun reevaluatePendingSuspiciousCalls() {
+    if (_isReevaluatingSuspicious.value) return
+    viewModelScope.launch(Dispatchers.IO) {
+      _isReevaluatingSuspicious.value = true
+      try {
+        val summary = repository.reevaluatePendingSuspiciousCalls()
+        _statusMessage.value =
+          if (summary.analyzedCount == 0) {
+            app.getString(R.string.msg_reevaluate_none)
+          } else {
+            app.getString(
+              R.string.msg_reevaluate_summary,
+              summary.analyzedCount,
+              summary.movedToBlockedCount,
+            )
+          }
+      } catch (e: Exception) {
+        Log.e(TAG, "Failed to re-evaluate pending suspicious calls", e)
+        _statusMessage.value =
+          e.localizedMessage?.takeIf { it.isNotBlank() }
+            ?: app.getString(R.string.ai_error_generic)
+      } finally {
+        _isReevaluatingSuspicious.value = false
+      }
     }
   }
 

@@ -174,6 +174,16 @@ fun RulesAndListsScreen(
           )
           HorizontalDivider()
           SettingToggleRow(
+            title = stringResource(R.string.rules_autoblock_ipqs_ai_title),
+            subtitle = stringResource(R.string.rules_autoblock_ipqs_ai_desc),
+            checked = privacySettings.autoBlockHighRisk,
+            testTag = "toggle_auto_block_high_risk",
+            onCheckedChange = { enabled ->
+              onUpdatePrivacy { it.copy(autoBlockHighRisk = enabled) }
+            },
+          )
+          HorizontalDivider()
+          SettingToggleRow(
             title = stringResource(R.string.rules_block_suspicious_title),
             subtitle = stringResource(R.string.rules_block_suspicious_desc),
             checked = privacySettings.blockSuspiciousCalls,

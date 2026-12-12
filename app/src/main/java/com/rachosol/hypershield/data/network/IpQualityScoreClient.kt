@@ -7,6 +7,7 @@ import com.rachosol.hypershield.data.local.RiskLevel
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
@@ -26,46 +27,112 @@ data class IpqsPhoneReputation(
   val reason: String,
 )
 
+sealed interface IpqsLookupResult {
+  data class Success(val reputation: IpqsPhoneReputation) : IpqsLookupResult
+
+  data class Failure(
+    val errorMessage: String,
+    val httpStatusCode: Int? = null,
+    val isTimeout: Boolean = false,
+  ) : IpqsLookupResult
+}
+
 /**
  * Lightweight REST client for the optional IPQualityScore Phone Validation Free Tier
- * (1,000 free lookups/month). Enforces a strict [IPQS_TIMEOUT_MS] (1,200 ms) timeout so incoming
- * call screening never delays or blocks a legitimate call on slow networks.
+ * (1,000 free lookups/month).
+ *
+ * Uses [IPQS_CALL_SCREENING_TIMEOUT_MS] (2,500 ms) during real-time Android CallScreeningService
+ * execution (within Android's 5,000 ms budget) and [IPQS_DIAGNOSTIC_TIMEOUT_MS] (5,000 ms) in the
+ * Simulator, manual key testing, and background re-evaluation.
  */
 open class IpQualityScoreClient(private val context: Context) {
+
+  open suspend fun lookupPhoneDetailed(
+    normalizedE164: String,
+    apiKey: String,
+    timeoutMs: Long = IPQS_CALL_SCREENING_TIMEOUT_MS,
+  ): IpqsLookupResult =
+    withContext(Dispatchers.IO) {
+      val cleanKey = apiKey.trim()
+      val cleanPhone = normalizedE164.trim()
+      if (cleanKey.isEmpty()) {
+        return@withContext IpqsLookupResult.Failure("Missing IPQualityScore API key")
+      }
+      if (cleanPhone.isEmpty()) {
+        return@withContext IpqsLookupResult.Failure("Invalid phone number")
+      }
+
+      try {
+        withTimeout(timeoutMs) {
+          val (statusCode, rawBody) = fetchHttpResponse(cleanKey, cleanPhone, timeoutMs.toInt())
+          if (statusCode !in 200..299) {
+            val apiMessage = extractJsonMessage(rawBody)
+            val errDetail =
+              if (!apiMessage.isNullOrBlank()) "HTTP $statusCode: $apiMessage"
+              else "HTTP $statusCode"
+            IpqsLookupResult.Failure(
+              errorMessage = errDetail,
+              httpStatusCode = statusCode,
+            )
+          } else {
+            parseResponseDetailed(cleanPhone, rawBody)
+          }
+        }
+      } catch (e: TimeoutCancellationException) {
+        Log.w(TAG, "IPQualityScore lookup timed out after ${timeoutMs}ms")
+        IpqsLookupResult.Failure(
+          errorMessage = "Timeout (${timeoutMs} ms)",
+          isTimeout = true,
+        )
+      } catch (e: SocketTimeoutException) {
+        Log.w(TAG, "IPQualityScore socket timed out after ${timeoutMs}ms")
+        IpqsLookupResult.Failure(
+          errorMessage = "Timeout (${timeoutMs} ms)",
+          isTimeout = true,
+        )
+      } catch (e: CancellationException) {
+        throw e
+      } catch (t: Throwable) {
+        Log.w(TAG, "IPQualityScore lookup failed: ${t.javaClass.simpleName}: ${t.message}")
+        IpqsLookupResult.Failure(
+          errorMessage =
+            t.localizedMessage?.takeIf { it.isNotBlank() } ?: t.javaClass.simpleName,
+        )
+      }
+    }
 
   open suspend fun lookupPhone(
     normalizedE164: String,
     apiKey: String,
-    timeoutMs: Long = IPQS_TIMEOUT_MS,
+    timeoutMs: Long = IPQS_CALL_SCREENING_TIMEOUT_MS,
   ): IpqsPhoneReputation? =
-    withContext(Dispatchers.IO) {
-      val cleanKey = apiKey.trim()
-      val cleanPhone = normalizedE164.trim()
-      if (cleanKey.isEmpty() || cleanPhone.isEmpty()) return@withContext null
+    (lookupPhoneDetailed(normalizedE164, apiKey, timeoutMs) as? IpqsLookupResult.Success)?.reputation
 
-      try {
-        withTimeout(timeoutMs) {
-          val rawJson = fetchRawJson(cleanKey, cleanPhone, timeoutMs.toInt())
-          parseResponseJson(cleanPhone, rawJson)
-        }
-      } catch (e: TimeoutCancellationException) {
-        Log.w(TAG, "IPQualityScore lookup timed out after ${timeoutMs}ms")
-        null
-      } catch (e: CancellationException) {
-        throw e
-      } catch (t: Throwable) {
-        Log.w(TAG, "IPQualityScore lookup failed: ${t.javaClass.simpleName}")
-        null
-      }
-    }
-
+  /**
+   * Builds the IPQualityScore Phone Validation URL:
+   * - Strips any leading `+` and non-digit characters (e.g. `573001234567` instead of `+573001234567`).
+   * - Properly URL-encodes the API key, phone digits, and query parameters.
+   * - Appends `?country[]=CO` (URL-encoded as `country%5B%5D=CO`) for Colombian numbers (`57...`).
+   */
   internal fun buildEndpointUrl(apiKey: String, normalizedE164: String): String {
     val encodedKey = URLEncoder.encode(apiKey.trim(), "UTF-8")
-    val encodedPhone = URLEncoder.encode(normalizedE164.trim(), "UTF-8")
-    return "$IPQS_API_BASE_URL/$encodedKey/$encodedPhone"
+    val digitsOnly = normalizedE164.trim().removePrefix("+").filter { it.isDigit() }
+    val encodedPhone = URLEncoder.encode(digitsOnly, "UTF-8")
+    val base = "$IPQS_API_BASE_URL/$encodedKey/$encodedPhone"
+    return if (digitsOnly.startsWith("57")) {
+      val encodedParam = URLEncoder.encode("country[]", "UTF-8")
+      val encodedCountry = URLEncoder.encode("CO", "UTF-8")
+      "$base?$encodedParam=$encodedCountry"
+    } else {
+      base
+    }
   }
 
-  private fun fetchRawJson(apiKey: String, normalizedE164: String, timeoutMs: Int): String {
+  private fun fetchHttpResponse(
+    apiKey: String,
+    normalizedE164: String,
+    timeoutMs: Int,
+  ): Pair<Int, String> {
     val endpoint = buildEndpointUrl(apiKey, normalizedE164)
     val connection = (URL(endpoint).openConnection() as HttpURLConnection)
     return try {
@@ -82,21 +149,43 @@ open class IpQualityScoreClient(private val context: Context) {
         } else {
           ""
         }
-      if (statusCode !in 200..299) {
-        throw IllegalStateException("IPQualityScore HTTP $statusCode")
-      }
-      body
+      statusCode to body
     } finally {
       connection.disconnect()
     }
   }
 
-  internal fun parseResponseJson(normalizedE164: String, rawJson: String): IpqsPhoneReputation? {
-    if (rawJson.isBlank()) return null
-    val obj = JSONObject(rawJson)
-    if (!obj.optBoolean("success", false)) {
-      return null
+  private fun extractJsonMessage(rawBody: String): String? {
+    if (rawBody.isBlank()) return null
+    return runCatching {
+        val obj = JSONObject(rawBody)
+        obj.optString("message", "").trim().takeIf { it.isNotBlank() }
+      }
+      .getOrNull()
+  }
+
+  internal fun parseResponseDetailed(
+    normalizedE164: String,
+    rawJson: String,
+  ): IpqsLookupResult {
+    if (rawJson.isBlank()) {
+      return IpqsLookupResult.Failure("Empty response from IPQualityScore")
     }
+    val obj =
+      try {
+        JSONObject(rawJson)
+      } catch (e: Exception) {
+        return IpqsLookupResult.Failure("Invalid JSON response: ${e.message ?: "parse error"}")
+      }
+
+    if (!obj.optBoolean("success", false)) {
+      val apiMessage =
+        obj.optString("message", "").trim().ifBlank {
+          "IPQualityScore returned success=false"
+        }
+      return IpqsLookupResult.Failure(errorMessage = apiMessage)
+    }
+
     val fraudScore = obj.optInt("fraud_score", 0).coerceIn(0, 100)
     val isVoip = obj.optBoolean("VOIP", false) || obj.optBoolean("voip", false)
     val recentAbuse = obj.optBoolean("recent_abuse", false)
@@ -131,25 +220,32 @@ open class IpQualityScoreClient(private val context: Context) {
         RiskLevel.SAFE -> context.getString(R.string.verdict_ipqs_safe, fraudScore)
       }
 
-    val fullReason =
-      if (!carrier.isNullOrBlank()) "$reason ($carrier)" else reason
+    val fullReason = if (!carrier.isNullOrBlank()) "$reason ($carrier)" else reason
 
-    return IpqsPhoneReputation(
-      normalizedE164 = normalizedE164,
-      fraudScore = fraudScore,
-      isVoip = isVoip,
-      carrier = carrier,
-      riskLevel = riskLevel,
-      reason = fullReason,
+    return IpqsLookupResult.Success(
+      IpqsPhoneReputation(
+        normalizedE164 = normalizedE164,
+        fraudScore = fraudScore,
+        isVoip = isVoip,
+        carrier = carrier,
+        riskLevel = riskLevel,
+        reason = fullReason,
+      )
     )
   }
 
+  internal fun parseResponseJson(normalizedE164: String, rawJson: String): IpqsPhoneReputation? =
+    (parseResponseDetailed(normalizedE164, rawJson) as? IpqsLookupResult.Success)?.reputation
+
   companion object {
     private const val TAG = "IpqsClient"
-    const val IPQS_TIMEOUT_MS = 1_200L
+    const val IPQS_CALL_SCREENING_TIMEOUT_MS = 2_500L
+    const val IPQS_DIAGNOSTIC_TIMEOUT_MS = 5_000L
+    const val IPQS_TIMEOUT_MS = IPQS_CALL_SCREENING_TIMEOUT_MS
     const val CACHE_TTL_30_DAYS_MS = 30L * 24L * 60L * 60L * 1_000L
     const val HIGH_RISK_SCORE_THRESHOLD = 85
     const val CAUTION_SCORE_THRESHOLD = 70
+    const val DIAGNOSTIC_TEST_PHONE_CO = "+573001234567"
     private const val IPQS_API_BASE_URL = "https://www.ipqualityscore.com/api/json/phone"
 
     /**

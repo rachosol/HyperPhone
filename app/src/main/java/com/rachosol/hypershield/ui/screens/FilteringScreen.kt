@@ -28,11 +28,13 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.GppMaybe
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.SmsFailed
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -96,6 +98,9 @@ fun FilteringScreen(
   onDeleteGroupLogs: (List<Long>) -> Unit,
   onClearAllLogs: () -> Unit,
   onOpenSettings: () -> Unit = {},
+  pendingSuspiciousCount: Int = 0,
+  isReevaluatingSuspicious: Boolean = false,
+  onAnalyzePendingSuspicious: () -> Unit = {},
 ) {
   val groupedLogs = remember(logs) { groupFilteredHistoryLogs(logs) }
   var selectedGroupKey by remember { mutableStateOf<String?>(null) }
@@ -209,6 +214,48 @@ fun FilteringScreen(
             icon = Icons.Filled.GppMaybe,
             modifier = Modifier.weight(1f).testTag("stat_suspicious_card"),
           )
+        }
+      }
+
+      if (pendingSuspiciousCount > 0 || isReevaluatingSuspicious) {
+        item {
+          FilledTonalButton(
+            onClick = onAnalyzePendingSuspicious,
+            enabled = !isReevaluatingSuspicious,
+            shape = RoundedCornerShape(14.dp),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+            modifier =
+              Modifier.fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .testTag("analyze_pending_suspicious_button"),
+          ) {
+            if (isReevaluatingSuspicious) {
+              CircularProgressIndicator(
+                modifier = Modifier.size(16.dp),
+                strokeWidth = 2.dp,
+              )
+              Spacer(Modifier.width(8.dp))
+              Text(
+                text = stringResource(R.string.filtering_analyzing_pending),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
+            } else {
+              Icon(
+                imageVector = Icons.Filled.Psychology,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+              )
+              Spacer(Modifier.width(8.dp))
+              Text(
+                text = stringResource(R.string.filtering_analyze_pending_btn, pendingSuspiciousCount),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
+            }
+          }
         }
       }
 

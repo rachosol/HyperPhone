@@ -29,10 +29,12 @@ import com.rachosol.hypershield.data.local.RuleType
 import com.rachosol.hypershield.data.local.SpamReputationEntity
 import com.rachosol.hypershield.data.local.StirShakenStatus
 import com.rachosol.hypershield.data.network.IpQualityScoreClient
+import com.rachosol.hypershield.data.network.IpqsLookupResult
 import com.rachosol.hypershield.data.network.IpqsPhoneReputation
 import com.rachosol.hypershield.data.preferences.PrivacyPreferences
 import com.rachosol.hypershield.data.preferences.PrivacySettings
 import com.rachosol.hypershield.data.repository.HyperShieldRepository
+import com.rachosol.hypershield.data.repository.ScreeningStepOutcome
 import com.rachosol.hypershield.data.repository.ScreeningVerdict
 import com.rachosol.hypershield.data.repository.groupFilteredHistoryLogs
 import com.rachosol.hypershield.service.CallerAlertOverlayService
@@ -42,6 +44,7 @@ import com.rachosol.hypershield.service.SmsSmishingReceiver
 import com.rachosol.hypershield.service.SuspiciousCallAlert
 import com.rachosol.hypershield.ui.AiDiagnosticUiState
 import com.rachosol.hypershield.ui.FilteredHistoryTab
+import com.rachosol.hypershield.ui.IpqsTestUiState
 import com.rachosol.hypershield.ui.screens.FilteringScreen
 import com.rachosol.hypershield.ui.screens.RulesAndListsScreen
 import com.rachosol.hypershield.ui.screens.SettingsScreen
@@ -376,6 +379,8 @@ class HyperShieldEngineRobolectricTest {
     composeRule
       .onNodeWithTag("settings_screen_list")
       .performScrollToNode(hasTestTag("hyperos_overlay_toggle"))
+    composeRule.onNodeWithTag("ipqs_test_key_button").assertExists()
+    composeRule.onNodeWithTag("ipqs_clear_cache_button").assertExists()
     composeRule.onNodeWithTag("ipqs_api_key_get_free_button").assertExists()
     composeRule
       .onNodeWithTag("settings_screen_list")
@@ -686,19 +691,21 @@ class HyperShieldEngineRobolectricTest {
       )
     assertEquals(RiskLevel.SAFE, cleanRep?.riskLevel)
 
-    // 2. Fake IPQS client tracking exact API call count
+    // 2. Fake IPQS client tracking exact API call count & timeout (2,500 ms for CallScreening)
     var apiCalls = 0
     var nextResponse: IpqsPhoneReputation? = highRep
     val fakeIpqsClient =
       object : IpQualityScoreClient(context) {
-        override suspend fun lookupPhone(
+        override suspend fun lookupPhoneDetailed(
           normalizedE164: String,
           apiKey: String,
           timeoutMs: Long,
-        ): IpqsPhoneReputation? {
+        ): IpqsLookupResult {
           apiCalls++
-          assertEquals(IPQS_TIMEOUT_MS, timeoutMs)
-          return nextResponse?.copy(normalizedE164 = normalizedE164)
+          assertEquals(IPQS_CALL_SCREENING_TIMEOUT_MS, timeoutMs)
+          val rep = nextResponse?.copy(normalizedE164 = normalizedE164)
+          return if (rep != null) IpqsLookupResult.Success(rep)
+          else IpqsLookupResult.Failure("Timeout (${timeoutMs} ms)", isTimeout = true)
         }
       }
 
@@ -896,5 +903,347 @@ class HyperShieldEngineRobolectricTest {
     assertEquals(SmsSmishingReceiver.SOURCE_SMS_AI, persisted.first().classificationSource)
     assertEquals("4-72", persisted.first().cnapLabel)
     assertEquals(RiskLevel.HIGH, persisted.first().riskLevel)
+  }
+
+  @Test
+  fun ipqsEndpointStripsPlusAddsColombiaCountryParamReportsExactErrorAndAutoBlocksVoip() = runTest {
+    val realClient = IpQualityScoreClient(context)
+
+    // 1. Endpoint URL strips leading '+', encodes key & phone, adds country[]=CO for Colombian numbers
+    val coUrl = realClient.buildEndpointUrl("key+123", "+573001234567")
+    assertTrue(
+      "URL must strip '+' from phone segment: $coUrl",
+      coUrl.contains("/phone/key%2B123/573001234567?"),
+    )
+    assertFalse("URL must not contain %2B in phone digits: $coUrl", coUrl.contains("%2B57"))
+    assertTrue(
+      "Colombian numbers must include encoded country[]=CO param: $coUrl",
+      coUrl.endsWith("country%5B%5D=CO"),
+    )
+
+    val usUrl = realClient.buildEndpointUrl("abc", "+14155550199")
+    assertEquals("https://www.ipqualityscore.com/api/json/phone/abc/14155550199", usUrl)
+
+    // 2. Exact IPQS JSON error message is preserved when success=false
+    val errOutcome =
+      realClient.parseResponseDetailed(
+        "+573001234567",
+        """{"success":false,"message":"Invalid or unauthorized API key."}""",
+      )
+    assertTrue(errOutcome is IpqsLookupResult.Failure)
+    assertEquals(
+      "Invalid or unauthorized API key.",
+      (errOutcome as IpqsLookupResult.Failure).errorMessage,
+    )
+
+    // 3. Simulator uses 5,000 ms timeout, surfaces exact IPQS message on error, and caches 30d on success
+    val observedTimeouts = mutableListOf<Long>()
+    var nextOutcome: IpqsLookupResult =
+      IpqsLookupResult.Failure("Insufficient credits or invalid key.")
+    val fakeIpqs =
+      object : IpQualityScoreClient(context) {
+        override suspend fun lookupPhoneDetailed(
+          normalizedE164: String,
+          apiKey: String,
+          timeoutMs: Long,
+        ): IpqsLookupResult {
+          observedTimeouts.add(timeoutMs)
+          return nextOutcome
+        }
+      }
+
+    val repoWithFakeIpqs =
+      HyperShieldRepository(
+        context = context,
+        callLogDao = database.callLogDao(),
+        ruleDao = database.smartBlockRuleDao(),
+        reputationDao = database.spamReputationDao(),
+        privacyPreferences = preferences,
+        aiClassifier = GeminiCallRiskClassifier(context),
+        reputationCacheDao = database.phoneReputationCacheDao(),
+        ipqsClient = fakeIpqs,
+      )
+
+    preferences.updateSettings {
+      it.copy(
+        ipqsApiKey = "my-ipqs-key",
+        geminiApiKey = "",
+        autoBlockHighRisk = true,
+        blockSuspiciousCalls = false,
+      )
+    }
+
+    val errorSim =
+      repoWithFakeIpqs.simulateIncomingCallEvaluation(
+        phoneNumber = "+573001234567",
+        stirShakenStatus = StirShakenStatus.NOT_VERIFIED,
+      )
+    assertEquals(listOf(IpQualityScoreClient.IPQS_DIAGNOSTIC_TIMEOUT_MS), observedTimeouts)
+    val ipqsErrorStep = errorSim.steps.firstOrNull { it.stageKey == "IPQUALITYSCORE" }
+    assertNotNull(ipqsErrorStep)
+    assertEquals(ScreeningStepOutcome.ERROR, ipqsErrorStep!!.outcome)
+    assertTrue(
+      "Step 7 must display exact IPQS error message, got: ${ipqsErrorStep.detail}",
+      ipqsErrorStep.detail.contains("Insufficient credits or invalid key."),
+    )
+    assertEquals(0, database.phoneReputationCacheDao().getAllOnce().size)
+
+    // 4. Valid VoIP response in Simulator saves 30-day cache AND auto-blocks when autoBlockHighRisk=true
+    nextOutcome =
+      IpqsLookupResult.Success(
+        IpqsPhoneReputation(
+          normalizedE164 = "+573001234567",
+          fraudScore = 62,
+          isVoip = true,
+          carrier = "CloudSIP",
+          riskLevel = RiskLevel.CAUTION,
+          reason = "IPQualityScore suspicious VoIP line (score 62/100) (CloudSIP)",
+        )
+      )
+    val voipSim =
+      repoWithFakeIpqs.simulateIncomingCallEvaluation(
+        phoneNumber = "+573001234567",
+        stirShakenStatus = StirShakenStatus.NOT_VERIFIED,
+      )
+    assertTrue(
+      "Suspicious VoIP should auto-block when autoBlockHighRisk=true",
+      voipSim.verdict is ScreeningVerdict.Block,
+    )
+    assertEquals(1, database.phoneReputationCacheDao().getAllOnce().size)
+
+    // 5. testIpqsApiKey uses 5,000 ms timeout and caches valid lookup
+    val testOutcome = repoWithFakeIpqs.testIpqsApiKey("my-ipqs-key", "+573009990000")
+    assertTrue(testOutcome is IpqsLookupResult.Success)
+    assertEquals(IpQualityScoreClient.IPQS_DIAGNOSTIC_TIMEOUT_MS, observedTimeouts.last())
+    assertEquals(2, database.phoneReputationCacheDao().getAllOnce().size)
+  }
+
+  @Test
+  fun reevaluatePendingSuspiciousCallsPromotesConfirmedFraudAndVoipToBlockedAndBlacklist() =
+    runTest {
+      // Seed 3 suspicious calls:
+      // 1) +573001111111 -> IPQS confirms fraud_score=91 -> must move to BLOCKED + Blacklist
+      // 2) +573002222222 -> IPQS confirms VoIP=true -> must move to BLOCKED + Blacklist
+      // 3) +573003333333 -> IPQS returns clean (score 5) -> stays SCREENED_CAUTION
+      // 4) +573004444444 -> Already manually whitelisted -> must be skipped (0 API calls)
+      database.callLogDao().insertLog(
+        CallLogEntity(
+          phoneNumber = "+573001111111",
+          contactName = null,
+          direction = CallDirection.SCREENED_CAUTION,
+          timestamp = 1_700_000_100_000L,
+          classificationSource = "LOCAL_HEURISTIC",
+          screeningReason = "Suspicious unknown number",
+          riskLevel = RiskLevel.CAUTION,
+        )
+      )
+      database.callLogDao().insertLog(
+        CallLogEntity(
+          phoneNumber = "+573002222222",
+          contactName = null,
+          direction = CallDirection.SCREENED_CAUTION,
+          timestamp = 1_700_000_200_000L,
+          classificationSource = "LOCAL_HEURISTIC",
+          screeningReason = "Suspicious unknown number",
+          riskLevel = RiskLevel.CAUTION,
+        )
+      )
+      database.callLogDao().insertLog(
+        CallLogEntity(
+          phoneNumber = "+573003333333",
+          contactName = null,
+          direction = CallDirection.SCREENED_CAUTION,
+          timestamp = 1_700_000_300_000L,
+          classificationSource = "LOCAL_HEURISTIC",
+          screeningReason = "Suspicious unknown number",
+          riskLevel = RiskLevel.CAUTION,
+        )
+      )
+      database.callLogDao().insertLog(
+        CallLogEntity(
+          phoneNumber = "+573004444444",
+          contactName = null,
+          direction = CallDirection.SCREENED_CAUTION,
+          timestamp = 1_700_000_400_000L,
+          classificationSource = "LOCAL_HEURISTIC",
+          screeningReason = "Already whitelisted later",
+          riskLevel = RiskLevel.CAUTION,
+        )
+      )
+      database.spamReputationDao().upsert(
+        SpamReputationEntity(
+          normalizedNumber = "573004444444",
+          phoneNumber = "+573004444444",
+          status = ReputationStatus.WHITELISTED,
+          reason = "Safe contact",
+        )
+      )
+
+      val queriedNumbers = mutableListOf<String>()
+      val fakeIpqs =
+        object : IpQualityScoreClient(context) {
+          override suspend fun lookupPhoneDetailed(
+            normalizedE164: String,
+            apiKey: String,
+            timeoutMs: Long,
+          ): IpqsLookupResult {
+            queriedNumbers.add(normalizedE164)
+            assertEquals(IPQS_DIAGNOSTIC_TIMEOUT_MS, timeoutMs)
+            return when (normalizedE164) {
+              "+573001111111" ->
+                IpqsLookupResult.Success(
+                  IpqsPhoneReputation(
+                    normalizedE164 = normalizedE164,
+                    fraudScore = 91,
+                    isVoip = false,
+                    carrier = "SpamTel",
+                    riskLevel = RiskLevel.HIGH,
+                    reason = "IPQualityScore high fraud risk (score 91/100)",
+                  )
+                )
+              "+573002222222" ->
+                IpqsLookupResult.Success(
+                  IpqsPhoneReputation(
+                    normalizedE164 = normalizedE164,
+                    fraudScore = 60,
+                    isVoip = true,
+                    carrier = "VoipNet",
+                    riskLevel = RiskLevel.CAUTION,
+                    reason = "IPQualityScore suspicious VoIP line (score 60/100)",
+                  )
+                )
+              else ->
+                IpqsLookupResult.Success(
+                  IpqsPhoneReputation(
+                    normalizedE164 = normalizedE164,
+                    fraudScore = 5,
+                    isVoip = false,
+                    carrier = "Claro",
+                    riskLevel = RiskLevel.SAFE,
+                    reason = "IPQualityScore clean reputation (score 5/100)",
+                  )
+                )
+            }
+          }
+        }
+
+      val repo =
+        HyperShieldRepository(
+          context = context,
+          callLogDao = database.callLogDao(),
+          ruleDao = database.smartBlockRuleDao(),
+          reputationDao = database.spamReputationDao(),
+          privacyPreferences = preferences,
+          aiClassifier = GeminiCallRiskClassifier(context),
+          reputationCacheDao = database.phoneReputationCacheDao(),
+          ipqsClient = fakeIpqs,
+        )
+
+      preferences.updateSettings { it.copy(ipqsApiKey = "valid-key", geminiApiKey = "") }
+
+      val summary = repo.reevaluatePendingSuspiciousCalls()
+      assertEquals(3, summary.analyzedCount)
+      assertEquals(2, summary.movedToBlockedCount)
+      assertFalse(queriedNumbers.contains("+573004444444"))
+
+      val updatedLogs = database.callLogDao().getAllLogsOnce().associateBy { it.phoneNumber }
+      assertEquals(CallDirection.BLOCKED, updatedLogs["+573001111111"]?.direction)
+      assertEquals(RiskLevel.HIGH, updatedLogs["+573001111111"]?.riskLevel)
+      assertEquals("IPQUALITYSCORE", updatedLogs["+573001111111"]?.classificationSource)
+
+      assertEquals(CallDirection.BLOCKED, updatedLogs["+573002222222"]?.direction)
+      assertEquals(RiskLevel.HIGH, updatedLogs["+573002222222"]?.riskLevel)
+
+      assertEquals(CallDirection.SCREENED_CAUTION, updatedLogs["+573003333333"]?.direction)
+
+      val reps = database.spamReputationDao().getAllOnce().associateBy { it.normalizedNumber }
+      assertEquals(ReputationStatus.SPAM_REPORTED, reps["573001111111"]?.status)
+      assertEquals(ReputationStatus.SPAM_REPORTED, reps["573002222222"]?.status)
+      assertNull(reps["573003333333"])
+      assertEquals(3, database.phoneReputationCacheDao().getAllOnce().size)
+    }
+
+  @Test
+  fun filteringScreenRendersAndTriggersAnalyzePendingSuspiciousButton() {
+    var analyzeClicked = false
+
+    composeRule.setContent {
+      HyperShieldTheme {
+        FilteringScreen(
+          logs = emptyList(),
+          activeTab = FilteredHistoryTab.ALERTS,
+          totalBlockedCount = 1,
+          totalCautionCount = 2,
+          isShieldActive = true,
+          pendingSuspiciousCount = 2,
+          isReevaluatingSuspicious = false,
+          onAnalyzePendingSuspicious = { analyzeClicked = true },
+          onSelectTab = {},
+          onMarkSafe = {},
+          onReportSpam = {},
+          onDeleteLog = {},
+          onDeleteGroupLogs = {},
+          onClearAllLogs = {},
+        )
+      }
+    }
+
+    composeRule.onNodeWithTag("analyze_pending_suspicious_button").assertIsDisplayed().performClick()
+    assertTrue(analyzeClicked)
+  }
+
+  @Test
+  fun rulesScreenExposesAutoBlockIpqsAiToggleEnabledByDefault() {
+    composeRule.setContent {
+      HyperShieldTheme {
+        RulesAndListsScreen(
+          privacySettings = PrivacySettings(),
+          reputations = emptyList(),
+          rules = emptyList(),
+          onUpdatePrivacy = {},
+          onAddReputation = { _, _, _ -> },
+          onDeleteReputation = {},
+          onAddRule = { _, _, _, _ -> },
+          onToggleRule = {},
+          onDeleteRule = {},
+        )
+      }
+    }
+    composeRule
+      .onNodeWithTag("rules_screen_list")
+      .performScrollToNode(hasTestTag("toggle_auto_block_high_risk"))
+    composeRule.onNodeWithTag("toggle_auto_block_high_risk").assertIsDisplayed()
+  }
+
+  @Test
+  fun settingsScreenRendersTestIpqsKeyButtonAndDiagnosticResultBanner() {
+    var testKeyClicked = false
+
+    composeRule.setContent {
+      HyperShieldTheme {
+        SettingsScreen(
+          privacySettings = PrivacySettings(ipqsApiKey = "demo-key"),
+          aiDiagnosticState = AiDiagnosticUiState.Idle,
+          cachedReputationCount = 3,
+          ipqsTestState = IpqsTestUiState.Success("IPQS OK • Score 12/100 • VoIP: No • Cached 30d"),
+          onTestIpqsKey = { testKeyClicked = true },
+          onUpdatePrivacy = {},
+          onTestAiScreening = { _, _, _ -> },
+          onClearAiDiagnostic = {},
+          onOpenFilteringTab = {},
+          initialRoleHeldOverride = true,
+          initialOverlayGrantedOverride = true,
+        )
+      }
+    }
+    composeRule
+      .onNodeWithTag("settings_screen_list")
+      .performScrollToNode(hasTestTag("ipqs_test_key_button"))
+    composeRule.onNodeWithTag("ipqs_test_key_button").assertIsDisplayed().performClick()
+    assertTrue(testKeyClicked)
+    composeRule
+      .onNodeWithTag("settings_screen_list")
+      .performScrollToNode(hasTestTag("ipqs_test_result_banner"))
+    composeRule.onNodeWithTag("ipqs_test_result_banner").assertIsDisplayed()
   }
 }

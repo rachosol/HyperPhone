@@ -90,6 +90,19 @@ class LocalizationRobolectricTest {
           localizedContext.getString(R.string.ipqs_api_key_guide_title),
           localizedContext.getString(R.string.ipqs_api_key_get_free_btn),
           localizedContext.getString(R.string.ipqs_clear_cache_btn),
+          localizedContext.getString(R.string.sim_detail_ipqs_error, "Invalid key"),
+          localizedContext.getString(R.string.filtering_analyze_pending_btn, 3),
+          localizedContext.getString(R.string.filtering_analyzing_pending),
+          localizedContext.getString(R.string.msg_reevaluate_summary, 3, 2),
+          localizedContext.getString(R.string.msg_reevaluate_none),
+          localizedContext.getString(R.string.ipqs_test_key_btn),
+          localizedContext.getString(R.string.ipqs_testing_key),
+          localizedContext.getString(R.string.ipqs_test_key_missing),
+          localizedContext.getString(R.string.ipqs_test_success, 15, localizedContext.getString(R.string.ipqs_voip_no)),
+          localizedContext.getString(R.string.ipqs_test_error, "HTTP 401"),
+          localizedContext.getString(R.string.ipqs_voip_yes),
+          localizedContext.getString(R.string.rules_autoblock_ipqs_ai_title),
+          localizedContext.getString(R.string.rules_autoblock_ipqs_ai_desc),
         )
       for (value in keyStrings) {
         assertTrue("Blank string in locale $locale", value.isNotBlank())

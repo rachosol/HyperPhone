@@ -26,6 +26,7 @@ import com.rachosol.hypershield.data.local.SpamReputationDao
 import com.rachosol.hypershield.data.local.SpamReputationEntity
 import com.rachosol.hypershield.data.local.StirShakenStatus
 import com.rachosol.hypershield.data.network.IpQualityScoreClient
+import com.rachosol.hypershield.data.network.IpqsLookupResult
 import com.rachosol.hypershield.data.preferences.PrivacyPreferences
 import com.rachosol.hypershield.data.preferences.PrivacySettings
 import java.text.Normalizer
@@ -36,6 +37,11 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withContext
+
+data class PendingReevaluationSummary(
+  val analyzedCount: Int,
+  val movedToBlockedCount: Int,
+)
 
 class HyperShieldRepository(
   private val context: Context,
@@ -55,6 +61,194 @@ class HyperShieldRepository(
     reputationCacheDao?.observeValidCount(System.currentTimeMillis()) ?: flowOf(0)
 
   suspend fun clearReputationCache() = withContext(Dispatchers.IO) { reputationCacheDao?.clearAll() }
+
+  /**
+   * Executes a live 5-second diagnostic lookup against IPQualityScore using the provided API key.
+   * Any valid response (`success = true`) is immediately cached in Room for 30 days.
+   */
+  suspend fun testIpqsApiKey(
+    apiKey: String,
+    testPhoneNumber: String = IpQualityScoreClient.DIAGNOSTIC_TEST_PHONE_CO,
+  ): IpqsLookupResult =
+    withContext(Dispatchers.IO) {
+      val cleanKey = apiKey.trim()
+      if (cleanKey.isEmpty()) {
+        return@withContext IpqsLookupResult.Failure(
+          context.getString(R.string.ipqs_test_key_missing)
+        )
+      }
+      val client =
+        ipqsClient
+          ?: return@withContext IpqsLookupResult.Failure("IPQualityScore client unavailable")
+      val e164Key = IpQualityScoreClient.normalizeToE164(testPhoneNumber)
+      val outcome =
+        client.lookupPhoneDetailed(
+          normalizedE164 = e164Key,
+          apiKey = cleanKey,
+          timeoutMs = IpQualityScoreClient.IPQS_DIAGNOSTIC_TIMEOUT_MS,
+        )
+      if (outcome is IpqsLookupResult.Success) {
+        val nowMillis = System.currentTimeMillis()
+        val rep = outcome.reputation
+        reputationCacheDao?.upsert(
+          PhoneReputationCacheEntity(
+            normalizedE164 = e164Key,
+            phoneNumber = testPhoneNumber.trim(),
+            fraudScore = rep.fraudScore,
+            isVoip = rep.isVoip,
+            carrier = rep.carrier,
+            riskLevel = rep.riskLevel,
+            reason = rep.reason,
+            cachedAt = nowMillis,
+            expiresAt = nowMillis + IpQualityScoreClient.CACHE_TTL_30_DAYS_MS,
+          )
+        )
+      }
+      outcome
+    }
+
+  /**
+   * Re-evaluates pending suspicious calls (calls in Caution/Suspicious state without a manual
+   * whitelist/blacklist decision) in background using 30-day Cache -> IPQualityScore (5s) ->
+   * Gemini AI. Confirmed high-risk numbers (fraud_score >= 85, VoIP, or High Risk AI) are
+   * automatically promoted to Blocked and added to the Blacklist.
+   */
+  suspend fun reevaluatePendingSuspiciousCalls(): PendingReevaluationSummary =
+    withContext(Dispatchers.IO) {
+      val settings = privacyPreferences.getCurrentSettings()
+      val allLogs = callLogDao.getAllLogsOnce()
+      val allReputations = reputationDao.getAllOnce()
+      val pendingGroups = findPendingSuspiciousGroups(allLogs, allReputations)
+      if (pendingGroups.isEmpty()) {
+        return@withContext PendingReevaluationSummary(analyzedCount = 0, movedToBlockedCount = 0)
+      }
+
+      var analyzedCount = 0
+      var movedToBlockedCount = 0
+      val currentHourOfDay = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+
+      for (groupLogs in pendingGroups) {
+        analyzedCount++
+        val representativeLog = groupLogs.first()
+        val cleanNumber = representativeLog.phoneNumber.trim()
+        val e164Key = IpQualityScoreClient.normalizeToE164(cleanNumber)
+        val nowMillis = System.currentTimeMillis()
+
+        var confirmedHighReason: String? = null
+        var confirmedHighSource: String? = null
+
+        // 1. Check 30-day Room cache first (0 API usage)
+        val cachedEntry =
+          if (e164Key.isNotEmpty()) {
+            reputationCacheDao?.findValidByE164(e164Key, nowMillis)
+          } else {
+            null
+          }
+
+        if (cachedEntry != null) {
+          if (isHighRiskIpqs(cachedEntry.fraudScore, cachedEntry.isVoip, cachedEntry.riskLevel)) {
+            confirmedHighReason = cachedEntry.reason
+            confirmedHighSource = "CACHE_30D"
+          }
+        } else if (
+          e164Key.isNotEmpty() && settings.ipqsApiKey.isNotBlank() && ipqsClient != null
+        ) {
+          // 2. Query IPQualityScore with generous 5s diagnostic timeout & cache 30 days
+          val ipqsOutcome =
+            try {
+              ipqsClient.lookupPhoneDetailed(
+                normalizedE164 = e164Key,
+                apiKey = settings.ipqsApiKey,
+                timeoutMs = IpQualityScoreClient.IPQS_DIAGNOSTIC_TIMEOUT_MS,
+              )
+            } catch (e: Exception) {
+              IpqsLookupResult.Failure(e.localizedMessage ?: e.javaClass.simpleName)
+            }
+          if (ipqsOutcome is IpqsLookupResult.Success) {
+            val rep = ipqsOutcome.reputation
+            reputationCacheDao?.upsert(
+              PhoneReputationCacheEntity(
+                normalizedE164 = e164Key,
+                phoneNumber = cleanNumber,
+                fraudScore = rep.fraudScore,
+                isVoip = rep.isVoip,
+                carrier = rep.carrier,
+                riskLevel = rep.riskLevel,
+                reason = rep.reason,
+                cachedAt = nowMillis,
+                expiresAt = nowMillis + IpQualityScoreClient.CACHE_TTL_30_DAYS_MS,
+              )
+            )
+            if (isHighRiskIpqs(rep.fraudScore, rep.isVoip, rep.riskLevel)) {
+              confirmedHighReason = rep.reason
+              confirmedHighSource = "IPQUALITYSCORE"
+            }
+          }
+        }
+
+        // 3. Fallback to Gemini AI if not already confirmed high risk and Gemini is configured
+        if (
+          confirmedHighReason == null &&
+            settings.aiScreeningEnabled &&
+            aiClassifier != null &&
+            settings.geminiApiKey.isNotBlank()
+        ) {
+          val countryRegion =
+            representativeLog.countryRegion
+              ?: GeminiCallRiskClassifier.inferCountryRegion(cleanNumber, context)
+          val recent24hCount =
+            callLogDao.countRecentCallsSince(cleanNumber, nowMillis - 24L * 3600_000L)
+          val metadata =
+            IncomingCallMetadata(
+              phoneNumber = cleanNumber,
+              countryRegion = countryRegion,
+              hourOfDay = currentHourOfDay,
+              recentCallCount24h = recent24hCount,
+              cnapDisplayName = representativeLog.cnapLabel,
+              stirShakenStatus = representativeLog.stirShakenStatus,
+            )
+          val aiResult =
+            try {
+              aiClassifier.evaluateForDiagnostics(metadata, settings.geminiApiKey).getOrNull()
+            } catch (_: Exception) {
+              null
+            }
+          if (aiResult != null && aiResult.riskLevel == RiskLevel.HIGH) {
+            confirmedHighReason = "${aiResult.category}: ${aiResult.reason}"
+            confirmedHighSource = "GEMINI_AI"
+          }
+        }
+
+        if (confirmedHighReason != null && confirmedHighSource != null) {
+          val distinctNumbers = groupLogs.map { it.phoneNumber }.distinct()
+          for (rawNum in distinctNumbers) {
+            callLogDao.promoteSuspiciousLogsToBlocked(
+              number = rawNum,
+              newDirection = CallDirection.BLOCKED,
+              newRisk = RiskLevel.HIGH,
+              reason = confirmedHighReason,
+              source = confirmedHighSource,
+            )
+          }
+          val normalizedKey = normalizePhone(cleanNumber).ifEmpty { cleanNumber.lowercase() }
+          reputationDao.upsert(
+            SpamReputationEntity(
+              normalizedNumber = normalizedKey,
+              phoneNumber = cleanNumber,
+              status = ReputationStatus.SPAM_REPORTED,
+              reason = confirmedHighReason,
+              reportCount = 1,
+            )
+          )
+          movedToBlockedCount++
+        }
+      }
+
+      PendingReevaluationSummary(
+        analyzedCount = analyzedCount,
+        movedToBlockedCount = movedToBlockedCount,
+      )
+    }
 
   suspend fun isSenderWhitelisted(phoneNumber: String): Boolean =
     withContext(Dispatchers.IO) {
@@ -419,8 +613,14 @@ class HyperShieldRepository(
           null
         }
       if (cachedEntry != null) {
+        val effectiveRisk =
+          if (isHighRiskIpqs(cachedEntry.fraudScore, cachedEntry.isVoip, cachedEntry.riskLevel)) {
+            RiskLevel.HIGH
+          } else {
+            cachedEntry.riskLevel
+          }
         return@withContext mapClassificationToVerdict(
-          riskLevel = cachedEntry.riskLevel,
+          riskLevel = effectiveRisk,
           reason = cachedEntry.reason,
           source = "CACHE_30D",
           countryRegion = countryRegion,
@@ -429,46 +629,61 @@ class HyperShieldRepository(
         )
       }
 
-      // 7c. Optional IPQualityScore Free Tier lookup (strict 1,200 ms timeout; caches 30 days)
+      // 7c. Optional IPQualityScore Free Tier lookup (2,500 ms timeout; caches 30 days)
       if (
         e164Key.isNotEmpty() &&
           !isHiddenPhoneNumber(cleanNumber) &&
           settings.ipqsApiKey.isNotBlank() &&
           ipqsClient != null
       ) {
-        val ipqsResult =
+        val ipqsOutcome =
           try {
-            ipqsClient.lookupPhone(
+            ipqsClient.lookupPhoneDetailed(
               normalizedE164 = e164Key,
               apiKey = settings.ipqsApiKey,
-              timeoutMs = IpQualityScoreClient.IPQS_TIMEOUT_MS,
+              timeoutMs = IpQualityScoreClient.IPQS_CALL_SCREENING_TIMEOUT_MS,
             )
           } catch (e: Exception) {
             Log.w(TAG, "IPQualityScore lookup failed; continuing without blocking", e)
-            null
+            IpqsLookupResult.Failure(e.localizedMessage ?: e.javaClass.simpleName)
           }
-        if (ipqsResult != null) {
-          reputationCacheDao?.upsert(
-            PhoneReputationCacheEntity(
-              normalizedE164 = e164Key,
-              phoneNumber = cleanNumber,
-              fraudScore = ipqsResult.fraudScore,
-              isVoip = ipqsResult.isVoip,
-              carrier = ipqsResult.carrier,
-              riskLevel = ipqsResult.riskLevel,
-              reason = ipqsResult.reason,
-              cachedAt = nowMillis,
-              expiresAt = nowMillis + IpQualityScoreClient.CACHE_TTL_30_DAYS_MS,
+        when (ipqsOutcome) {
+          is IpqsLookupResult.Success -> {
+            val ipqsResult = ipqsOutcome.reputation
+            reputationCacheDao?.upsert(
+              PhoneReputationCacheEntity(
+                normalizedE164 = e164Key,
+                phoneNumber = cleanNumber,
+                fraudScore = ipqsResult.fraudScore,
+                isVoip = ipqsResult.isVoip,
+                carrier = ipqsResult.carrier,
+                riskLevel = ipqsResult.riskLevel,
+                reason = ipqsResult.reason,
+                cachedAt = nowMillis,
+                expiresAt = nowMillis + IpQualityScoreClient.CACHE_TTL_30_DAYS_MS,
+              )
             )
-          )
-          return@withContext mapClassificationToVerdict(
-            riskLevel = ipqsResult.riskLevel,
-            reason = ipqsResult.reason,
-            source = "IPQUALITYSCORE",
-            countryRegion = countryRegion,
-            cnapDisplayName = cnapDisplayName,
-            settings = settings,
-          )
+            val effectiveRisk =
+              if (isHighRiskIpqs(ipqsResult.fraudScore, ipqsResult.isVoip, ipqsResult.riskLevel)) {
+                RiskLevel.HIGH
+              } else {
+                ipqsResult.riskLevel
+              }
+            return@withContext mapClassificationToVerdict(
+              riskLevel = effectiveRisk,
+              reason = ipqsResult.reason,
+              source = "IPQUALITYSCORE",
+              countryRegion = countryRegion,
+              cnapDisplayName = cnapDisplayName,
+              settings = settings,
+            )
+          }
+          is IpqsLookupResult.Failure -> {
+            Log.w(
+              TAG,
+              "IPQualityScore call screening skipped (${ipqsOutcome.errorMessage}); continuing",
+            )
+          }
         }
       }
 
@@ -970,9 +1185,15 @@ class HyperShieldRepository(
           null
         }
       if (cachedEntry != null) {
+        val effectiveRisk =
+          if (isHighRiskIpqs(cachedEntry.fraudScore, cachedEntry.isVoip, cachedEntry.riskLevel)) {
+            RiskLevel.HIGH
+          } else {
+            cachedEntry.riskLevel
+          }
         val verdict =
           mapClassificationToVerdict(
-            riskLevel = cachedEntry.riskLevel,
+            riskLevel = effectiveRisk,
             reason = cachedEntry.reason,
             source = "CACHE_30D",
             countryRegion = countryRegion,
@@ -990,64 +1211,74 @@ class HyperShieldRepository(
         return@withContext finish(verdict)
       }
 
-      // Step 6d: Optional IPQualityScore Free Tier lookup (strict 1,200 ms timeout)
+      // Step 6d: Optional IPQualityScore Free Tier lookup (5,000 ms diagnostic timeout)
       if (
         e164Key.isNotEmpty() &&
           !isHiddenPhoneNumber(cleanNumber) &&
           settings.ipqsApiKey.isNotBlank() &&
           ipqsClient != null
       ) {
-        val ipqsResult =
+        val ipqsOutcome =
           try {
-            ipqsClient.lookupPhone(
+            ipqsClient.lookupPhoneDetailed(
               normalizedE164 = e164Key,
               apiKey = settings.ipqsApiKey,
-              timeoutMs = IpQualityScoreClient.IPQS_TIMEOUT_MS,
+              timeoutMs = IpQualityScoreClient.IPQS_DIAGNOSTIC_TIMEOUT_MS,
             )
-          } catch (_: Exception) {
-            null
+          } catch (e: Exception) {
+            IpqsLookupResult.Failure(e.localizedMessage ?: e.javaClass.simpleName)
           }
-        if (ipqsResult != null) {
-          reputationCacheDao?.upsert(
-            PhoneReputationCacheEntity(
-              normalizedE164 = e164Key,
-              phoneNumber = cleanNumber,
-              fraudScore = ipqsResult.fraudScore,
-              isVoip = ipqsResult.isVoip,
-              carrier = ipqsResult.carrier,
-              riskLevel = ipqsResult.riskLevel,
-              reason = ipqsResult.reason,
-              cachedAt = nowMillis,
-              expiresAt = nowMillis + IpQualityScoreClient.CACHE_TTL_30_DAYS_MS,
+        when (ipqsOutcome) {
+          is IpqsLookupResult.Success -> {
+            val ipqsResult = ipqsOutcome.reputation
+            reputationCacheDao?.upsert(
+              PhoneReputationCacheEntity(
+                normalizedE164 = e164Key,
+                phoneNumber = cleanNumber,
+                fraudScore = ipqsResult.fraudScore,
+                isVoip = ipqsResult.isVoip,
+                carrier = ipqsResult.carrier,
+                riskLevel = ipqsResult.riskLevel,
+                reason = ipqsResult.reason,
+                cachedAt = nowMillis,
+                expiresAt = nowMillis + IpQualityScoreClient.CACHE_TTL_30_DAYS_MS,
+              )
             )
-          )
-          val verdict =
-            mapClassificationToVerdict(
-              riskLevel = ipqsResult.riskLevel,
-              reason = ipqsResult.reason,
-              source = "IPQUALITYSCORE",
-              countryRegion = countryRegion,
-              cnapDisplayName = cnapDisplayName,
-              settings = settings,
+            val effectiveRisk =
+              if (isHighRiskIpqs(ipqsResult.fraudScore, ipqsResult.isVoip, ipqsResult.riskLevel)) {
+                RiskLevel.HIGH
+              } else {
+                ipqsResult.riskLevel
+              }
+            val verdict =
+              mapClassificationToVerdict(
+                riskLevel = effectiveRisk,
+                reason = ipqsResult.reason,
+                source = "IPQUALITYSCORE",
+                countryRegion = countryRegion,
+                cnapDisplayName = cnapDisplayName,
+                settings = settings,
+              )
+            steps.add(
+              ScreeningTraceStep(
+                stageKey = "IPQUALITYSCORE",
+                title = context.getString(R.string.sim_stage_ipqs),
+                detail = ipqsResult.reason,
+                outcome = outcomeForVerdict(verdict),
+              )
             )
-          steps.add(
-            ScreeningTraceStep(
-              stageKey = "IPQUALITYSCORE",
-              title = context.getString(R.string.sim_stage_ipqs),
-              detail = ipqsResult.reason,
-              outcome = outcomeForVerdict(verdict),
+            return@withContext finish(verdict)
+          }
+          is IpqsLookupResult.Failure -> {
+            steps.add(
+              ScreeningTraceStep(
+                stageKey = "IPQUALITYSCORE",
+                title = context.getString(R.string.sim_stage_ipqs),
+                detail = context.getString(R.string.sim_detail_ipqs_error, ipqsOutcome.errorMessage),
+                outcome = ScreeningStepOutcome.ERROR,
+              )
             )
-          )
-          return@withContext finish(verdict)
-        } else {
-          steps.add(
-            ScreeningTraceStep(
-              stageKey = "IPQUALITYSCORE",
-              title = context.getString(R.string.sim_stage_ipqs),
-              detail = context.getString(R.string.sim_detail_ipqs_timeout),
-              outcome = ScreeningStepOutcome.ERROR,
-            )
-          )
+          }
         }
       } else {
         steps.add(
@@ -1574,5 +1805,84 @@ class HyperShieldRepository(
       val national = normalizedDigits.removePrefix(code)
       return national.takeIf { it.length >= 6 }
     }
+
+    internal fun isHighRiskIpqs(
+      fraudScore: Int,
+      isVoip: Boolean,
+      riskLevel: RiskLevel,
+    ): Boolean =
+      riskLevel == RiskLevel.HIGH ||
+        fraudScore >= IpQualityScoreClient.HIGH_RISK_SCORE_THRESHOLD ||
+        isVoip
+
+    private fun isHiddenPhoneNumberStatic(cleanNumber: String): Boolean {
+      val lower = cleanNumber.trim().lowercase(Locale.ROOT)
+      return lower.isBlank() ||
+        lower == "unknown" ||
+        lower == "private" ||
+        lower == "restricted" ||
+        lower == "oculto" ||
+        lower == "desconocido" ||
+        lower == "privado" ||
+        lower == "anonymous" ||
+        lower == "-1" ||
+        lower == "-2"
+    }
+
+    /**
+     * Groups pending suspicious call logs (Suspicious/Caution without manual user decision in
+     * Whitelist/Blacklist and excluding SMS alerts) by canonical number key.
+     */
+    fun findPendingSuspiciousGroups(
+      logs: List<CallLogEntity>,
+      reputations: List<SpamReputationEntity>,
+    ): List<List<CallLogEntity>> {
+      val decidedDigits =
+        reputations.mapNotNull { rep ->
+            val d = normalizePhone(rep.phoneNumber)
+            d.ifEmpty { rep.normalizedNumber }.takeIf { it.isNotBlank() }
+          }
+          .toSet()
+
+      fun hasManualDecision(phoneNumber: String): Boolean {
+        val normalized = normalizePhone(phoneNumber)
+        if (normalized.isEmpty()) return false
+        if (decidedDigits.contains(normalized)) return true
+        val national = stripCommonCountryCode(normalized)
+        if (national != null && decidedDigits.contains(national)) return true
+        if (normalized.length >= 7) {
+          val tail = normalized.takeLast(9)
+          return decidedDigits.any { entry ->
+            entry.endsWith(tail) || normalized.endsWith(entry)
+          }
+        }
+        return false
+      }
+
+      val pendingLogs =
+        logs.filter { log ->
+          val isSuspicious =
+            (log.direction == CallDirection.SCREENED_CAUTION || log.riskLevel == RiskLevel.CAUTION) &&
+              log.direction != CallDirection.BLOCKED
+          val isSms = log.classificationSource?.startsWith("SMS_SMISHING") == true
+          isSuspicious &&
+            !isSms &&
+            !isHiddenPhoneNumberStatic(log.phoneNumber) &&
+            !hasManualDecision(log.phoneNumber)
+        }
+
+      return pendingLogs
+        .groupBy { log ->
+          val e164 = IpQualityScoreClient.normalizeToE164(log.phoneNumber)
+          e164.ifEmpty { normalizePhone(log.phoneNumber).ifEmpty { log.phoneNumber.trim() } }
+        }
+        .values
+        .toList()
+    }
+
+    fun countPendingSuspiciousNumbers(
+      logs: List<CallLogEntity>,
+      reputations: List<SpamReputationEntity>,
+    ): Int = findPendingSuspiciousGroups(logs, reputations).size
   }
 }

@@ -664,7 +664,7 @@
     <string name="verdict_ipqs_caution">IPQualityScore llamada sospechosa (puntaje %1$d/100)</string>
     <string name="verdict_ipqs_safe">IPQualityScore reputación limpia (puntaje %1$d/100)</string>
     <string name="sim_stage_cache_30d">Caché local de reputación (30 días)</string>
-    <string name="sim_stage_ipqs">Consulta IPQualityScore (máx. 1.2 s)</string>
+    <string name="sim_stage_ipqs">Consulta IPQualityScore (2.5 s / 5 s)</string>
     <string name="sim_detail_ipqs_timeout">IPQualityScore no disponible o superó 1.2 s — continúa sin bloquear</string>
     <string name="sim_detail_ipqs_no_key">Sin API Key de IPQualityScore — omitida (0 consumo de API)</string>
     <string name="sms_smishing_local_reason">Enlace sospechoso y señuelo de estafa detectados (%1$s)</string>
@@ -690,4 +690,20 @@
     <string name="ipqs_api_key_guide_step_3">3. Pégala arriba y pulsa Guardar. Cada resultado se guarda en caché local 30 días para no repetir consultas.</string>
     <string name="ipqs_api_key_get_free_btn">Obtener clave IPQS gratis</string>
     <string name="ipqs_clear_cache_btn">Limpiar caché 30 días</string>
+
+    <!-- Diagnóstico IPQualityScore, Re-evaluación y Bloqueo Automático -->
+    <string name="sim_detail_ipqs_error">IPQualityScore: %1$s</string>
+    <string name="filtering_analyze_pending_btn">Analizar sospechosas pendientes (%1$d)</string>
+    <string name="filtering_analyzing_pending">Analizando sospechosas pendientes…</string>
+    <string name="msg_reevaluate_summary">%1$d analizadas • %2$d movidas a Bloqueadas</string>
+    <string name="msg_reevaluate_none">No hay llamadas sospechosas pendientes</string>
+    <string name="ipqs_test_key_btn">Probar clave IPQS</string>
+    <string name="ipqs_testing_key">Probando…</string>
+    <string name="ipqs_test_key_missing">Ingresa primero tu clave de IPQualityScore</string>
+    <string name="ipqs_test_success">IPQS OK • Puntaje %1$d/100 • VoIP: %2$s • Caché 30 d</string>
+    <string name="ipqs_test_error">Error IPQS: %1$s</string>
+    <string name="ipqs_voip_yes">Sí</string>
+    <string name="ipqs_voip_no">No</string>
+    <string name="rules_autoblock_ipqs_ai_title">Bloquear automáticamente si IPQS / IA detectan fraude</string>
+    <string name="rules_autoblock_ipqs_ai_desc">Rechaza silenciosamente en tiempo real llamadas con fraude &gt;= 85, VoIP sospechoso o IA de Riesgo Alto</string>
 </resources>

@@ -151,6 +151,9 @@ fun HyperShieldRoot(
   val blockRules by viewModel.blockRules.collectAsStateWithLifecycle()
   val privacySettings by viewModel.privacySettings.collectAsStateWithLifecycle()
   val activeReputationCacheCount by viewModel.activeReputationCacheCount.collectAsStateWithLifecycle()
+  val pendingSuspiciousCount by viewModel.pendingSuspiciousCount.collectAsStateWithLifecycle()
+  val isReevaluatingSuspicious by viewModel.isReevaluatingSuspicious.collectAsStateWithLifecycle()
+  val ipqsTestState by viewModel.ipqsTestState.collectAsStateWithLifecycle()
   val suspiciousAlert by viewModel.suspiciousAlert.collectAsStateWithLifecycle()
   val aiDiagnosticState by viewModel.aiDiagnosticState.collectAsStateWithLifecycle()
   val statusMessage by viewModel.statusMessage.collectAsStateWithLifecycle()
@@ -342,6 +345,9 @@ fun HyperShieldRoot(
                 onDeleteGroupLogs = viewModel::deleteCallLogs,
                 onClearAllLogs = viewModel::clearAllLogs,
                 onOpenSettings = { navigateToTab(ROUTE_SETTINGS) },
+                pendingSuspiciousCount = pendingSuspiciousCount,
+                isReevaluatingSuspicious = isReevaluatingSuspicious,
+                onAnalyzePendingSuspicious = viewModel::reevaluatePendingSuspiciousCalls,
               )
             }
 
@@ -365,6 +371,9 @@ fun HyperShieldRoot(
                 aiDiagnosticState = aiDiagnosticState,
                 cachedReputationCount = activeReputationCacheCount,
                 onClearReputationCache = viewModel::clearReputationCache,
+                ipqsTestState = ipqsTestState,
+                onTestIpqsKey = viewModel::testIpqsApiKey,
+                onClearIpqsTestState = viewModel::clearIpqsTestState,
                 onUpdatePrivacy = viewModel::updatePrivacy,
                 onTestAiScreening = viewModel::testAiCallScreening,
                 onClearAiDiagnostic = viewModel::clearAiDiagnosticState,
