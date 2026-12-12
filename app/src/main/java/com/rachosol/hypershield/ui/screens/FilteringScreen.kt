@@ -1,13 +1,16 @@
 package com.rachosol.hypershield.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,6 +49,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -57,7 +62,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -112,45 +119,24 @@ fun FilteringScreen(
   var showConfirmClearAll by remember { mutableStateOf(false) }
 
   Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-    LazyColumn(
-      modifier = Modifier.fillMaxSize().widthIn(max = 680.dp).testTag("filtering_screen_list"),
-      contentPadding = PaddingValues(vertical = 12.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      item {
-        Column(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-          verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Text(
-              text = stringResource(R.string.app_name),
-              style = MaterialTheme.typography.headlineMedium,
-              modifier = Modifier.weight(1f),
+    Column(modifier = Modifier.fillMaxSize().widthIn(max = 680.dp)) {
+      FilteringTopAppBar(
+        showClearAll = logs.isNotEmpty(),
+        onClearAllClick = { showConfirmClearAll = true },
+      )
+      LazyColumn(
+        modifier = Modifier.weight(1f).fillMaxWidth().testTag("filtering_screen_list"),
+        contentPadding = PaddingValues(top = 4.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        item {
+          Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            ShieldStatusPill(
+              isActive = isShieldActive,
+              onClick = onOpenSettings,
             )
-            if (logs.isNotEmpty()) {
-              IconButton(
-                onClick = { showConfirmClearAll = true },
-                modifier = Modifier.testTag("filtering_clear_all_button"),
-              ) {
-                Icon(
-                  imageVector = Icons.Filled.DeleteSweep,
-                  contentDescription = stringResource(R.string.recents_clear_logs),
-                  tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-              }
-            }
           }
-          ShieldStatusPill(
-            isActive = isShieldActive,
-            onClick = onOpenSettings,
-          )
         }
-      }
 
       if (!hasContactsPermission) {
         item {
@@ -393,6 +379,7 @@ fun FilteringScreen(
       }
 
       item { Spacer(Modifier.height(24.dp)) }
+      }
     }
   }
 
@@ -554,6 +541,66 @@ fun FilteringScreen(
       onDismiss = { showConfirmClearAll = false },
     )
   }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun FilteringTopAppBar(
+  showClearAll: Boolean,
+  onClearAllClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  TopAppBar(
+    modifier = modifier.testTag("filtering_top_app_bar"),
+    windowInsets = WindowInsets(0, 0, 0, 0),
+    colors =
+      TopAppBarDefaults.topAppBarColors(
+        containerColor = Color.Transparent,
+        titleContentColor = MaterialTheme.colorScheme.onBackground,
+        actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+      ),
+    title = {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        Image(
+          painter = painterResource(R.drawable.hyper_icon_fg),
+          contentDescription = null,
+          contentScale = ContentScale.Crop,
+          modifier =
+            Modifier.size(28.dp)
+              .clip(CircleShape)
+              .border(
+                width = 0.5.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                shape = CircleShape,
+              )
+              .testTag("main_app_brand_icon"),
+        )
+        Text(
+          text = stringResource(R.string.app_name),
+          style = MaterialTheme.typography.headlineMedium,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+    },
+    actions = {
+      if (showClearAll) {
+        IconButton(
+          onClick = onClearAllClick,
+          modifier = Modifier.testTag("filtering_clear_all_button"),
+        ) {
+          Icon(
+            imageVector = Icons.Filled.DeleteSweep,
+            contentDescription = stringResource(R.string.recents_clear_logs),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
+    },
+  )
 }
 
 @Composable

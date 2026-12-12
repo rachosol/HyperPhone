@@ -1191,6 +1191,8 @@ class HyperShieldEngineRobolectricTest {
       }
     }
 
+    composeRule.onNodeWithTag("filtering_top_app_bar").assertIsDisplayed()
+    composeRule.onNodeWithTag("main_app_brand_icon", useUnmergedTree = true).assertIsDisplayed()
     composeRule.onNodeWithTag("analyze_pending_suspicious_button").assertIsDisplayed().performClick()
     assertTrue(analyzeClicked)
   }
